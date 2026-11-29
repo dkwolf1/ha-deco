@@ -8,8 +8,6 @@ from homeassistant.components.device_tracker.const import ATTR_IP
 from homeassistant.components.device_tracker.const import ATTR_MAC
 from homeassistant.components.device_tracker.const import SourceType
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import ATTR_HW_VERSION
-from homeassistant.const import ATTR_SW_VERSION
 from homeassistant.core import HomeAssistant
 from homeassistant.core import callback
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
@@ -55,6 +53,8 @@ from .coordinator import TplinkDecoUpdateCoordinator
 from .device import create_device_info
 
 _LOGGER: logging.Logger = logging.getLogger(__name__)
+ATTR_HW_VERSION = "hw_version"
+ATTR_SW_VERSION = "sw_version"
 ATTR_UI_DEVICE_NAME = "ui_device_name"
 
 

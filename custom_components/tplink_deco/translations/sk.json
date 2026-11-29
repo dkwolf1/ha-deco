@@ -2,10 +2,10 @@
   "entity": {
     "switch": {
       "wifi_guest_switch": {
-        "name": "Wi-Fi pre hostí (ukážka)"
+        "name": "Wi-Fi pre hostí"
       },
       "wifi_iot_switch": {
-        "name": "IoT Wi-Fi 2,4 GHz (ukážka)"
+        "name": "IoT Wi-Fi 2,4 GHz"
       }
     },
     "sensor": {
@@ -36,6 +36,12 @@
       }
     },
     "button": {
+      "wifi_scan": {
+        "name": "Skenovať Wi-Fi"
+      },
+      "wifi_optimize": {
+        "name": "Optimalizovať Wi-Fi"
+      },
       "block_client": {
         "name": "Prístup klientov: 2. Zablokovať"
       },
@@ -116,6 +122,7 @@
         "description": "Použite poverenia pre webový portál správcu. Pozri https://github.com/dkwolf1/ha-deco#configuration-important-please-read",
         "data": {
           "experimental_wifi_optimization": "Zapnúť experimentálnu optimalizáciu Wi-Fi",
+          "syslog_restamp_old": "Použiť čas Home Assistant pre záznamy syslog staršie ako 24 hodín",
           "wifi_optimization_email": "E-mail vlastníckeho účtu TP-Link",
           "renew_wifi_fingerprint": "Znova načítať a potvrdiť odtlačok SSH",
           "experimental_client_block_controls": "Zobraziť experimentálne ovládanie blokovania klientov",

@@ -2,10 +2,10 @@
   "entity": {
     "switch": {
       "wifi_guest_switch": {
-        "name": "Wi-Fi de convidados (prévia)"
+        "name": "Wi-Fi de convidados"
       },
       "wifi_iot_switch": {
-        "name": "Wi-Fi IoT de 2,4 GHz (prévia)"
+        "name": "Wi-Fi IoT de 2,4 GHz"
       }
     },
     "sensor": {
@@ -36,6 +36,12 @@
       }
     },
     "button": {
+      "wifi_scan": {
+        "name": "Verificar Wi-Fi"
+      },
+      "wifi_optimize": {
+        "name": "Otimizar Wi-Fi"
+      },
       "block_client": {
         "name": "Acesso de clientes: 2. Bloquear"
       },
@@ -104,6 +110,7 @@
         "description": "Use as credenciais para o portal da Web do administrador. Veja https://github.com/dkwolf1/ha-deco#configuration-important-please-read",
         "data": {
           "experimental_wifi_optimization": "Ativar otimização experimental de Wi-Fi",
+          "syslog_restamp_old": "Usar o horário do Home Assistant para entradas de syslog com mais de 24 horas",
           "wifi_optimization_email": "E-mail da conta de proprietário TP-Link",
           "renew_wifi_fingerprint": "Obter e confirmar novamente a impressão digital SSH",
           "experimental_client_block_controls": "Mostrar controles experimentais de bloqueio de clientes",

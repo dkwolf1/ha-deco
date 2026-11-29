@@ -2,10 +2,10 @@
   "entity": {
     "switch": {
       "wifi_guest_switch": {
-        "name": "Gäst-Wi-Fi (förhandsversion)"
+        "name": "Gäst-Wi-Fi"
       },
       "wifi_iot_switch": {
-        "name": "IoT-Wi-Fi 2,4 GHz (förhandsversion)"
+        "name": "IoT-Wi-Fi 2,4 GHz"
       }
     },
     "sensor": {
@@ -36,6 +36,12 @@
       }
     },
     "button": {
+      "wifi_scan": {
+        "name": "Skanna Wi-Fi"
+      },
+      "wifi_optimize": {
+        "name": "Optimera Wi-Fi"
+      },
       "block_client": {
         "name": "Klientåtkomst: 2. Blockera"
       },
@@ -113,6 +119,7 @@
         "description": "Använd användaruppgifterna för webbportalen. Följ instruktioner enligt sidan https://github.com/dkwolf1/ha-deco#configuration-important-please-read",
         "data": {
           "experimental_wifi_optimization": "Aktivera experimentell Wi-Fi-optimering",
+          "syslog_restamp_old": "Använd Home Assistants tid för syslogposter äldre än 24 timmar",
           "wifi_optimization_email": "E-postadress för TP-Link-ägarkontot",
           "renew_wifi_fingerprint": "Hämta och bekräfta SSH-fingeravtrycket igen",
           "experimental_client_block_controls": "Visa experimentella reglage för klientblockering",

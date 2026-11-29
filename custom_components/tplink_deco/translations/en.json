@@ -2,10 +2,10 @@
   "entity": {
     "switch": {
       "wifi_guest_switch": {
-        "name": "Guest Wi-Fi (preview)"
+        "name": "Guest Wi-Fi"
       },
       "wifi_iot_switch": {
-        "name": "IoT Wi-Fi 2.4 GHz (preview)"
+        "name": "IoT Wi-Fi 2.4 GHz"
       }
     },
     "sensor": {
@@ -47,10 +47,10 @@
     },
     "button": {
       "wifi_scan": {
-        "name": "Scan Wi-Fi (preview)"
+        "name": "Scan Wi-Fi"
       },
       "wifi_optimize": {
-        "name": "Optimize Wi-Fi (preview)"
+        "name": "Optimize Wi-Fi"
       },
       "block_client": {
         "name": "Client access: 2. Block"
@@ -68,7 +68,7 @@
   },
   "exceptions": {
     "iot_wifi_band_unsupported": {
-      "message": "This preview switch supports IoT Wi-Fi on 2.4 GHz only. Use the Deco app for other band settings."
+      "message": "This switch supports IoT Wi-Fi on 2.4 GHz only. Use the Deco app for other band settings."
     },
     "optional_wifi_unavailable": {
       "message": "This Wi-Fi switch is unavailable. Check the main Deco and whether polling is enabled."
@@ -114,7 +114,8 @@
           "syslog_port": "Syslog server port",
           "syslog_protocol": "Syslog protocol",
           "syslog_log_level": "Minimum system log level to forward",
-          "syslog_interval": "Syslog forwarding interval in seconds"
+          "syslog_interval": "Syslog forwarding interval in seconds",
+          "syslog_restamp_old": "Use Home Assistant time for syslog entries over 24 hours old"
         }
       },
       "reauth_confirm": {
@@ -175,7 +176,8 @@
           "syslog_port": "Syslog server port",
           "syslog_protocol": "Syslog protocol",
           "syslog_log_level": "Minimum system log level to forward",
-          "syslog_interval": "Syslog forwarding interval in seconds"
+          "syslog_interval": "Syslog forwarding interval in seconds",
+          "syslog_restamp_old": "Use Home Assistant time for syslog entries over 24 hours old"
         }
       }
     },

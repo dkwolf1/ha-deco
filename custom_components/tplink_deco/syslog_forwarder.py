@@ -31,6 +31,7 @@ from .const import CONF_SYSLOG_INTERVAL
 from .const import CONF_SYSLOG_LOG_LEVEL
 from .const import CONF_SYSLOG_PORT
 from .const import CONF_SYSLOG_PROTOCOL
+from .const import CONF_SYSLOG_RESTAMP_OLD
 from .const import DEFAULT_SYSLOG_ENABLED
 from .const import DEFAULT_SYSLOG_INTERVAL
 from .const import DEFAULT_SYSLOG_LOG_LEVEL
@@ -52,6 +53,7 @@ MAX_LINES_PER_BATCH = 1000
 FORWARD_TIMEOUT_SECONDS = 30
 SEND_TIMEOUT_SECONDS = 10
 CLOSE_TIMEOUT_SECONDS = 5
+MAX_SYSLOG_TIMESTAMP_AGE = timedelta(days=1)
 UDP_BURST_DATAGRAMS = 100
 UDP_BURST_PAUSE_SECONDS = 0.02
 
@@ -154,26 +156,34 @@ def format_rfc5424(
     hostname: str | None,
     now: datetime,
     previous: Sequence[str] = (),
+    *,
+    restamp_old: bool = False,
 ) -> list[str]:
     """Convert Deco log lines into RFC 5424 syslog messages.
 
     A line without a Deco header, such as the rest of a command's output,
     takes the timestamp, priority and app of the nearest header before it.
     previous holds the lines logged before the first of lines. A line with
-    no header before it is sent as user.notice stamped with now.
+    no header before it is sent as user.notice stamped with now. When opted in,
+    preserve very old Deco timestamps in the message instead of the header.
     """
     header = _Header(now, DEFAULT_PRI, "-", "-")
     for line in previous:
         if (parsed := _parse_deco_line(line)) is not None:
             header, _ = parsed
     messages = []
+    cutoff = dt_util.as_utc(now) - MAX_SYSLOG_TIMESTAMP_AGE if restamp_old else None
     for line in lines:
         if (parsed := _parse_deco_line(line)) is not None:
             header, msg = parsed
         else:
             msg = line
+        timestamp = header.timestamp
+        if cutoff is not None and dt_util.as_utc(timestamp) < cutoff:
+            msg = f"[Deco timestamp: {timestamp.isoformat(timespec='seconds')}] {msg}"
+            timestamp = now
         messages.append(
-            f"<{header.pri}>1 {header.timestamp.isoformat(timespec='seconds')}"
+            f"<{header.pri}>1 {timestamp.isoformat(timespec='seconds')}"
             f" {hostname or '-'} {header.app} {header.pid} - - {msg}"
         )
     return messages
@@ -253,6 +263,7 @@ class TplinkDecoSyslogForwarder:
         level: SystemLogLevel,
         interval: timedelta,
         is_paused: Callable[[], bool],
+        restamp_old: bool = False,
     ) -> None:
         self._hass = hass
         self._config_entry = config_entry
@@ -263,6 +274,7 @@ class TplinkDecoSyslogForwarder:
         self._level = level
         self._interval = interval
         self._is_paused = is_paused
+        self._restamp_old = restamp_old
         self._tail: list[str] | None = None
         self._missed_tail = False
         self._task: asyncio.Task | None = None
@@ -356,6 +368,7 @@ class TplinkDecoSyslogForwarder:
                 self._hostname,
                 dt_util.now(),
                 previous=fetched[max(0, start - TAIL_LINES) : start],
+                restamp_old=self._restamp_old,
             )
             for offset in range(0, len(messages), MAX_LINES_PER_BATCH):
                 if self._is_paused():
@@ -431,6 +444,7 @@ async def async_setup_syslog_forwarder(
             seconds=data.get(CONF_SYSLOG_INTERVAL, DEFAULT_SYSLOG_INTERVAL)
         ),
         is_paused=lambda: deco_coordinator.paused,
+        restamp_old=data.get(CONF_SYSLOG_RESTAMP_OLD, False),
     )
     await forwarder.async_start()
     return forwarder

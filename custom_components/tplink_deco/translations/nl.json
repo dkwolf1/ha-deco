@@ -2,10 +2,10 @@
   "entity": {
     "switch": {
       "wifi_guest_switch": {
-        "name": "Gastwifi (test)"
+        "name": "Gastwifi"
       },
       "wifi_iot_switch": {
-        "name": "IoT-wifi 2,4 GHz (test)"
+        "name": "IoT-wifi 2,4 GHz"
       }
     },
     "sensor": {
@@ -47,10 +47,10 @@
     },
     "button": {
       "wifi_scan": {
-        "name": "Wifi scannen (test)"
+        "name": "Wifi scannen"
       },
       "wifi_optimize": {
-        "name": "Wifi optimaliseren (test)"
+        "name": "Wifi optimaliseren"
       },
       "block_client": {
         "name": "Blokkering: 2. Blokkeren"
@@ -68,7 +68,7 @@
   },
   "exceptions": {
     "iot_wifi_band_unsupported": {
-      "message": "Deze testschakelaar ondersteunt alleen IoT-wifi op 2,4 GHz. Gebruik de Deco-app voor andere bandinstellingen."
+      "message": "Deze schakelaar ondersteunt alleen IoT-wifi op 2,4 GHz. Gebruik de Deco-app voor andere bandinstellingen."
     },
     "optional_wifi_unavailable": {
       "message": "Deze wifi-schakelaar is niet beschikbaar. Controleer de hoofd-Deco en of polling aanstaat."
@@ -134,6 +134,7 @@
         "description": "Gebruik wachtwoord van de admin web portal. Voor meer informatie, zie https://github.com/dkwolf1/ha-deco#configuration-important-please-read",
         "data": {
           "experimental_wifi_optimization": "Experimentele wifi-optimalisatie inschakelen",
+          "syslog_restamp_old": "Gebruik de Home Assistant-tijd voor syslogregels ouder dan 24 uur",
           "wifi_optimization_email": "E-mailadres van het TP-Link-eigenaaraccount",
           "renew_wifi_fingerprint": "SSH-vingerafdruk opnieuw ophalen en bevestigen",
           "host": "Host",

@@ -2,10 +2,10 @@
   "entity": {
     "switch": {
       "wifi_guest_switch": {
-        "name": "Gjeste-Wi-Fi (forhåndsvisning)"
+        "name": "Gjeste-Wi-Fi"
       },
       "wifi_iot_switch": {
-        "name": "IoT-Wi-Fi 2,4 GHz (forhåndsvisning)"
+        "name": "IoT-Wi-Fi 2,4 GHz"
       }
     },
     "sensor": {
@@ -36,6 +36,12 @@
       }
     },
     "button": {
+      "wifi_scan": {
+        "name": "Skann Wi-Fi"
+      },
+      "wifi_optimize": {
+        "name": "Optimaliser Wi-Fi"
+      },
       "block_client": {
         "name": "Klienttilgang: 2. Blokker"
       },
@@ -95,6 +101,7 @@
         "title": "TP-Link Deco",
         "data": {
           "experimental_wifi_optimization": "Aktiver eksperimentell Wi-Fi-optimalisering",
+          "syslog_restamp_old": "Bruk Home Assistant-tid for syslog-oppføringer eldre enn 24 timer",
           "wifi_optimization_email": "E-postadresse til TP-Link-eierkontoen",
           "renew_wifi_fingerprint": "Hent og bekreft SSH-fingeravtrykket på nytt",
           "experimental_client_block_controls": "Vis eksperimentelle kontroller for klientblokkering",

@@ -28,13 +28,15 @@ For a dashboard view of your mesh, see the optional [TP-Link Deco Lovelace card 
 
 See the [public ha-deco roadmap](https://github.com/users/dkwolf1/projects/2) for ideas, work in progress, and shipped features.
 
-> **v4.2.0-beta.2 prerelease:** Adds optional **Guest Wi-Fi** and **IoT Wi-Fi
-> 2.4 GHz** switches. Both were tested from Home Assistant on a Deco X50
-> (hardware 1.0, firmware 1.11.1 Build 26081714 Rel. 32981). Wi-Fi optimization
-> was also reported working on a [Deco XE75 mesh with firmware 1.5.0 and 1.5.1](https://github.com/dkwolf1/ha-deco/discussions/29);
-> the switches were not tested on that mesh. See the [Wi-Fi setup guide](https://github.com/dkwolf1/ha-deco/wiki/Configuration#experimental-wi-fi-switches-v420-beta2).
+> **New in v4.2.0:** On-demand Wi-Fi scanning and optimization, plus **Guest Wi-Fi**
+> and **IoT Wi-Fi 2.4 GHz** switches. These optional controls are off by default.
+> Scanning, optimization, and both switches were tested on a Deco X50
+> (hardware 1.0, firmware 1.11.1 Build 26081714 Rel. 32981). A
+> [mixed Deco XE75 mesh](https://github.com/dkwolf1/ha-deco/discussions/29) was tested
+> for optimization only. There is no guarantee on other models, hardware
+> revisions, or firmware. See the [Wi-Fi setup guide](https://github.com/dkwolf1/ha-deco/wiki/Configuration#experimental-wi-fi-switches).
 >
-> **Breaking UI change from beta 1:** Polling and client management controls
+> **Device page change in v4.2.0:** Polling and client management controls
 > appear under **Configuration** instead of **Controls**. Existing entity IDs
 > and automations are unchanged.
 
@@ -160,7 +162,7 @@ Wireless status uses the configured integration polling interval and does not
 delay integration setup when the optional endpoint is slow or unavailable.
 These status sensors remain read-only.
 
-### Wi-Fi channel monitor (v4.2.0-beta.1 prerelease)
+### Wi-Fi channel monitor
 
 The main Deco's **Diagnostics** section shows the current channel and a separate
 channel-width sensor in MHz for each band where the firmware reports those
@@ -171,7 +173,7 @@ The monitor reuses the existing wireless update. It does not scan for
 interference or change channels. If firmware only reports `auto` or omits the
 channel, no numeric channel is shown for that band.
 
-### Experimental Wi-Fi optimization (v4.2.0-beta.1 prerelease)
+### Experimental Wi-Fi optimization
 
 Enable it in the options for your Deco entry and enter the TP-Link owner email.
 Home Assistant retrieves the public SSH host key from the main Deco. Check the
@@ -180,27 +182,30 @@ network. The integration reuses its stored owner password; no terminal or
 second password is required. Initial setup can require internet access to
 download the pinned dependency.
 
-Open the main Deco device. Use **Scan Wi-Fi (preview)** under **Controls**, then
+Open the main Deco device. Use **Scan Wi-Fi** under **Controls**, then
 check the advice and current channels under **Diagnostics**. When optimization
-is recommended, press **Optimize Wi-Fi (preview)** under **Configuration** twice
+is recommended, press **Optimize Wi-Fi** under **Configuration** twice
 within 30 seconds as the same administrator. This may briefly disconnect Wi-Fi.
 The advice comes from the Deco; it is not a list of nearby networks or an
 independent interference measurement. The integration never optimizes automatically.
 
-### Experimental Guest and IoT Wi-Fi switches (v4.2.0-beta.2)
+### Experimental Guest and IoT Wi-Fi switches
 
 Enable **experimental Wi-Fi optimization** in the integration options to set
 up local TMP access with the owner email and confirmed SSH fingerprint. Then
-enable the preview switch entities from the Home Assistant entity registry.
+enable the switch entities from the Home Assistant entity registry.
 The switches appear under **Configuration** on the main Deco and require a
 Home Assistant administrator to operate.
 
 **Guest Wi-Fi** controls the tested 2.4 GHz and 5 GHz guest bands together.
 **IoT Wi-Fi 2.4 GHz** changes only that band's IoT enable flag; there is no
 5 GHz IoT control, and the switch refuses to write while 5 GHz IoT is active.
-Keep the IoT network set to **2.4 GHz only** in the Deco app for this preview.
+Keep the IoT network set to **2.4 GHz only** in the Deco app.
 Neither switch changes the main network, SSID, password, or security mode.
-Switching a network off disconnects its clients.
+Switching a network off disconnects its clients. A separate Deco IoT SSID does
+not by itself isolate devices from the main LAN. You can disable each switch
+entity separately or turn off the experimental Wi-Fi option to remove the
+optional Wi-Fi controls without affecting regular polling.
 
 ### Client blocking and unblocking
 
@@ -243,6 +248,13 @@ host. Each config entry forwards its own Deco's log.
 
 The port defaults to 514. UDP sends one datagram per line, and TCP ends each
 line with a newline (RFC 6587).
+
+If your receiver rejects startup logs because the Deco clock has not synced
+yet, enable **Use Home Assistant time for syslog entries over 24 hours old**.
+The forwarder then uses the time Home Assistant processes the batch for those
+messages and includes the original Deco timestamp in the message. This changes
+the timestamp of any forwarded entry more than 24 hours old, including valid
+older entries. It is off by default and does not affect manual log downloads.
 
 Each run downloads the whole log at the chosen level. A download can take
 several seconds, and other polling waits until it finishes. The interval

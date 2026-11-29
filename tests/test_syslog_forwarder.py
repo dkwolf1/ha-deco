@@ -153,6 +153,25 @@ def test_format_rfc5424_parses_deco_line(utc, line, expected):
     assert format_rfc5424([line], "deco", NOW) == [expected]
 
 
+def test_format_rfc5424_restamps_old_lines_only_when_enabled(utc):
+    boot = "Thu Sep 18 13:35:15 2025 daemon.notice boot[1]: starting"
+    recent = "Sun Nov  8 11:59:00 2026 daemon.notice boot[1]: clock synced"
+    assert format_rfc5424([boot], "deco", NOW)[0].startswith(
+        "<29>1 2025-09-18T13:35:15+00:00"
+    )
+    assert format_rfc5424([boot], "deco", NOW, restamp_old=True) == [
+        "<29>1 2026-11-08T12:00:00+00:00 deco boot 1 - - "
+        "[Deco timestamp: 2025-09-18T13:35:15+00:00] starting"
+    ]
+    assert format_rfc5424(
+        ["continued", recent], "deco", NOW, [boot], restamp_old=True
+    ) == [
+        "<29>1 2026-11-08T12:00:00+00:00 deco boot 1 - - "
+        "[Deco timestamp: 2025-09-18T13:35:15+00:00] continued",
+        "<29>1 2026-11-08T11:59:00+00:00 deco boot 1 - - clock synced",
+    ]
+
+
 @pytest.mark.parametrize(
     "line", ["free-form text", "Thu Feb 30 18:19:19 2026 daemon.err udhcpd: x"]
 )

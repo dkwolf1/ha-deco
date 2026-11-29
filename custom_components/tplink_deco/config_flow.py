@@ -40,6 +40,7 @@ from .const import CONF_SYSLOG_INTERVAL
 from .const import CONF_SYSLOG_LOG_LEVEL
 from .const import CONF_SYSLOG_PORT
 from .const import CONF_SYSLOG_PROTOCOL
+from .const import CONF_SYSLOG_RESTAMP_OLD
 from .const import CONF_TIMEOUT_ERROR_RETRIES
 from .const import CONF_TIMEOUT_SECONDS
 from .const import CONF_VERIFY_SSL
@@ -243,6 +244,10 @@ def _get_schema(data: dict[str:Any], *, wifi_options: bool = False):
                 CONF_SYSLOG_INTERVAL,
                 default=data.get(CONF_SYSLOG_INTERVAL, DEFAULT_SYSLOG_INTERVAL),
             ): vol.All(vol.Coerce(int), vol.Range(min=MIN_SYSLOG_INTERVAL)),
+            vol.Optional(
+                CONF_SYSLOG_RESTAMP_OLD,
+                default=data.get(CONF_SYSLOG_RESTAMP_OLD, False),
+            ): bool,
         }
     )
     if wifi_options:
