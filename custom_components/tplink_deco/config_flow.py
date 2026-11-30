@@ -496,6 +496,8 @@ class TplinkDecoOptionsFlowHandler(config_entries.OptionsFlow):
                         )
                     except RequirementsNotFound:
                         errors["base"] = "wifi_fingerprint_dependency_failed"
+                    except ConnectionRefusedError:
+                        errors["base"] = "wifi_tmp_connection_refused"
                     except OSError:
                         errors["base"] = "wifi_fingerprint_unavailable"
                     else:

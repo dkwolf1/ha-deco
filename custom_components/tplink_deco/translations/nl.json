@@ -158,6 +158,7 @@
       "invalid_device_list_interval": "Vul 0 in om automatische Deco-statusupdates uit te schakelen, of een interval van minstens 10 seconden.",
       "wifi_optimization_email_required": "Vul het e-mailadres van het TP-Link-eigenaaraccount in.",
       "wifi_fingerprint_unavailable": "Kan de SSH-vingerafdruk niet ophalen. Controleer of het adres naar je hoofd-Deco wijst en of dit model wifi-optimalisatie ondersteunt.",
+      "wifi_tmp_connection_refused": "De hoofd-Deco weigert de lokale verbinding op TCP-poort 20001. Wifi-optimalisatie en de wifi-schakelaars hebben die verbinding nodig. Dit is waargenomen in accesspointmodus; controleer de bedrijfsmodus in de Deco-app.",
       "wifi_fingerprint_dependency_failed": "Home Assistant kon de extra software voor wifi-optimalisatie niet installeren. Controleer de internetverbinding en probeer opnieuw.",
       "wifi_fingerprint_not_confirmed": "Bevestig de vingerafdruk om wifi-optimalisatie in te schakelen."
     }

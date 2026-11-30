@@ -188,8 +188,17 @@ async def test_keep_existing_fingerprint_only_for_the_same_host(monkeypatch, cha
 
 
 @pytest.mark.asyncio
-async def test_failed_discovery_leaves_options_unchanged(monkeypatch):
-    flow = _options_flow(monkeypatch, discovery_error=TimeoutError)
+@pytest.mark.parametrize(
+    ("discovery_error", "error"),
+    [
+        (TimeoutError, "wifi_fingerprint_unavailable"),
+        (ConnectionRefusedError, "wifi_tmp_connection_refused"),
+    ],
+)
+async def test_failed_discovery_leaves_options_unchanged(
+    monkeypatch, discovery_error, error
+):
+    flow = _options_flow(monkeypatch, discovery_error=discovery_error)
     form = await flow.async_step_init(
         {
             CONF_EXPERIMENTAL_WIFI_OPTIMIZATION: True,
@@ -197,7 +206,7 @@ async def test_failed_discovery_leaves_options_unchanged(monkeypatch):
         }
     )
     assert form["step_id"] == "init"
-    assert form["errors"] == {"base": "wifi_fingerprint_unavailable"}
+    assert form["errors"] == {"base": error}
     flow.hass.config_entries.async_update_entry.assert_not_called()
 
 

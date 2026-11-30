@@ -193,6 +193,7 @@
       "invalid_device_list_interval": "Enter 0 to disable automatic Deco status updates, or an interval of at least 10 seconds.",
       "wifi_optimization_email_required": "Enter the TP-Link owner account email address.",
       "wifi_fingerprint_unavailable": "Could not read the SSH fingerprint. Check the main Deco address and whether its firmware supports Wi-Fi optimization.",
+      "wifi_tmp_connection_refused": "The main Deco refused the local app connection on TCP port 20001, which Wi-Fi optimization and the Wi-Fi switches require. This was observed on a Deco in Access Point mode; check the operation mode in the Deco app.",
       "wifi_fingerprint_dependency_failed": "Home Assistant could not install the Wi-Fi optimization dependency. Check its internet connection and try again.",
       "wifi_fingerprint_not_confirmed": "Confirm the fingerprint to enable Wi-Fi optimization."
     }
