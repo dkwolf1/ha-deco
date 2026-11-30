@@ -207,6 +207,21 @@ not by itself isolate devices from the main LAN. You can disable each switch
 entity separately or turn off the experimental Wi-Fi option to remove the
 optional Wi-Fi controls without affecting regular polling.
 
+### Restart a Deco or mesh
+
+Since v4.3.0, the Deco device page offers **Reboot Deco** under
+**Configuration** once you enable the entity. A multi-node entry also offers
+**Reboot mesh** on its main Deco. Both entities
+are disabled by default and require a signed-in Home Assistant administrator.
+The first press only shows a confirmation. Press the same button again within
+30 seconds to send one reboot request. **Reboot mesh** targets only the online
+nodes of that Deco entry and is unavailable when fewer than two are online.
+Connectivity may drop during a reboot. If the request is not confirmed, wait
+for the Deco to reconnect before trying again. The existing
+`tplink_deco.reboot_deco` action is unchanged.
+
+See the [reboot setup and recovery guide](https://github.com/dkwolf1/ha-deco/wiki/Entities-and-Actions#reboot-buttons-v430).
+
 ### Client blocking and unblocking
 
 Starting with v4.0.0, Home Assistant administrators can manage the Deco block

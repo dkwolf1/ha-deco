@@ -46,6 +46,12 @@
       }
     },
     "button": {
+      "reboot_deco": {
+        "name": "Deco herstarten"
+      },
+      "reboot_mesh": {
+        "name": "Mesh herstarten"
+      },
       "wifi_scan": {
         "name": "Wifi scannen"
       },
@@ -67,6 +73,15 @@
     }
   },
   "exceptions": {
+    "reboot_press_again": {
+      "message": "Er is nog geen herstartopdracht verzonden. Druk binnen {seconds} seconden opnieuw op dezelfde knop om {count} online Deco-node(s) te herstarten. Het netwerk kan tijdelijk wegvallen."
+    },
+    "reboot_unavailable": {
+      "message": "Herstarten is niet beschikbaar. Controleer of polling aanstaat en de Deco-nodes online zijn."
+    },
+    "reboot_not_verified": {
+      "message": "De herstartopdracht kon niet worden bevestigd. De Deco kan al bezig zijn met herstarten. Wacht tot de verbinding terug is voordat je het opnieuw probeert."
+    },
     "iot_wifi_band_unsupported": {
       "message": "Deze schakelaar ondersteunt alleen IoT-wifi op 2,4 GHz. Gebruik de Deco-app voor andere bandinstellingen."
     },

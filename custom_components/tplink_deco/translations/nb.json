@@ -36,6 +36,12 @@
       }
     },
     "button": {
+      "reboot_deco": {
+        "name": "Start Deco på nytt"
+      },
+      "reboot_mesh": {
+        "name": "Start Deco-nettverket på nytt"
+      },
       "wifi_scan": {
         "name": "Skann Wi-Fi"
       },
@@ -57,6 +63,15 @@
     }
   },
   "exceptions": {
+    "reboot_press_again": {
+      "message": "Ingen omstart er sendt. Trykk på samme knapp igjen innen {seconds} sekunder for å starte {count} tilkoblede Deco-noder på nytt. Nettverket kan bli kortvarig frakoblet."
+    },
+    "reboot_unavailable": {
+      "message": "Omstart er utilgjengelig. Kontroller at polling er på og at Deco-nodene er tilkoblet."
+    },
+    "reboot_not_verified": {
+      "message": "Omstarten ble ikke bekreftet. Deco kan allerede være i ferd med å starte på nytt. Vent på tilkobling før du prøver igjen."
+    },
     "iot_wifi_band_unsupported": {
       "message": "Denne bryteren støtter bare IoT-Wi-Fi på 2,4 GHz. Bruk Deco-appen for andre bånd."
     },

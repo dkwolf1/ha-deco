@@ -36,6 +36,12 @@
       }
     },
     "button": {
+      "reboot_deco": {
+        "name": "Reiniciar Deco"
+      },
+      "reboot_mesh": {
+        "name": "Reiniciar rede mesh"
+      },
       "wifi_scan": {
         "name": "Verificar Wi-Fi"
       },
@@ -57,6 +63,15 @@
     }
   },
   "exceptions": {
+    "reboot_press_again": {
+      "message": "Nenhuma reinicialização foi enviada. Pressione o mesmo botão novamente em até {seconds} segundos para reiniciar {count} nó(s) Deco on-line. A rede pode cair brevemente."
+    },
+    "reboot_unavailable": {
+      "message": "Reinicialização indisponível. Verifique se a atualização periódica está ativa e os nós Deco estão on-line."
+    },
+    "reboot_not_verified": {
+      "message": "A solicitação não foi confirmada. O Deco já pode estar reiniciando. Aguarde a reconexão antes de tentar novamente."
+    },
     "iot_wifi_band_unsupported": {
       "message": "Este interruptor aceita apenas Wi-Fi IoT de 2,4 GHz. Use o aplicativo Deco para outras bandas."
     },

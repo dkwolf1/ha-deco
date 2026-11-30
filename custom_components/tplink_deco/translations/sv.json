@@ -36,6 +36,12 @@
       }
     },
     "button": {
+      "reboot_deco": {
+        "name": "Starta om Deco"
+      },
+      "reboot_mesh": {
+        "name": "Starta om Deco-nätverket"
+      },
       "wifi_scan": {
         "name": "Skanna Wi-Fi"
       },
@@ -57,6 +63,15 @@
     }
   },
   "exceptions": {
+    "reboot_press_again": {
+      "message": "Ingen omstart har skickats. Tryck på samma knapp igen inom {seconds} sekunder för att starta om {count} anslutna Deco-noder. Nätverket kan kopplas från kortvarigt."
+    },
+    "reboot_unavailable": {
+      "message": "Omstart är inte tillgänglig. Kontrollera att uppdatering är aktiverad och att Deco-noderna är anslutna."
+    },
+    "reboot_not_verified": {
+      "message": "Begäran bekräftades inte. Deco kanske redan startar om. Vänta tills den återansluter innan du försöker igen."
+    },
     "iot_wifi_band_unsupported": {
       "message": "Reglaget stöder bara IoT-Wi-Fi på 2,4 GHz. Använd Deco-appen för andra band."
     },
