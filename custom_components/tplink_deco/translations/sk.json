@@ -36,6 +36,12 @@
       }
     },
     "button": {
+      "reboot_deco": {
+        "name": "Reštartovať Deco"
+      },
+      "reboot_mesh": {
+        "name": "Reštartovať mesh sieť"
+      },
       "wifi_scan": {
         "name": "Skenovať Wi-Fi"
       },
@@ -57,6 +63,15 @@
     }
   },
   "exceptions": {
+    "reboot_press_again": {
+      "message": "Reštart sa ešte neodoslal. Do {seconds} sekúnd stlačte rovnaké tlačidlo znova, aby ste reštartovali {count} online uzlov Deco. Sieť môže krátko vypadnúť."
+    },
+    "reboot_unavailable": {
+      "message": "Reštart nie je dostupný. Overte, či sú aktualizácie zapnuté a uzly Deco online."
+    },
+    "reboot_not_verified": {
+      "message": "Žiadosť o reštart sa nepotvrdila. Deco sa už môže reštartovať. Pred ďalším pokusom počkajte na pripojenie."
+    },
     "iot_wifi_band_unsupported": {
       "message": "Tento prepínač podporuje iba IoT Wi-Fi v pásme 2,4 GHz. Pre iné pásma použite aplikáciu Deco."
     },

@@ -273,13 +273,14 @@ class TplinkDecoApi:
             raise err
 
     # Reboot decos.
-    async def async_reboot_decos(self, deco_macs) -> dict:
+    async def async_reboot_decos(self, deco_macs, *, retry: bool = True) -> None:
         async with self._operation_lock:
-            return await self._async_call_with_retry(
-                self._async_reboot_decos, deco_macs
-            )
+            if retry:
+                await self._async_call_with_retry(self._async_reboot_decos, deco_macs)
+            else:
+                await self._async_reboot_decos(deco_macs)
 
-    async def _async_reboot_decos(self, deco_macs) -> dict:
+    async def _async_reboot_decos(self, deco_macs) -> None:
         await self.async_login_if_needed()
 
         context = f"Reboot Decos {deco_macs}"

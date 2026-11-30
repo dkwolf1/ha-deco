@@ -36,6 +36,12 @@
       }
     },
     "button": {
+      "reboot_deco": {
+        "name": "Redémarrer le Deco"
+      },
+      "reboot_mesh": {
+        "name": "Redémarrer le réseau Deco"
+      },
       "wifi_scan": {
         "name": "Analyser le Wi-Fi"
       },
@@ -57,6 +63,15 @@
     }
   },
   "exceptions": {
+    "reboot_press_again": {
+      "message": "Aucun redémarrage envoyé. Appuyez de nouveau sur le même bouton dans les {seconds} secondes pour redémarrer {count} nœud(s) Deco en ligne. Le réseau peut être brièvement interrompu."
+    },
+    "reboot_unavailable": {
+      "message": "Redémarrage indisponible. Vérifiez que l’interrogation est active et que les nœuds Deco sont en ligne."
+    },
+    "reboot_not_verified": {
+      "message": "La demande de redémarrage n’a pas été confirmée. Le Deco redémarre peut-être déjà. Attendez sa reconnexion avant de réessayer."
+    },
     "iot_wifi_band_unsupported": {
       "message": "Ce commutateur ne prend en charge que le Wi-Fi IoT à 2,4 GHz. Utilisez l’application Deco pour les autres bandes."
     },

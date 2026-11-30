@@ -46,6 +46,12 @@
       }
     },
     "button": {
+      "reboot_deco": {
+        "name": "Reboot Deco"
+      },
+      "reboot_mesh": {
+        "name": "Reboot mesh"
+      },
       "wifi_scan": {
         "name": "Scan Wi-Fi"
       },
@@ -67,6 +73,15 @@
     }
   },
   "exceptions": {
+    "reboot_press_again": {
+      "message": "No reboot sent. Press the same button again within {seconds} seconds to reboot {count} online Deco node(s). The network may briefly disconnect."
+    },
+    "reboot_unavailable": {
+      "message": "Reboot unavailable. Check that polling is on and the target Deco nodes are online."
+    },
+    "reboot_not_verified": {
+      "message": "The reboot request was not confirmed. The Deco may already be restarting. Wait for it to reconnect before trying again."
+    },
     "iot_wifi_band_unsupported": {
       "message": "This switch supports IoT Wi-Fi on 2.4 GHz only. Use the Deco app for other band settings."
     },
