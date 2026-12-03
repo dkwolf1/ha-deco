@@ -394,14 +394,15 @@ class TplinkDecoClientDeviceTracker(CoordinatorEntity, RestoreEntity, ScannerEnt
         # Restore old state
         old_state = await self.async_get_last_state()
         if old_state is not None:
-            if self._attr_connection_type is None:
-                self._attr_connection_type = old_state.attributes.get(
-                    ATTR_CONNECTION_TYPE
-                )
-            if self._attr_deco_mac is None:
-                self._attr_deco_mac = old_state.attributes.get(ATTR_DECO_MAC)
-            if self._attr_interface is None:
-                self._attr_interface = old_state.attributes.get(ATTR_INTERFACE)
+            if not self._client.ambiguous_deco_macs:
+                if self._attr_connection_type is None:
+                    self._attr_connection_type = old_state.attributes.get(
+                        ATTR_CONNECTION_TYPE
+                    )
+                if self._attr_deco_mac is None:
+                    self._attr_deco_mac = old_state.attributes.get(ATTR_DECO_MAC)
+                if self._attr_interface is None:
+                    self._attr_interface = old_state.attributes.get(ATTR_INTERFACE)
             if self._attr_ip_address is None:
                 self._attr_ip_address = old_state.attributes.get(ATTR_IP)
             self.async_write_ha_state()
@@ -484,16 +485,17 @@ class TplinkDecoClientDeviceTracker(CoordinatorEntity, RestoreEntity, ScannerEnt
         if self._update_from_client():
             self.async_write_ha_state()
 
-    def _update_from_client(self) -> None:
+    def _update_from_client(self) -> bool:
         """Update data from client."""
         changed = False
-        if self._client.connection_type is not None:
+        attachment_ambiguous = bool(self._client.ambiguous_deco_macs)
+        if attachment_ambiguous or self._client.connection_type is not None:
             self._attr_connection_type = self._client.connection_type
             changed = True
-        if self._client.deco_mac is not None:
+        if attachment_ambiguous or self._client.deco_mac is not None:
             self._attr_deco_mac = self._client.deco_mac
             changed = True
-        if self._client.interface is not None:
+        if attachment_ambiguous or self._client.interface is not None:
             self._attr_interface = self._client.interface
             changed = True
         if self._client.ip_address is not None:

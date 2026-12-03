@@ -23,6 +23,7 @@ from homeassistant.requirements import async_process_requirements
 import voluptuous as vol
 
 from .__init__ import async_create_and_refresh_coordinators
+from .const import CONF_ALLOW_WIFI_AUTOMATIONS
 from .const import CONF_CLIENT_POSTFIX
 from .const import CONF_CLIENT_PREFIX
 from .const import CONF_DECO_POSTFIX
@@ -264,6 +265,10 @@ def _get_schema(data: dict[str:Any], *, wifi_options: bool = False):
                     },
                 ): vol.All(str, vol.Strip),
                 vol.Optional(RENEW_WIFI_FINGERPRINT, default=False): bool,
+                vol.Optional(
+                    CONF_ALLOW_WIFI_AUTOMATIONS,
+                    default=data.get(CONF_ALLOW_WIFI_AUTOMATIONS, False),
+                ): bool,
             }
         )
     return schema
@@ -409,6 +414,8 @@ class TplinkDecoOptionsFlowHandler(config_entries.OptionsFlow):
         self._pending_fingerprint: str | None = None
 
     def _save_options(self):
+        if not self.data.get(CONF_EXPERIMENTAL_WIFI_OPTIMIZATION):
+            self.data.pop(CONF_ALLOW_WIFI_AUTOMATIONS, None)
         self.hass.config_entries.async_update_entry(
             entry=self.config_entry,
             title=self.data[CONF_HOST],

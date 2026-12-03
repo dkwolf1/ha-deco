@@ -123,8 +123,12 @@
       "init": {
         "title": "TP-Link Deco",
         "description": "Use as credenciais para o portal da Web do administrador. Veja https://github.com/dkwolf1/ha-deco#configuration-important-please-read",
+        "data_description": {
+          "allow_wifi_automations": "Aviso: a otimização pode mudar os canais e desconectar dispositivos temporariamente sem confirmação."
+        },
         "data": {
           "experimental_wifi_optimization": "Ativar otimização experimental de Wi-Fi",
+          "allow_wifi_automations": "Permitir verificações e otimizações de Wi-Fi por automações",
           "syslog_restamp_old": "Usar o horário do Home Assistant para entradas de syslog com mais de 24 horas",
           "wifi_optimization_email": "E-mail da conta de proprietário TP-Link",
           "renew_wifi_fingerprint": "Obter e confirmar novamente a impressão digital SSH",

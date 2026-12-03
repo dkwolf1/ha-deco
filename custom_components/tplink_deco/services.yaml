@@ -1,3 +1,34 @@
+scan_wifi:
+  name: Scan Wi-Fi
+  description: >-
+    Request a scan on one Deco entry. Requires explicit permission in the
+    integration options. The response includes a scan ID only if a completed
+    scan was observed and the Deco recommends optimization.
+  fields:
+    config_entry_id:
+      name: Deco
+      required: true
+      selector:
+        config_entry:
+          integration: tplink_deco
+optimize_wifi:
+  name: Optimize Wi-Fi
+  description: >-
+    Apply the Deco's current advice using a fresh scan ID from Scan Wi-Fi.
+    Requires explicit permission in the integration options. Wi-Fi can briefly disconnect.
+  fields:
+    config_entry_id:
+      name: Deco
+      required: true
+      selector:
+        config_entry:
+          integration: tplink_deco
+    scan_id:
+      name: Scan ID
+      description: One-time ID returned by Scan Wi-Fi for the same Deco entry.
+      required: true
+      selector:
+        text:
 reboot_deco:
   name: Reboot Deco
   description: Reboot Deco

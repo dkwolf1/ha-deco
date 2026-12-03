@@ -1,6 +1,7 @@
 """Tests for client polling, error backoff, and recovery."""
 
 from datetime import datetime
+from datetime import timedelta
 from unittest.mock import AsyncMock
 from unittest.mock import MagicMock
 from unittest.mock import patch
@@ -180,6 +181,74 @@ async def test_recovery_resets_backoff():
     # Client data successfully updated
     assert "AA:BB:CC:DD:EE:01" in data
     assert data["AA:BB:CC:DD:EE:01"].online is True
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("wireless_online", "expected_node", "expected_band"),
+    [(True, "wifi", "band5"), (False, "wired", "wired")],
+)
+@pytest.mark.parametrize("reverse", [False, True])
+async def test_duplicate_client_sightings_choose_the_same_attachment(
+    wireless_online, expected_node, expected_band, reverse
+):
+    coordinator = _client_coordinator()
+    initial = next(iter(coordinator.data.values()))
+    wifi = {
+        "mac": initial.mac,
+        "online": wireless_online,
+        "connection_type": "band5",
+        "ip": "192.168.0.52",
+    }
+    wired = {
+        "mac": initial.mac,
+        "online": True,
+        "connection_type": "wired",
+        "ip": "192.168.0.53",
+    }
+    responses = [("wifi", [wifi]), ("wired", [wired])]
+    if reverse:
+        responses.reverse()
+    coordinator._async_list_clients_per_deco = AsyncMock(
+        return_value=(responses, set())
+    )
+
+    clients = await coordinator._async_update_data_internal()
+
+    assert list(clients.values()) == [initial]
+    assert initial.online is True
+    assert initial.deco_mac == expected_node
+    assert initial.connection_type == expected_band
+    assert initial.ip_address == (wifi if expected_node == "wifi" else wired)["ip"]
+
+
+@pytest.mark.asyncio
+async def test_ambiguous_wired_client_is_not_assigned_until_a_single_node_reports_it():
+    coordinator = _client_coordinator()
+    initial = next(iter(coordinator.data.values()))
+    wired = {"mac": initial.mac, "online": True, "connection_type": "wired"}
+    coordinator._async_list_clients_per_deco = AsyncMock(
+        side_effect=[
+            ([("main", [wired]), ("kitchen", [wired])], set()),
+            ([("main", [])], {"kitchen"}),
+            ([("main", [wired]), ("kitchen", [])], set()),
+        ]
+    )
+
+    await coordinator._async_update_data_internal()
+    assert initial.online is True
+    assert initial.connection_type == "wired"
+    assert initial.deco_mac is None
+    assert initial.ambiguous_deco_macs == {"main", "kitchen"}
+
+    initial.last_activity = dt_util.utcnow() - timedelta(minutes=10)
+    await coordinator._async_update_data_internal()
+    assert initial.online is True
+    assert initial.deco_mac is None
+
+    await coordinator._async_update_data_internal()
+    assert initial.deco_mac == "main"
+    assert not initial.ambiguous_deco_macs
 
 
 @pytest.mark.asyncio

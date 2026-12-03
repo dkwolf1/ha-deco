@@ -32,13 +32,19 @@ See the [public ha-deco roadmap](https://github.com/users/dkwolf1/projects/2) fo
 > and **IoT Wi-Fi 2.4 GHz** switches. These optional controls are off by default.
 > Scanning, optimization, and both switches were tested on a Deco X50
 > (hardware 1.0, firmware 1.11.1 Build 26081714 Rel. 32981). A
-> [mixed Deco XE75 mesh](https://github.com/dkwolf1/ha-deco/discussions/29) was tested
-> for optimization only. There is no guarantee on other models, hardware
+> [mixed Deco XE75 mesh and a Deco XE75 Pro](https://github.com/dkwolf1/ha-deco/discussions/29)
+> were community-tested for manual optimization only. See the
+> [reported hardware and firmware](https://github.com/dkwolf1/ha-deco/wiki/Supported-Devices-and-Firmware#experimental-wi-fi-controls).
+> There is no guarantee on other models, hardware
 > revisions, or firmware. See the [Wi-Fi setup guide](https://github.com/dkwolf1/ha-deco/wiki/Configuration#experimental-wi-fi-switches).
 >
 > **Device page change in v4.2.0:** Polling and client management controls
 > appear under **Configuration** instead of **Controls**. Existing entity IDs
 > and automations are unchanged.
+
+> **New in v4.4.0:** Wi-Fi scan and optimization actions for automations.
+> They are off by default and do not replace the manual buttons.
+> See the [automation setup and safety notes](https://github.com/dkwolf1/ha-deco/wiki/Configuration#wifi-scan-and-optimization-automations).
 
 See the [syslog setup and troubleshooting guide](https://github.com/dkwolf1/ha-deco/wiki/Syslog) for the optional forwarding feature introduced in v3.15.0. Existing installations do not need to enable forwarding or recreate the integration after upgrading.
 
@@ -188,6 +194,37 @@ is recommended, press **Optimize Wi-Fi** under **Configuration** twice
 within 30 seconds as the same administrator. This may briefly disconnect Wi-Fi.
 The advice comes from the Deco; it is not a list of nearby networks or an
 independent interference measurement. The integration never optimizes automatically.
+
+### Schedule Wi-Fi scans and optimization
+
+After confirming the main Deco's SSH fingerprint, you can optionally enable
+**Allow Wi-Fi scans and optimization via automations** for that Deco entry.
+This option is off by default. Optimization can change channels and interrupt
+Wi-Fi without a second confirmation. The manual buttons retain their existing
+administrator checks and confirmation.
+
+Use the same Deco config entry for both actions. A scan that is merely
+acknowledged, or whose active and idle states are not observed, does not
+permit automatic optimization. Some firmware may never expose that transition;
+manual operation is still available.
+
+```yaml
+sequence:
+  - action: tplink_deco.scan_wifi
+    data:
+      config_entry_id: YOUR_DECO_CONFIG_ENTRY_ID
+    response_variable: deco_scan
+  - condition: template
+    value_template: "{{ deco_scan.can_optimize }}"
+  - action: tplink_deco.optimize_wifi
+    data:
+      config_entry_id: YOUR_DECO_CONFIG_ENTRY_ID
+      scan_id: "{{ deco_scan.scan_id }}"
+```
+
+Automated scan requests are limited to one every five minutes per entry. A
+scan ID expires after five minutes and cannot be reused. The Deco's advice
+is rechecked before optimization, and an unconfirmed write is not retried.
 
 ### Experimental Guest and IoT Wi-Fi switches
 

@@ -135,8 +135,12 @@
       },
       "init": {
         "description": "Použite poverenia pre webový portál správcu. Pozri https://github.com/dkwolf1/ha-deco#configuration-important-please-read",
+        "data_description": {
+          "allow_wifi_automations": "Upozornenie: optimalizácia môže zmeniť kanály a krátko odpojiť zariadenia bez potvrdenia."
+        },
         "data": {
           "experimental_wifi_optimization": "Zapnúť experimentálnu optimalizáciu Wi-Fi",
+          "allow_wifi_automations": "Povoliť skenovanie a optimalizáciu Wi-Fi cez automatizácie",
           "syslog_restamp_old": "Použiť čas Home Assistant pre záznamy syslog staršie ako 24 hodín",
           "wifi_optimization_email": "E-mail vlastníckeho účtu TP-Link",
           "renew_wifi_fingerprint": "Znova načítať a potvrdiť odtlačok SSH",

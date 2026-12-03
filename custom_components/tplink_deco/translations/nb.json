@@ -114,8 +114,12 @@
       },
       "init": {
         "title": "TP-Link Deco",
+        "data_description": {
+          "allow_wifi_automations": "Advarsel: Optimalisering kan endre kanaler og koble fra enheter kortvarig uten bekreftelse."
+        },
         "data": {
           "experimental_wifi_optimization": "Aktiver eksperimentell Wi-Fi-optimalisering",
+          "allow_wifi_automations": "Tillat Wi-Fi-skanning og optimalisering via automasjoner",
           "syslog_restamp_old": "Bruk Home Assistant-tid for syslog-oppføringer eldre enn 24 timer",
           "wifi_optimization_email": "E-postadresse til TP-Link-eierkontoen",
           "renew_wifi_fingerprint": "Hent og bekreft SSH-fingeravtrykket på nytt",

@@ -73,6 +73,15 @@
     }
   },
   "exceptions": {
+    "wifi_automation_disabled": {
+      "message": "Enable Wi-Fi optimization and Wi-Fi automations in this Deco entry's options before using this action."
+    },
+    "wifi_automation_scan_required": {
+      "message": "A recent, unused scan ID with a confirmed recommendation is required. Run Scan Wi-Fi again before optimizing."
+    },
+    "wifi_automation_scan_throttled": {
+      "message": "Wait at least five minutes between automated Wi-Fi scan requests."
+    },
     "reboot_press_again": {
       "message": "No reboot sent. Press the same button again within {seconds} seconds to reboot {count} online Deco node(s). The network may briefly disconnect."
     },
@@ -164,8 +173,12 @@
       },
       "init": {
         "description": "Use the credentials for the admin web portal. See the documentation for setup details.",
+        "data_description": {
+          "allow_wifi_automations": "Warning: optimization can change channels and briefly disconnect devices without confirmation."
+        },
         "data": {
           "experimental_wifi_optimization": "Enable experimental Wi-Fi optimization",
+          "allow_wifi_automations": "Allow Wi-Fi scans and optimization via automations",
           "wifi_optimization_email": "TP-Link owner account email",
           "renew_wifi_fingerprint": "Retrieve and confirm the SSH fingerprint again",
           "host": "[%key:common::config_flow::data::host%]",
