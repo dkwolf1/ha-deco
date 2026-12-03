@@ -356,36 +356,45 @@ warning and stops forwarding until it's reloaded.
 
 ---
 
-## 🔧 Services
+<a name="-services"></a>
 
-- `tplink_deco.pause_polling`
-- `tplink_deco.resume_polling`
-- `tplink_deco.reboot_deco`
-- `tplink_deco.download_system_log`
-- `tplink_deco.set_client_blocked` (experimental; administrator only)
-- `tplink_deco.rename_client` (experimental; administrator only)
+## 🔧 Actions (services)
+
+Use the `tplink_deco` actions in **Developer tools > Actions**, scripts, or
+automations. See the [complete action reference](https://github.com/dkwolf1/ha-deco/wiki/Entities-and-Actions#actions)
+for parameters and examples.
+
+| Action                            | What it does                                                                                                                                 |
+| --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `tplink_deco.pause_polling`       | Pause polling. For a specific Deco entry, use its **Polling** switch.                                                                        |
+| `tplink_deco.resume_polling`      | Resume polling. For a specific Deco entry, use its **Polling** switch.                                                                       |
+| `tplink_deco.reboot_deco`         | Restart the selected Deco devices using their Home Assistant device IDs. Do not select client devices.                                       |
+| `tplink_deco.download_system_log` | Write the Deco system log to Home Assistant; the optional response contains the path and line count.                                         |
+| `tplink_deco.set_client_blocked`  | Block or unblock a client by MAC address (experimental, administrator only).                                                                 |
+| `tplink_deco.rename_client`       | Rename a connected client by MAC address without changing its entity ID (experimental, administrator only).                                  |
+| `tplink_deco.scan_wifi`           | Scan the selected Deco entry. Returns `can_optimize` and, when ready, a scan ID. Requires per-entry opt-in.                                  |
+| `tplink_deco.optimize_wifi`       | Apply the Deco's recommendation using a fresh, one-time scan ID for the same entry. Requires per-entry opt-in; Wi-Fi may briefly disconnect. |
 
 ---
 
 ## 🔌 Entities
 
-### Polling
+Names and entity IDs can vary by language, device, and config entry. Find them
+under **Settings > Devices & services > TP-Link Deco**. Some entities require
+supported firmware, an integration option, or enabling in the entity registry.
+See the [entity reference](https://github.com/dkwolf1/ha-deco/wiki/Entities-and-Actions).
 
-- `switch.deco_polling`
-- `select.polling_interval`
-- `button.refresh_deco_status`
-
-### Diagnostics
-
-- CPU usage (raw + smoothed)
-- Memory usage (raw + smoothed)
-- Mobile data usage (only created when exposed by the firmware)
-
-### WiFi status
-
-- Main WiFi (disabled by default)
-- Guest WiFi
-- IoT WiFi
+| Where / entity type                   | Available entities                                                                                                                                                                                                                                                                           |
+| ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Controls**                          | **Refresh Deco status** and, with experimental Wi-Fi configured, **Scan Wi-Fi** on the main Deco.                                                                                                                                                                                            |
+| **Configuration: polling**            | **Polling** switch and **Polling interval** selector (10, 30, 60, or 120 seconds).                                                                                                                                                                                                           |
+| **Configuration: reboot**             | **Reboot Deco** per node and **Reboot mesh** on the main Deco of a multi-node entry; both disabled by default.                                                                                                                                                                               |
+| **Configuration: client management**  | Optional client selectors, block and unblock buttons, block-list refresh, new-name field, and rename button.                                                                                                                                                                                 |
+| **Configuration: experimental Wi-Fi** | **Optimize Wi-Fi** on the main Deco. Optional **Guest Wi-Fi** and **IoT Wi-Fi 2.4 GHz** switches are separate from the read-only status sensors and are disabled by default.                                                                                                                 |
+| **Sensors**                           | Per-node upload and download, mesh totals where applicable, and mobile data usage when reported by the firmware.                                                                                                                                                                             |
+| **Binary sensors**                    | **Deco online**, **Internet online**, and read-only **Main WiFi**, **Guest WiFi**, and **IoT WiFi** status. Main WiFi status is disabled by default.                                                                                                                                         |
+| **Diagnostics**                       | Connected client count, IP address, BSSIDs, backhaul type and speeds, raw and smoothed CPU and memory usage, available Wi-Fi channels and widths, and optional Wi-Fi advice. Coordinator health shows response times, last successful updates, last errors, client timeouts, and query mode. |
+| **Device trackers**                   | One per Deco and one per known client; enable new client trackers in the options or existing ones in the entity registry.                                                                                                                                                                    |
 
 ## Device Tracking and Topology
 
@@ -395,7 +404,11 @@ endpoints. Some features are unavailable on particular models or firmware.
 
 ### Device Trackers
 
-Device trackers are added for both decos and clients. The device tracker state marks whether the device is connected to the deco. If a device is not present, the previous values for attributes are saved except for `down_kilobytes_per_s` and `up_kilobytes_per_s`.
+Device trackers report whether a Deco or client is connected. Client trackers can
+retain their last descriptive attributes after disconnecting. Since v4.4.0, an
+online Wi-Fi report takes precedence over a competing wired report for the same
+client. If multiple Deco nodes are equally plausible, the tracker does not
+report a specific connected Deco.
 
 Turn on **Enable trackers for new clients** in the integration options to enable newly registered client trackers by default. The option is off by default and does not change existing entities or override Home Assistant's **Disable new entities** setting.
 
@@ -438,11 +451,15 @@ By default, Home Assistant may link a client tracker to a device from another in
 | deco_device            | living_room                      |
 | deco_mac               | 1A-B2-C3-4D-56-EF                |
 
-Note: `deco_device` and `deco_mac` will only be set for non-master decos.
+For Deco trackers, `deco_device` and `deco_mac` are only reported when the
+integration can resolve a non-master node's uplink.
 
 ### Devices
 
-A device is created for each deco. Each device contains the device_tracker entities for itself and any clients connected to it. Non-master deco devices will indicate that they are connected via the master deco device.
+Each Deco node has its own Home Assistant device. Client trackers are separate
+entities and can be linked by MAC address to an existing Home Assistant
+device. Use the tracker attributes to see which Deco a client is connected to
+when the integration can determine it.
 
 ## Action Examples
 
