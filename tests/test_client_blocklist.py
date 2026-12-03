@@ -127,9 +127,11 @@ async def test_only_admin_can_call_action_and_unknown_client_can_be_unblocked():
         }
     }
     async_setup_services(hass)
-    registration = hass.services.async_register.call_args
-    domain, service, handler = registration.args[:3]
-    assert (domain, service) == (DOMAIN, SERVICE_SET_CLIENT_BLOCKED)
+    handler = next(
+        registration.args[2]
+        for registration in hass.services.async_register.call_args_list
+        if registration.args[:2] == (DOMAIN, SERVICE_SET_CLIENT_BLOCKED)
+    )
     call = SimpleNamespace(
         data={"mac": MAC, "blocked": True}, context=Context(user_id="id")
     )

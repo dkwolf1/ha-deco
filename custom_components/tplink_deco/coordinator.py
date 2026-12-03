@@ -249,6 +249,41 @@ def _resolve_deco_uplinks(decos: dict[str, TpLinkDeco]) -> dict[str, str]:
     return {mac: uplink for mac, uplink in uplinks.items() if mac not in cyclic_nodes}
 
 
+def _client_sighting_rank(data: dict[str, Any]) -> tuple[int, int]:
+    online = data.get("online")
+    connection = data.get("connection_type")
+    if isinstance(connection, str) and connection.lower().startswith("band"):
+        attachment = 2
+    elif connection == "wired":
+        attachment = 1
+    else:
+        attachment = 0
+    return (2 if online is True else int(online is not False), attachment)
+
+
+def _resolve_client_sightings(
+    sightings: list[tuple[str, dict[str, Any]]],
+) -> tuple[dict[str, Any], str | None, frozenset[str]]:
+    """Prefer a live wireless attachment over a duplicate wired sighting."""
+    best_rank = max(_client_sighting_rank(data) for _, data in sightings)
+    best = [
+        (node, data)
+        for node, data in sightings
+        if _client_sighting_rank(data) == best_rank
+    ]
+    node, data = min(best, key=lambda sighting: sighting[0])
+    nodes = frozenset(node for node, _ in best)
+    if len(nodes) == 1:
+        return data, node, frozenset()
+
+    # Keep one coherent client record, but don't guess which Deco it belongs to.
+    data = data.copy()
+    for key in ("connection_type", "interface"):
+        if any(other.get(key) != data.get(key) for _, other in best):
+            data.pop(key, None)
+    return data, None, nodes
+
+
 class TpLinkDecoClient:
     """Class to manage TP-Link Deco Client."""
 
@@ -262,15 +297,19 @@ class TpLinkDecoClient:
         self.down_kilobytes_per_s = 0
         self.up_kilobytes_per_s = 0
         self.deco_mac = None
+        self.ambiguous_deco_macs: frozenset[str] = frozenset()
         self.last_activity = None
 
     def update(
         self,
-        data: dict[str:Any],
-        deco_mac: str,
+        data: dict[str, Any],
+        deco_mac: str | None,
         utc_point_in_time: datetime,
+        *,
+        ambiguous_deco_macs: frozenset[str] = frozenset(),
     ) -> None:
         self.deco_mac = deco_mac
+        self.ambiguous_deco_macs = ambiguous_deco_macs
         self.name = normalize_name(data.get("name"))
         self.ip_address = filter_invalid_ip(data.get("ip"))
         self.online = data.get("online")
@@ -715,26 +754,34 @@ class TplinkDecoClientUpdateCoordinator(DataUpdateCoordinator):
 
         self._reset_client_backoff()
 
-        if len(deco_client_responses) > 0:
-            for deco_mac, deco_clients in deco_client_responses:
-                for deco_client in deco_clients:
-                    client_mac = deco_client["mac"]
-                    client = old_clients.get(client_mac)
-                    if client is None:
-                        client_added = True
-                        client = TpLinkDecoClient(client_mac)
-                        _LOGGER.debug(
-                            "_async_update_data: Found new client mac=%s", client.mac
-                        )
-                    client.update(deco_client, deco_mac, utc_point_in_time)
-                    clients[client_mac] = client
+        sightings: dict[str, list[tuple[str, dict[str, Any]]]] = {}
+        for deco_mac, deco_clients in deco_client_responses:
+            for deco_client in deco_clients:
+                sightings.setdefault(deco_client["mac"], []).append(
+                    (deco_mac, deco_client)
+                )
+
+        for client_mac, records in sightings.items():
+            client = old_clients.get(client_mac)
+            if client is None:
+                client_added = True
+                client = TpLinkDecoClient(client_mac)
+                _LOGGER.debug("_async_update_data: Found new client mac=%s", client.mac)
+            record, deco_mac, ambiguous_nodes = _resolve_client_sightings(records)
+            client.update(
+                record, deco_mac, utc_point_in_time, ambiguous_deco_macs=ambiguous_nodes
+            )
+            clients[client_mac] = client
 
         # Copy over clients no longer online
         for client in old_clients.values():
             mac = client.mac
             if mac not in clients:
                 clients[mac] = client
-                if client.deco_mac in failed_deco_macs:
+                if (
+                    client.deco_mac in failed_deco_macs
+                    or client.ambiguous_deco_macs & failed_deco_macs
+                ):
                     continue
                 if client.last_activity is None:
                     client.online = False

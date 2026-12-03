@@ -7,6 +7,7 @@ from unittest.mock import patch
 import pytest
 
 from custom_components.tplink_deco import device_tracker
+from custom_components.tplink_deco.const import ATTR_CONNECTION_TYPE
 from custom_components.tplink_deco.const import ATTR_DECO_DEVICE
 from custom_components.tplink_deco.const import ATTR_DECO_MAC
 from custom_components.tplink_deco.const import CONF_CLIENT_POSTFIX
@@ -33,6 +34,34 @@ def _topology(*nodes):
         next((node for node in nodes if node.master), None),
         {node.mac: node for node in nodes},
     )
+
+
+def test_client_tracker_clears_ambiguous_attachment_attributes():
+    main = _node(1, "Main", role="master")
+    client = TpLinkDecoClient("02:00:00:00:01:01")
+    client.online = True
+    client.deco_mac = main.mac
+    client.connection_type = "band5"
+    tracker = device_tracker.TplinkDecoClientDeviceTracker(
+        MagicMock(data=_topology(main)),
+        MagicMock(),
+        client,
+        "",
+        "",
+        False,
+        enabled_by_default=True,
+    )
+    assert tracker.extra_state_attributes[ATTR_DECO_DEVICE] == "Main"
+
+    client.deco_mac = None
+    client.connection_type = None
+    client.ambiguous_deco_macs = frozenset({main.mac, "02:00:00:00:00:02"})
+    assert tracker._update_from_client()
+
+    assert tracker.is_connected
+    assert tracker.extra_state_attributes[ATTR_DECO_MAC] is None
+    assert tracker.extra_state_attributes[ATTR_DECO_DEVICE] is None
+    assert tracker.extra_state_attributes[ATTR_CONNECTION_TYPE] is None
 
 
 def test_satellite_tracker_reports_actual_uplink_in_wireless_chain():

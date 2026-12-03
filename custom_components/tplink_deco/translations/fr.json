@@ -114,8 +114,12 @@
       },
       "init": {
         "title": "TP-Link Deco",
+        "data_description": {
+          "allow_wifi_automations": "Attention : l’optimisation peut changer les canaux et déconnecter brièvement les appareils sans confirmation."
+        },
         "data": {
           "experimental_wifi_optimization": "Activez l’optimisation Wi-Fi expérimentale",
+          "allow_wifi_automations": "Autoriser les scans et l’optimisation Wi-Fi via les automatisations",
           "syslog_restamp_old": "Utiliser l’heure de Home Assistant pour les entrées syslog de plus de 24 heures",
           "wifi_optimization_email": "Adresse e-mail du compte propriétaire TP-Link",
           "renew_wifi_fingerprint": "Récupérer et confirmer à nouveau l’empreinte SSH",

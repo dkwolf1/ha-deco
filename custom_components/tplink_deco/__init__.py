@@ -80,6 +80,7 @@ from .services import async_setup_services
 from .syslog_forwarder import async_remove_syslog_store
 from .syslog_forwarder import async_setup_syslog_forwarder
 from .wifi_optimization import DecoWifiOptimization
+from .wifi_optimization import async_remove_wifi_runtime
 from .wireless import TplinkDecoWirelessUpdateCoordinator
 
 _LOGGER: logging.Logger = logging.getLogger(__name__)
@@ -460,6 +461,7 @@ async def update_listener(hass: HomeAssistant, config_entry: ConfigEntry) -> Non
 
 async def async_remove_entry(hass: HomeAssistant, config_entry: ConfigEntry) -> None:
     """Delete stored state when an entry is deleted."""
+    async_remove_wifi_runtime(hass, config_entry.entry_id)
     await async_remove_syslog_store(hass, config_entry.entry_id)
 
 

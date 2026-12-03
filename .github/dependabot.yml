@@ -9,5 +9,5 @@ updates:
     schedule:
       interval: weekly
     ignore:
-      # Dependabot should not update Home Assistant as that should match the homeassistant key in hacs.json
+      # Update the current-version CI pin manually; hacs.json sets the separate minimum version.
       - dependency-name: "homeassistant"

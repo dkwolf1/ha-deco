@@ -1,7 +1,10 @@
 """Opt-in, on-demand Wi-Fi optimization on the main Deco."""
 
 import asyncio
+from dataclasses import dataclass
+from dataclasses import field
 import hashlib
+from secrets import token_hex
 import socket
 from time import monotonic
 from time import sleep
@@ -19,6 +22,7 @@ from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.event import async_call_later
 from homeassistant.requirements import async_process_requirements
 
+from .const import CONF_ALLOW_WIFI_AUTOMATIONS
 from .const import DOMAIN
 from .device import create_device_info
 from .wireless_toggle import writable_wireless_flags
@@ -29,6 +33,9 @@ TMP_REQUIREMENT = (
 )
 OPTIMIZE_OPCODE = 0x4266
 TMP_SSH_PORT = 20001
+AUTOMATION_SCAN_INTERVAL = 300
+AUTOMATION_SCAN_VALIDITY = 300
+_WIFI_RUNTIME_KEY = f"{DOMAIN}_wifi_runtime"
 TMP_GUEST_BANDS = ("band2_4", "band5_1")
 VERDICTS = ("optimal", "optimizable")
 ADVICE_STATES = (*VERDICTS, "scanning", "confirm_optimization", "optimizing")
@@ -168,7 +175,7 @@ def _run_iot_operation(client, enabled: bool) -> None:
         client.close()
 
 
-def _run_wifi_operation(client, optimize):
+def _run_wifi_operation(client, optimize, *, confirm_scan=False):
     """Use one TMP session and never retry a write."""
     try:
         client.connect()
@@ -190,6 +197,7 @@ def _run_wifi_operation(client, optimize):
 
         deadline = monotonic() + 60
         observed = False
+        scanning_observed = False
         advice = None
         for attempt in range(30):
             if attempt:
@@ -205,6 +213,7 @@ def _run_wifi_operation(client, optimize):
                 }
             if state in ("scanning", "waiting", "optimizing"):
                 observed = True
+                scanning_observed |= state == "scanning"
                 advice = None
             elif state == "idle" and verdict in VERDICTS:
                 advice = verdict
@@ -214,11 +223,17 @@ def _run_wifi_operation(client, optimize):
                         "outcome": "advice_cleared",
                         "acknowledged": accepted,
                     }
-                if not optimize and (observed or (accepted and advice != before)):
+                scan_ready = (
+                    scanning_observed
+                    if confirm_scan
+                    else observed or (accepted and advice != before)
+                )
+                if not optimize and scan_ready:
                     return {
                         "advice": advice,
                         "outcome": "scan_observed" if observed else "advice_changed",
                         "acknowledged": accepted,
+                        "scanning_observed": scanning_observed,
                     }
 
         if not optimize and accepted and advice in VERDICTS:
@@ -230,6 +245,21 @@ def _run_wifi_operation(client, optimize):
         return {"advice": None, "outcome": "unconfirmed", "acknowledged": accepted}
     finally:
         client.close()
+
+
+@dataclass
+class _WifiRuntime:
+    """Keep write serialization and scan timing across config entry reloads."""
+
+    lock: asyncio.Lock = field(default_factory=asyncio.Lock)
+    job: asyncio.Future | None = None
+    next_automation_scan: float = 0.0
+
+
+@callback
+def async_remove_wifi_runtime(hass, entry_id):
+    """Forget runtime state only when the config entry is removed."""
+    hass.data.get(_WIFI_RUNTIME_KEY, {}).pop(entry_id, None)
 
 
 class DecoWifiOptimization:
@@ -246,22 +276,28 @@ class DecoWifiOptimization:
         self._password = password
         self._fingerprint = fingerprint.lower()
         self._signal = f"{DOMAIN}_wifi_optimization_{entry.entry_id}"
-        self._lock = asyncio.Lock()
+        self._entry = entry
+        runtimes = hass.data.setdefault(_WIFI_RUNTIME_KEY, {})
+        self._runtime = runtimes.setdefault(entry.entry_id, _WifiRuntime())
+        self._optimization_ticket = None
+        self._closed = False
         self._cancel_confirmation = None
         self._confirming_user = None
         self._library_ready = False
         self.advice = None
         self.activity = None
         self.result = {}
-        entry.async_on_unload(self._clear_confirmation)
+        entry.async_on_unload(self._close)
 
     @property
     def available(self):
-        return self.decos.data.master_deco is not None
+        return not self._closed and self.decos.data.master_deco is not None
 
     @property
     def busy(self):
-        return self._lock.locked()
+        return self._runtime.lock.locked() or (
+            self._runtime.job is not None and not self._runtime.job.done()
+        )
 
     @property
     def state(self):
@@ -291,6 +327,12 @@ class DecoWifiOptimization:
         self._clear_confirmation()
         self._publish()
 
+    @callback
+    def _close(self):
+        self._closed = True
+        self._optimization_ticket = None
+        self._clear_confirmation()
+
     def _new_client(self):
         from pydeco import DecoClient
 
@@ -305,6 +347,9 @@ class DecoWifiOptimization:
     def _execute(self, optimize):
         return _run_wifi_operation(self._new_client(), optimize)
 
+    def _execute_automation_scan(self):
+        return _run_wifi_operation(self._new_client(), False, confirm_scan=True)
+
     def _execute_guest(self, enabled):
         _run_guest_operation(self._new_client(), enabled)
 
@@ -316,6 +361,22 @@ class DecoWifiOptimization:
             await async_process_requirements(self.hass, DOMAIN, [TMP_REQUIREMENT])
             self._library_ready = True
 
+    async def _async_execute(self, operation, *args):
+        # HA may cancel the caller, but it cannot cancel a running TMP write.
+        job = self._runtime.job = asyncio.ensure_future(
+            self.hass.async_add_executor_job(operation, *args)
+        )
+        job.add_done_callback(self._finish_executor_job)
+        return await asyncio.shield(job)
+
+    def _finish_executor_job(self, job):
+        if not job.cancelled():
+            job.exception()
+        if self._runtime.job is job:
+            self._runtime.job = None
+        # A replacement controller may already be listening on the same signal.
+        self._publish()
+
     async def async_set_network_enabled(
         self, network: str, master_mac: str, enabled: bool
     ) -> None:
@@ -323,12 +384,77 @@ class DecoWifiOptimization:
         operation = {"guest": self._execute_guest, "iot": self._execute_iot}[network]
         if self.busy:
             raise _wifi_error("wifi_optimization_busy")
-        async with self._lock:
+        async with self._runtime.lock:
             await self._ensure_library()
             master = self.decos.data.master_deco
-            if self.decos.paused or master is None or master.mac != master_mac:
+            if (
+                self._closed
+                or self.decos.paused
+                or master is None
+                or master.mac != master_mac
+            ):
                 raise _wifi_error("optional_wifi_unavailable")
-            await self.hass.async_add_executor_job(operation, enabled)
+            self._optimization_ticket = None
+            await self._async_execute(operation, enabled)
+
+    def _automation_master(self):
+        if self._entry.data.get(CONF_ALLOW_WIFI_AUTOMATIONS) is not True:
+            raise _wifi_error("wifi_automation_disabled")
+        master = self.decos.data.master_deco
+        if (
+            self._closed
+            or self.decos.paused
+            or not self.decos.last_update_success
+            or master is None
+            or master.online is not True
+        ):
+            raise _wifi_error("optional_wifi_unavailable")
+        return master.mac
+
+    async def async_run_automation(self, *, optimize, scan_id=None):
+        """Run an explicitly enabled, entry-scoped workflow without a UI user."""
+        master_mac = self._automation_master()
+        if self.busy or self._cancel_confirmation is not None:
+            raise _wifi_error("wifi_optimization_busy")
+        now = monotonic()
+        if optimize:
+            ticket = self._optimization_ticket
+            if (
+                ticket is None
+                or ticket[0] != scan_id
+                or ticket[1] != master_mac
+                or now >= ticket[2]
+            ):
+                raise _wifi_error("wifi_automation_scan_required")
+        else:
+            if now < self._runtime.next_automation_scan:
+                raise _wifi_error("wifi_automation_scan_throttled")
+            self._runtime.next_automation_scan = now + AUTOMATION_SCAN_INTERVAL
+
+        result = await self._async_run(optimize, automation_master=master_mac)
+        if not optimize and self._automation_master() != master_mac:
+            raise _wifi_error("optional_wifi_unavailable")
+        response = {
+            key: result[key]
+            for key in ("outcome", "advice", "acknowledged")
+            if key in result
+        }
+        if not optimize:
+            ready = (
+                result["outcome"] == "scan_observed"
+                and result.get("scanning_observed") is True
+                and result.get("acknowledged") is True
+                and result.get("advice") == "optimizable"
+            )
+            response["can_optimize"] = ready
+            if ready:
+                response["scan_id"] = token_hex(16)
+                self._optimization_ticket = (
+                    response["scan_id"],
+                    master_mac,
+                    monotonic() + AUTOMATION_SCAN_VALIDITY,
+                )
+        return response
 
     async def async_press(self, optimize, user_id):
         if self.busy or not self.available:
@@ -346,14 +472,28 @@ class DecoWifiOptimization:
                 return
 
         self._clear_confirmation()
+        await self._async_run(optimize)
+
+    async def _async_run(self, optimize, *, automation_master=None):
+        self._optimization_ticket = None
         try:
-            async with self._lock:
+            async with self._runtime.lock:
                 self.activity = "optimizing" if optimize else "scanning"
                 self._publish()
                 await self._ensure_library()
-                self.result = await self.hass.async_add_executor_job(
-                    self._execute, optimize
-                )
+                if self._closed:
+                    raise _wifi_error("optional_wifi_unavailable")
+                if (
+                    automation_master is not None
+                    and self._automation_master() != automation_master
+                ):
+                    raise _wifi_error("optional_wifi_unavailable")
+                if automation_master is not None and not optimize:
+                    self.result = await self._async_execute(
+                        self._execute_automation_scan
+                    )
+                else:
+                    self.result = await self._async_execute(self._execute, optimize)
                 self.advice = self.result["advice"]
                 if self.result["outcome"] in ("unconfirmed", "rejected"):
                     raise _wifi_error("wifi_optimization_unconfirmed")
@@ -366,6 +506,7 @@ class DecoWifiOptimization:
                 if optimize:
                     self.wireless.reset_retry()
                     await self.wireless.async_refresh()
+                return self.result
         except HomeAssistantError:
             raise
         except Exception:

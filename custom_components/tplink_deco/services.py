@@ -27,8 +27,11 @@ from .const import COORDINATOR_CLIENTS_KEY
 from .const import COORDINATOR_DECOS_KEY
 from .const import DOMAIN
 from .const import SERVICE_DOWNLOAD_SYSTEM_LOG
+from .const import SERVICE_OPTIMIZE_WIFI
 from .const import SERVICE_RENAME_CLIENT
+from .const import SERVICE_SCAN_WIFI
 from .const import SERVICE_SET_CLIENT_BLOCKED
+from .const import WIFI_OPTIMIZATION_KEY
 from .exceptions import EmptyDataException
 from .exceptions import ForbiddenException
 from .exceptions import LoginForbiddenException
@@ -44,6 +47,7 @@ ATTR_LOG_LEVEL = "log_level"
 ATTR_MAC = "mac"
 ATTR_NAME = "name"
 ATTR_BLOCKED = "blocked"
+ATTR_SCAN_ID = "scan_id"
 SYSTEM_LOG_DIR = "tplink_deco_logs"
 
 _LOGGER: logging.Logger = logging.getLogger(__name__)
@@ -151,6 +155,20 @@ def _write_text(path: str, text: str) -> None:
 
 
 def async_setup_services(hass: HomeAssistant) -> None:
+    async def async_run_wifi_action(call: ServiceCall) -> ServiceResponse:
+        entry = async_get_target_entry(hass, call.data[ATTR_CONFIG_ENTRY_ID])
+        controls = (
+            hass.data.get(DOMAIN, {}).get(entry.entry_id, {}).get(WIFI_OPTIMIZATION_KEY)
+        )
+        if controls is None:
+            raise ServiceValidationError(
+                translation_domain=DOMAIN, translation_key="wifi_automation_disabled"
+            )
+        return await controls.async_run_automation(
+            optimize=call.service == SERVICE_OPTIMIZE_WIFI,
+            scan_id=call.data.get(ATTR_SCAN_ID),
+        )
+
     async def async_set_client_blocked(call: ServiceCall) -> ServiceResponse:
         entry = async_get_target_entry(hass, call.data.get(ATTR_CONFIG_ENTRY_ID))
         data = hass.data[DOMAIN][entry.entry_id]
@@ -240,3 +258,20 @@ def async_setup_services(hass: HomeAssistant) -> None:
         schema=SET_CLIENT_BLOCKED_SCHEMA,
         supports_response=SupportsResponse.OPTIONAL,
     )
+    for service, fields in (
+        (SERVICE_SCAN_WIFI, {}),
+        (
+            SERVICE_OPTIMIZE_WIFI,
+            {vol.Required(ATTR_SCAN_ID): vol.Match(r"^[0-9a-f]{32}$")},
+        ),
+    ):
+        async_register_admin_service(
+            hass,
+            DOMAIN,
+            service,
+            async_run_wifi_action,
+            schema=vol.Schema(
+                {vol.Required(ATTR_CONFIG_ENTRY_ID): cv.string, **fields}
+            ),
+            supports_response=SupportsResponse.OPTIONAL,
+        )

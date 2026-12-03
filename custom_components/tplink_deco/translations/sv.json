@@ -132,8 +132,12 @@
       },
       "init": {
         "description": "Använd användaruppgifterna för webbportalen. Följ instruktioner enligt sidan https://github.com/dkwolf1/ha-deco#configuration-important-please-read",
+        "data_description": {
+          "allow_wifi_automations": "Varning: Optimering kan byta kanaler och koppla från enheter tillfälligt utan bekräftelse."
+        },
         "data": {
           "experimental_wifi_optimization": "Aktivera experimentell Wi-Fi-optimering",
+          "allow_wifi_automations": "Tillåt Wi-Fi-skanning och optimering via automationer",
           "syslog_restamp_old": "Använd Home Assistants tid för syslogposter äldre än 24 timmar",
           "wifi_optimization_email": "E-postadress för TP-Link-ägarkontot",
           "renew_wifi_fingerprint": "Hämta och bekräfta SSH-fingeravtrycket igen",
