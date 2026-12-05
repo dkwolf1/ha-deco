@@ -84,26 +84,19 @@
   },
   "config": {
     "step": {
-      "user": {
-        "description": "Použite poverenia pre webový portál správcu. Pozri https://github.com/dkwolf1/ha-deco#configuration-important-please-read",
+      "tls_fingerprint": {
+        "title": "Dôverovať certifikátu HTTPS zariadenia Deco",
+        "description": "Home Assistant získal certifikát z {host} bez prihlásenia. SHA-256: {fingerprint}. Prvé získanie nepotvrdzuje totožnosť zariadenia. Pred potvrdením porovnajte odtlačok s nezávisle overenou hodnotou. Kontrola odtlačku nahradí štandardné overovanie certifikátu.",
         "data": {
-          "experimental_client_block_controls": "Zobraziť experimentálne ovládanie blokovania klientov",
-          "experimental_client_rename_controls": "Zobraziť experimentálne ovládanie premenovania klientov",
-          "host": "Host",
-          "username": "užívateľské meno",
-          "password": "Heslo",
-          "scan_interval": "Sekúnd medzi aktualizáciami",
-          "device_list_interval": "Počet sekúnd medzi aktualizáciami stavu zariadenia Deco (hodnota 0 vypne automatické aktualizácie po spustení)",
-          "consider_home": "Sekundy čakania, kým sa sledovač zariadenia označí ako neprítomný po tom, čo ho nikto nevidel.",
-          "timeout_seconds": "Timeout sekundy",
-          "timeout_error_retries": "Timeout error počet opakovaní",
-          "verify_ssl": "Skontrolujte, či je certifikát SSL platný",
-          "link_client_devices": "Prepojte sledovacie nástroje klientov so zariadeniami pomocou MAC adresy",
-          "expose_wifi_ssids": "Zobraziť názvy sietí WiFi na snímačoch stavu WiFi",
-          "client_prefix": "Klient názov predpony",
-          "client_postfix": "Klient názov koncovky",
-          "deco_prefix": "Deco názov predpony",
-          "deco_postfix": "Deco názov koncovky"
+          "trust_tls_fingerprint": "Dôverovať tomuto odtlačku HTTPS"
+        }
+      },
+      "user": {
+        "title": "Krok 1 z 3: Pripojenie",
+        "description": "Vyberte spôsob pripojenia k zariadeniu Deco.\n\n[Wiki](https://github.com/dkwolf1/ha-deco/wiki/Configuration#connection-settings)",
+        "menu_options": {
+          "connection_https": "HTTPS (šifrované)",
+          "connection_http": "HTTP (starší postup)"
         }
       },
       "reauth_confirm": {
@@ -112,16 +105,76 @@
           "username": "Užívateľské meno",
           "password": "Heslo"
         }
+      },
+      "setup_polling": {
+        "title": "Krok 2 z 3: Klienti a aktualizácia",
+        "description": "Časový limit určuje, kedy sa klient označí ako neprítomný.\n\n[Viac vo wiki](https://github.com/dkwolf1/ha-deco/wiki/Configuration#polling-settings)",
+        "data": {
+          "scan_interval": "Sekúnd medzi aktualizáciami",
+          "enable_new_client_trackers": "Enable trackers for new clients",
+          "show_advanced_polling": "Zobraziť rozšírené nastavenia"
+        }
+      },
+      "setup_polling_advanced": {
+        "title": "Rozšírené nastavenia aktualizácie",
+        "description": "Časový limit určuje, kedy sa klient označí ako neprítomný.\n\n[Viac vo wiki](https://github.com/dkwolf1/ha-deco/wiki/Configuration#polling-settings)",
+        "data": {
+          "device_list_interval": "Počet sekúnd medzi aktualizáciami stavu zariadenia Deco (hodnota 0 vypne automatické aktualizácie po spustení)",
+          "consider_home": "Sekundy čakania, kým sa sledovač zariadenia označí ako neprítomný po tom, čo ho nikto nevidel.",
+          "timeout_error_retries": "Timeout error počet opakovaní",
+          "timeout_seconds": "Timeout sekundy"
+        }
+      },
+      "setup_finish": {
+        "title": "Krok 3 z 3: Dokončiť",
+        "description": "Deco odpovedalo. Voliteľné funkcie nájdete v nastaveniach."
+      },
+      "connection_https": {
+        "title": "HTTPS (šifrované)",
+        "description": "Použite priamu adresu HTTPS a vyberte overenie.\n\n[Wiki](https://github.com/dkwolf1/ha-deco/wiki/Configuration#connection-settings)",
+        "data": {
+          "host": "Host",
+          "username": "užívateľské meno",
+          "password": "Heslo",
+          "tls_mode": "Overenie certifikátu"
+        }
+      },
+      "connection_http": {
+        "title": "HTTP (starší postup)",
+        "description": "Pripojenie, ktoré zostane na HTTP, nie je šifrované.\n\n[Wiki](https://github.com/dkwolf1/ha-deco/wiki/Configuration#connection-settings)",
+        "data": {
+          "host": "Host",
+          "username": "užívateľské meno",
+          "password": "Heslo"
+        }
+      },
+      "connection_manual": {
+        "title": "Zadať overený odtlačok HTTPS",
+        "description": "Použite heslo miestneho webového rozhrania Deco. Pred potvrdením overte certifikát HTTPS.\n\n[Viac vo wiki](https://github.com/dkwolf1/ha-deco/wiki/Configuration#connection-settings)",
+        "data": {
+          "tls_fingerprint": "Odtlačok certifikátu HTTPS (SHA-256)",
+          "confirm_tls_fingerprint": "Potvrdiť zmenu odtlačku"
+        }
       }
     },
     "abort": {
       "reauth_successful": "Reauth bolo úspešné"
     },
     "error": {
+      "invalid_tls_fingerprint": "Zadajte 64 hexadecimálnych znakov s dvojbodkami alebo bez nich.",
+      "tls_fingerprint_requires_https": "Použite priamu adresu https://.",
+      "tls_fingerprint_requires_pin_mode": "Vypnite štandardné overovanie certifikátu, aby sa používal odtlačok.",
+      "tls_fingerprint_not_confirmed": "Potvrďte, že ste overili nový odtlačok alebo chcete odstrániť uložený.",
+      "tls_pin_mismatch": "Certifikát Deco sa nezhoduje s odtlačkom. Pred zmenou ho overte.",
+      "tls_enrollment_conflict": "Vyberte buď získanie odtlačku, alebo odstránenie uloženého odtlačku.",
+      "tls_pin_redirect": "Server požiadavku presmeroval. Použite konečnú adresu HTTPS.",
+      "tls_pin_handshake": "Vyjednávanie TLS zlyhalo. Skontrolujte adresu a port HTTPS.",
       "invalid_auth": "Neplatné overenie",
       "invalid_host": "Nedá sa pripojiť k hostiteľovi.",
       "timeout_connect": "Časový limit nadväzovania spojenia",
-      "unknown": "Neočakávaná chyba"
+      "unknown": "Neočakávaná chyba",
+      "connection_requires_http": "Zadajte adresu http://.",
+      "connection_requires_https": "Zadajte adresu https://."
     }
   },
   "options": {
@@ -133,34 +186,150 @@
           "trust_fingerprint": "Dôverovať tomuto odtlačku SSH"
         }
       },
-      "init": {
-        "description": "Použite poverenia pre webový portál správcu. Pozri https://github.com/dkwolf1/ha-deco#configuration-important-please-read",
-        "data_description": {
-          "allow_wifi_automations": "Upozornenie: optimalizácia môže zmeniť kanály a krátko odpojiť zariadenia bez potvrdenia."
-        },
+      "tls_fingerprint": {
+        "title": "Dôverovať certifikátu HTTPS zariadenia Deco",
+        "description": "Home Assistant získal certifikát z {host} bez prihlásenia. SHA-256: {fingerprint}. Prvé získanie nepotvrdzuje totožnosť zariadenia. Pred potvrdením porovnajte odtlačok s nezávisle overenou hodnotou. Kontrola odtlačku nahradí štandardné overovanie certifikátu.",
         "data": {
-          "experimental_wifi_optimization": "Zapnúť experimentálnu optimalizáciu Wi-Fi",
-          "allow_wifi_automations": "Povoliť skenovanie a optimalizáciu Wi-Fi cez automatizácie",
-          "syslog_restamp_old": "Použiť čas Home Assistant pre záznamy syslog staršie ako 24 hodín",
-          "wifi_optimization_email": "E-mail vlastníckeho účtu TP-Link",
-          "renew_wifi_fingerprint": "Znova načítať a potvrdiť odtlačok SSH",
-          "experimental_client_block_controls": "Zobraziť experimentálne ovládanie blokovania klientov",
-          "experimental_client_rename_controls": "Zobraziť experimentálne ovládanie premenovania klientov",
-          "host": "Host",
-          "username": "Užívateľské meno",
-          "password": "Heslo",
+          "trust_tls_fingerprint": "Dôverovať tomuto odtlačku HTTPS"
+        }
+      },
+      "init": {
+        "title": "Nastavenia Deco",
+        "menu_options": {
+          "connection": "Pripojenie a zabezpečenie",
+          "polling": "Aktualizácia a prítomnosť",
+          "clients": "Klienti a názvy",
+          "wifi": "Wi-Fi",
+          "logs": "Denníky"
+        }
+      },
+      "connection": {
+        "title": "Pripojenie a zabezpečenie",
+        "description": "Uložené: {current_method}. Otvorenie inej možnosti nemení pripojenie.\n\n[Wiki](https://github.com/dkwolf1/ha-deco/wiki/Configuration#connection-settings)",
+        "menu_options": {
+          "connection_https": "{https_action}",
+          "connection_http": "{http_action}"
+        }
+      },
+      "polling": {
+        "title": "Aktualizácia a prítomnosť",
+        "description": "Časový limit určuje, kedy sa klient označí ako neprítomný.\n\n[Viac vo wiki](https://github.com/dkwolf1/ha-deco/wiki/Configuration#polling-settings)",
+        "data": {
           "scan_interval": "Sekúnd medzi aktualizáciami",
           "device_list_interval": "Počet sekúnd medzi aktualizáciami stavu zariadenia Deco (hodnota 0 vypne automatické aktualizácie po spustení)",
           "consider_home": "Sekundy čakania, kým sa sledovač zariadenia označí ako neprítomný po tom, čo ho nikto nevidel.",
-          "timeout_seconds": "Timeout sekundy",
           "timeout_error_retries": "Timeout error počet opakovaní",
-          "verify_ssl": "Skontrolujte, či je certifikát SSL platný",
+          "timeout_seconds": "Timeout sekundy"
+        }
+      },
+      "clients": {
+        "title": "Klienti a názvy",
+        "description": "Toto nastavenie platí len pre nové sledovače klientov.\n\n[Viac vo wiki](https://github.com/dkwolf1/ha-deco/wiki/Configuration#device-and-entity-settings)",
+        "data": {
+          "enable_new_client_trackers": "Enable trackers for new clients",
           "link_client_devices": "Prepojte sledovacie nástroje klientov so zariadeniami pomocou MAC adresy",
-          "expose_wifi_ssids": "Zobraziť názvy sietí WiFi na snímačoch stavu WiFi",
+          "experimental_client_block_controls": "Zobraziť experimentálne ovládanie blokovania klientov",
+          "experimental_client_rename_controls": "Zobraziť experimentálne ovládanie premenovania klientov",
           "client_prefix": "Klient názov predpony",
           "client_postfix": "Klient názov koncovky",
           "deco_prefix": "Deco názov predpony",
           "deco_postfix": "Deco názov koncovky"
+        }
+      },
+      "wifi": {
+        "title": "Wi-Fi",
+        "description": "Názvy Wi-Fi sú len na čítanie. Experimentálne funkcie používajú samostatný odtlačok SSH.\n\n[Viac vo wiki](https://github.com/dkwolf1/ha-deco/wiki/Configuration#experimental-wi-fi-optimization)",
+        "data": {
+          "expose_wifi_ssids": "Zobraziť názvy sietí WiFi na snímačoch stavu WiFi",
+          "experimental_wifi_optimization": "Zapnúť experimentálnu optimalizáciu Wi-Fi"
+        }
+      },
+      "wifi_details": {
+        "title": "Optimalizácia Wi-Fi",
+        "description": "Optimalizácia môže zmeniť kanály a krátko odpojiť zariadenia.\n\n[Viac vo wiki](https://github.com/dkwolf1/ha-deco/wiki/Configuration#wifi-scan-and-optimization-automations)",
+        "data": {
+          "wifi_optimization_email": "E-mail vlastníckeho účtu TP-Link",
+          "renew_wifi_fingerprint": "Znova načítať a potvrdiť odtlačok SSH",
+          "allow_wifi_automations": "Povoliť skenovanie a optimalizáciu Wi-Fi cez automatizácie"
+        },
+        "data_description": {
+          "allow_wifi_automations": "Upozornenie: optimalizácia môže zmeniť kanály a krátko odpojiť zariadenia bez potvrdenia."
+        }
+      },
+      "logs": {
+        "title": "Denníky",
+        "description": "Syslog potrebuje prijímač. Na stiahnutie jedného denníka nie je potrebný.\n\n[Viac vo wiki](https://github.com/dkwolf1/ha-deco/wiki/Syslog)",
+        "data": {
+          "syslog_enabled": "Forward the Deco system log to a syslog server"
+        }
+      },
+      "log_details": {
+        "title": "Prijímač syslog",
+        "description": "Použite adresu, port a protokol prijímača.\n\n[Viac vo wiki](https://github.com/dkwolf1/ha-deco/wiki/Syslog#configure-the-entry)",
+        "data": {
+          "syslog_host": "Syslog server host",
+          "syslog_port": "Syslog server port",
+          "syslog_protocol": "Syslog protocol",
+          "syslog_log_level": "Minimum system log level to forward",
+          "syslog_interval": "Syslog forwarding interval in seconds",
+          "syslog_restamp_old": "Použiť čas Home Assistant pre záznamy syslog staršie ako 24 hodín"
+        }
+      },
+      "review": {
+        "title": "Skontrolovať zmeny",
+        "description": "Zatiaľ sa nič neuložilo.",
+        "menu_options": {
+          "save_settings": "Uložiť",
+          "back_to_settings": "Späť bez uloženia"
+        }
+      },
+      "connection_https": {
+        "title": "HTTPS (šifrované)",
+        "description": "Použite priamu adresu HTTPS a vyberte overenie.\n\n[Wiki](https://github.com/dkwolf1/ha-deco/wiki/Configuration#connection-settings)",
+        "data": {
+          "host": "Host",
+          "username": "užívateľské meno",
+          "password": "Heslo",
+          "tls_mode": "Overenie certifikátu"
+        }
+      },
+      "connection_http": {
+        "title": "HTTP (starší postup)",
+        "description": "Pripojenie, ktoré zostane na HTTP, nie je šifrované.\n\n[Wiki](https://github.com/dkwolf1/ha-deco/wiki/Configuration#connection-settings)",
+        "data": {
+          "host": "Host",
+          "username": "užívateľské meno",
+          "password": "Heslo"
+        }
+      },
+      "connection_manual": {
+        "title": "Zadať overený odtlačok HTTPS",
+        "description": "Použite heslo miestneho webového rozhrania Deco. Pred potvrdením overte certifikát HTTPS.\n\n[Viac vo wiki](https://github.com/dkwolf1/ha-deco/wiki/Configuration#connection-settings)",
+        "data": {
+          "tls_fingerprint": "Odtlačok certifikátu HTTPS (SHA-256)",
+          "confirm_tls_fingerprint": "Potvrdiť zmenu odtlačku"
+        }
+      },
+      "connection_remove_pin": {
+        "title": "Odstrániť uložený odtlačok HTTPS?",
+        "description": "Odtlačok sa odstráni až po potvrdení a uložení.",
+        "data": {
+          "confirm_tls_fingerprint": "Potvrdiť zmenu odtlačku"
+        }
+      },
+      "review_connection": {
+        "title": "Skontrolovať zmeny",
+        "description": "Uložené: {old_method}\n\nPo uložení: {new_method}\n\n{pin_change}\n\nZatiaľ sa nič neuložilo.",
+        "menu_options": {
+          "save_settings": "Uložiť",
+          "back_to_settings": "Späť bez uloženia"
+        }
+      },
+      "connection_unchanged": {
+        "title": "Žiadne zmeny",
+        "description": "{old_method} zostáva. {pin_change} Nie je potrebné nič uložiť.",
+        "menu_options": {
+          "back_to_settings": "Späť bez uloženia"
         }
       }
     },
@@ -168,10 +337,49 @@
       "reauth_successful": "Opätovné overenie bolo úspešné"
     },
     "error": {
+      "invalid_tls_fingerprint": "Zadajte 64 hexadecimálnych znakov s dvojbodkami alebo bez nich.",
+      "tls_fingerprint_requires_https": "Použite priamu adresu https://.",
+      "tls_fingerprint_requires_pin_mode": "Vypnite štandardné overovanie certifikátu, aby sa používal odtlačok.",
+      "tls_fingerprint_not_confirmed": "Potvrďte, že ste overili nový odtlačok alebo chcete odstrániť uložený.",
+      "tls_pin_mismatch": "Certifikát Deco sa nezhoduje s odtlačkom. Pred zmenou ho overte.",
+      "tls_enrollment_conflict": "Vyberte buď získanie odtlačku, alebo odstránenie uloženého odtlačku.",
+      "tls_pin_redirect": "Server požiadavku presmeroval. Použite konečnú adresu HTTPS.",
+      "tls_pin_handshake": "Vyjednávanie TLS zlyhalo. Skontrolujte adresu a port HTTPS.",
       "invalid_auth": "Neplatné overenie",
       "invalid_host": "Nedá sa pripojiť k hostiteľovi.",
       "timeout_connect": "Časový limit nadväzovania spojenia",
-      "unknown": "Neočakávaná chyba"
+      "unknown": "Neočakávaná chyba",
+      "disable_wifi_before_host_change": "Pred zmenou adresy Deco vypnite experimentálnu optimalizáciu Wi-Fi.",
+      "connection_requires_http": "Zadajte adresu http://.",
+      "connection_requires_https": "Zadajte adresu https://."
+    }
+  },
+  "selector": {
+    "tls_mode": {
+      "options": {
+        "standard": "Štandardné overenie",
+        "retrieve": "Získať odtlačok HTTPS",
+        "manual": "Zadať odtlačok HTTPS",
+        "unverified": "Bez overenia (starší postup)",
+        "keep": "Ponechať uložený odtlačok HTTPS"
+      }
+    },
+    "connection_summary": {
+      "options": {
+        "http": "HTTP (starší postup)",
+        "https_pinned": "HTTPS s odtlačkom",
+        "https_standard": "HTTPS so štandardným overením",
+        "https_unverified": "HTTPS bez overenia",
+        "pin_kept": "Odtlačok zostane rovnaký.",
+        "pin_added": "Uloží sa nový odtlačok.",
+        "pin_replaced": "Odtlačok sa nahradí.",
+        "pin_removed": "Odtlačok sa odstráni.",
+        "no_pin": "Odtlačok sa neuloží.",
+        "edit_https": "Upraviť HTTPS (aktuálne)",
+        "edit_http": "Upraviť HTTP (aktuálne)",
+        "switch_https": "Prejsť na HTTPS",
+        "switch_http": "Prejsť na HTTP"
+      }
     }
   }
 }

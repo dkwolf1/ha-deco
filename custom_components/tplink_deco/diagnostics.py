@@ -11,6 +11,7 @@ from homeassistant.const import CONF_USERNAME
 from homeassistant.core import HomeAssistant
 
 from .const import CONF_SYSLOG_HOST
+from .const import CONF_TLS_FINGERPRINT
 from .const import CONF_WIFI_OPTIMIZATION_EMAIL
 from .const import CONF_WIFI_OPTIMIZATION_FINGERPRINT
 from .const import COORDINATOR_CLIENTS_KEY
@@ -28,6 +29,7 @@ TO_REDACT = {
     CONF_HOST,
     CONF_PASSWORD,
     CONF_SYSLOG_HOST,
+    CONF_TLS_FINGERPRINT,
     CONF_USERNAME,
     CONF_WIFI_OPTIMIZATION_EMAIL,
     CONF_WIFI_OPTIMIZATION_FINGERPRINT,

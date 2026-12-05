@@ -150,7 +150,9 @@ async def test_discovered_fingerprint_is_saved_only_after_confirmation(monkeypat
         CONF_WIFI_OPTIMIZATION_EMAIL: "owner@example.test",
         CONF_WIFI_OPTIMIZATION_FINGERPRINT: "b" * 64,
     }
-    form = await flow.async_step_init(user_input)
+    review = await flow.async_step_wifi(user_input)
+    assert review["step_id"] == "wifi_details"
+    form = await flow.async_step_wifi_details(user_input)
     assert form["step_id"] == "wifi_fingerprint"
     assert form["description_placeholders"] == {
         "host": "192.0.2.1",
@@ -165,6 +167,7 @@ async def test_discovered_fingerprint_is_saved_only_after_confirmation(monkeypat
     flow.hass.config_entries.async_update_entry.assert_not_called()
 
     await flow.async_step_wifi_fingerprint({"trust_fingerprint": True})
+    await flow.async_step_save_settings()
     saved = flow.hass.config_entries.async_update_entry.call_args.kwargs["data"]
     assert saved[CONF_WIFI_OPTIMIZATION_FINGERPRINT] == "a" * 64
 
@@ -173,20 +176,16 @@ async def test_discovered_fingerprint_is_saved_only_after_confirmation(monkeypat
 @pytest.mark.parametrize("changed", [False, True])
 async def test_keep_existing_fingerprint_only_for_the_same_host(monkeypatch, changed):
     flow = _options_flow(monkeypatch, stored="1" * 64)
-    form = await flow.async_step_init(
-        {
-            CONF_HOST: "http://192.0.2.2" if changed else "https://192.0.2.1",
-            CONF_EXPERIMENTAL_WIFI_OPTIMIZATION: True,
-            CONF_WIFI_OPTIMIZATION_EMAIL: "owner@example.test",
-        }
+    await flow._async_submit_connection(
+        {CONF_HOST: "http://192.0.2.2" if changed else "https://192.0.2.1"}
     )
-    if changed:
-        assert form["step_id"] == "wifi_fingerprint"
-        flow.hass.config_entries.async_update_entry.assert_not_called()
-    else:
-        config_flow.async_process_requirements.assert_not_awaited()
-        saved = flow.hass.config_entries.async_update_entry.call_args.kwargs["data"]
+    await flow.async_step_save_settings()
+    config_flow.async_process_requirements.assert_not_awaited()
+    saved = flow.hass.config_entries.async_update_entry.call_args.kwargs["data"]
+    if not changed:
         assert saved[CONF_WIFI_OPTIMIZATION_FINGERPRINT] == "1" * 64
+    else:
+        assert CONF_WIFI_OPTIMIZATION_FINGERPRINT not in saved
 
 
 @pytest.mark.asyncio
@@ -201,13 +200,13 @@ async def test_failed_discovery_leaves_options_unchanged(
     monkeypatch, discovery_error, error
 ):
     flow = _options_flow(monkeypatch, discovery_error=discovery_error)
-    form = await flow.async_step_init(
+    await flow.async_step_wifi({CONF_EXPERIMENTAL_WIFI_OPTIMIZATION: True})
+    form = await flow.async_step_wifi_details(
         {
-            CONF_EXPERIMENTAL_WIFI_OPTIMIZATION: True,
             CONF_WIFI_OPTIMIZATION_EMAIL: "owner@example.test",
         }
     )
-    assert form["step_id"] == "init"
+    assert form["step_id"] == "wifi_details"
     assert form["errors"] == {"base": error}
     flow.hass.config_entries.async_update_entry.assert_not_called()
 
@@ -215,9 +214,9 @@ async def test_failed_discovery_leaves_options_unchanged(
 @pytest.mark.asyncio
 async def test_manual_renewal_requires_confirmation_and_is_not_saved(monkeypatch):
     flow = _options_flow(monkeypatch, stored="1" * 64)
-    form = await flow.async_step_init(
+    await flow.async_step_wifi({CONF_EXPERIMENTAL_WIFI_OPTIMIZATION: True})
+    form = await flow.async_step_wifi_details(
         {
-            CONF_EXPERIMENTAL_WIFI_OPTIMIZATION: True,
             CONF_WIFI_OPTIMIZATION_EMAIL: "owner@example.test",
             config_flow.RENEW_WIFI_FINGERPRINT: True,
         }
@@ -225,6 +224,7 @@ async def test_manual_renewal_requires_confirmation_and_is_not_saved(monkeypatch
     assert form["step_id"] == "wifi_fingerprint"
     flow.hass.config_entries.async_update_entry.assert_not_called()
     await flow.async_step_wifi_fingerprint({"trust_fingerprint": True})
+    await flow.async_step_save_settings()
     saved = flow.hass.config_entries.async_update_entry.call_args.kwargs["data"]
     assert saved[CONF_WIFI_OPTIMIZATION_FINGERPRINT] == "a" * 64
     assert config_flow.RENEW_WIFI_FINGERPRINT not in saved

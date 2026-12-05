@@ -84,23 +84,19 @@
   },
   "config": {
     "step": {
-      "user": {
-        "description": "Använd användaruppgifterna för webbportalen. Följ instruktioner enligt sidan https://github.com/dkwolf1/ha-deco#configuration-important-please-read",
+      "tls_fingerprint": {
+        "title": "Lita på Decos HTTPS-certifikat",
+        "description": "Home Assistant hämtade certifikatet från {host} utan att logga in. SHA-256: {fingerprint}. Den första hämtningen bevisar inte enhetens identitet. Jämför med ett oberoende verifierat fingeravtryck innan du bekräftar. Fingeravtryckskontrollen ersätter vanlig certifikatverifiering.",
         "data": {
-          "experimental_client_block_controls": "Visa experimentella reglage för klientblockering",
-          "experimental_client_rename_controls": "Visa experimentella reglage för att byta klientnamn",
-          "host": "Värd",
-          "username": "Användarnamn",
-          "password": "Lösenord",
-          "interval_seconds": "Sekunder mellan uppdateringar",
-          "consider_home": "Sekunder att vänta tills att en enhet markeras som inte hemma efter inkativitet.",
-          "timeout_seconds": "Timeout sekunder",
-          "timeout_error_retries": "Timeout error retry count",
-          "verify_ssl": "Verifiera att SSL certifikatet är giltigt",
-          "client_prefix": "Klientnamn prefix",
-          "client_postfix": "Klientnamn suffix",
-          "deco_prefix": "Deconamn prefix",
-          "deco_postfix": "Deconamn suffix"
+          "trust_tls_fingerprint": "Lita på det här HTTPS-fingeravtrycket"
+        }
+      },
+      "user": {
+        "title": "Steg 1 av 3: Anslutning",
+        "description": "Välj hur Home Assistant ansluter till Deco.\n\n[Wiki](https://github.com/dkwolf1/ha-deco/wiki/Configuration#connection-settings)",
+        "menu_options": {
+          "connection_https": "HTTPS (krypterat)",
+          "connection_http": "HTTP (äldre metod)"
         }
       },
       "reauth_confirm": {
@@ -109,16 +105,76 @@
           "username": "Användarnamn",
           "password": "Lösenord"
         }
+      },
+      "setup_polling": {
+        "title": "Steg 2 av 3: Klienter och uppdatering",
+        "description": "Frånvarofördröjningen styr när en klient markeras som borta.\n\n[Läs mer i wikin](https://github.com/dkwolf1/ha-deco/wiki/Configuration#polling-settings)",
+        "data": {
+          "scan_interval": "Seconds between updates",
+          "enable_new_client_trackers": "Enable trackers for new clients",
+          "show_advanced_polling": "Visa avancerade uppdateringsinställningar"
+        }
+      },
+      "setup_polling_advanced": {
+        "title": "Avancerad uppdatering",
+        "description": "Frånvarofördröjningen styr när en klient markeras som borta.\n\n[Läs mer i wikin](https://github.com/dkwolf1/ha-deco/wiki/Configuration#polling-settings)",
+        "data": {
+          "device_list_interval": "Seconds between Deco status updates (0 disables automatic updates after startup)",
+          "consider_home": "Sekunder att vänta tills att en enhet markeras som inte hemma efter inkativitet.",
+          "timeout_error_retries": "Timeout error retry count",
+          "timeout_seconds": "Timeout sekunder"
+        }
+      },
+      "setup_finish": {
+        "title": "Steg 3 av 3: Slutför",
+        "description": "Deco svarade. Valfria funktioner kan ställas in senare."
+      },
+      "connection_https": {
+        "title": "HTTPS (krypterat)",
+        "description": "Använd den direkta HTTPS-adressen och välj verifiering.\n\n[Wiki](https://github.com/dkwolf1/ha-deco/wiki/Configuration#connection-settings)",
+        "data": {
+          "host": "Värd",
+          "username": "Användarnamn",
+          "password": "Lösenord",
+          "tls_mode": "Certifikatverifiering"
+        }
+      },
+      "connection_http": {
+        "title": "HTTP (äldre metod)",
+        "description": "En anslutning som förblir på HTTP är inte krypterad.\n\n[Wiki](https://github.com/dkwolf1/ha-deco/wiki/Configuration#connection-settings)",
+        "data": {
+          "host": "Värd",
+          "username": "Användarnamn",
+          "password": "Lösenord"
+        }
+      },
+      "connection_manual": {
+        "title": "Ange ett verifierat HTTPS-fingeravtryck",
+        "description": "Använd lösenordet till Decos lokala webbgränssnitt. Kontrollera HTTPS-certifikatet innan du godkänner det.\n\n[Läs mer i wikin](https://github.com/dkwolf1/ha-deco/wiki/Configuration#connection-settings)",
+        "data": {
+          "tls_fingerprint": "Fingeravtryck för HTTPS-certifikat (SHA-256)",
+          "confirm_tls_fingerprint": "Bekräfta ändring av fingeravtrycket"
+        }
       }
     },
     "abort": {
       "reauth_successful": "återautentisering lyckades"
     },
     "error": {
+      "invalid_tls_fingerprint": "Ange 64 hexadecimala tecken, med eller utan kolon.",
+      "tls_fingerprint_requires_https": "Använd den direkta https://-adressen.",
+      "tls_fingerprint_requires_pin_mode": "Stäng av vanlig certifikatverifiering för att använda fingeravtrycket.",
+      "tls_fingerprint_not_confirmed": "Bekräfta att du har verifierat det nya fingeravtrycket eller vill ta bort det sparade.",
+      "tls_pin_mismatch": "Deco-certifikatet matchar inte fingeravtrycket. Kontrollera det innan du ändrar fingeravtrycket.",
+      "tls_enrollment_conflict": "Välj att antingen hämta ett fingeravtryck eller ta bort det sparade.",
+      "tls_pin_redirect": "Servern omdirigerade begäran. Använd den slutliga HTTPS-adressen.",
+      "tls_pin_handshake": "TLS-förhandlingen misslyckades. Kontrollera HTTPS-adressen och porten.",
       "invalid_auth": "Ogiltig autentisering",
       "invalid_host": "Kunde inte ansluta till värd.",
       "timeout_connect": "Det tog för lång tid att etablera anslutning",
-      "unknown": "Oväntat fel"
+      "unknown": "Oväntat fel",
+      "connection_requires_http": "Ange en http://-adress.",
+      "connection_requires_https": "Ange en https://-adress."
     }
   },
   "options": {
@@ -130,39 +186,197 @@
           "trust_fingerprint": "Lita på detta SSH-fingeravtryck"
         }
       },
-      "init": {
-        "description": "Använd användaruppgifterna för webbportalen. Följ instruktioner enligt sidan https://github.com/dkwolf1/ha-deco#configuration-important-please-read",
-        "data_description": {
-          "allow_wifi_automations": "Varning: Optimering kan byta kanaler och koppla från enheter tillfälligt utan bekräftelse."
-        },
+      "tls_fingerprint": {
+        "title": "Lita på Decos HTTPS-certifikat",
+        "description": "Home Assistant hämtade certifikatet från {host} utan att logga in. SHA-256: {fingerprint}. Den första hämtningen bevisar inte enhetens identitet. Jämför med ett oberoende verifierat fingeravtryck innan du bekräftar. Fingeravtryckskontrollen ersätter vanlig certifikatverifiering.",
         "data": {
-          "experimental_wifi_optimization": "Aktivera experimentell Wi-Fi-optimering",
-          "allow_wifi_automations": "Tillåt Wi-Fi-skanning och optimering via automationer",
-          "syslog_restamp_old": "Använd Home Assistants tid för syslogposter äldre än 24 timmar",
-          "wifi_optimization_email": "E-postadress för TP-Link-ägarkontot",
-          "renew_wifi_fingerprint": "Hämta och bekräfta SSH-fingeravtrycket igen",
+          "trust_tls_fingerprint": "Lita på det här HTTPS-fingeravtrycket"
+        }
+      },
+      "init": {
+        "title": "Deco-inställningar",
+        "menu_options": {
+          "connection": "Anslutning och säkerhet",
+          "polling": "Uppdatering och närvaro",
+          "clients": "Klienter och namn",
+          "wifi": "Wi-Fi",
+          "logs": "Loggar"
+        }
+      },
+      "connection": {
+        "title": "Anslutning och säkerhet",
+        "description": "Sparat: {current_method}. Att öppna ett annat val ändrar inte anslutningen.\n\n[Wiki](https://github.com/dkwolf1/ha-deco/wiki/Configuration#connection-settings)",
+        "menu_options": {
+          "connection_https": "{https_action}",
+          "connection_http": "{http_action}"
+        }
+      },
+      "polling": {
+        "title": "Uppdatering och närvaro",
+        "description": "Frånvarofördröjningen styr när en klient markeras som borta.\n\n[Läs mer i wikin](https://github.com/dkwolf1/ha-deco/wiki/Configuration#polling-settings)",
+        "data": {
+          "scan_interval": "Seconds between updates",
+          "device_list_interval": "Seconds between Deco status updates (0 disables automatic updates after startup)",
+          "consider_home": "Sekunder att vänta tills att en enhet markeras som inte hemma efter inkativitet.",
+          "timeout_error_retries": "Timeout error retry count",
+          "timeout_seconds": "Timeout sekunder"
+        }
+      },
+      "clients": {
+        "title": "Klienter och namn",
+        "description": "Det här gäller bara nya klientspårare.\n\n[Läs mer i wikin](https://github.com/dkwolf1/ha-deco/wiki/Configuration#device-and-entity-settings)",
+        "data": {
+          "enable_new_client_trackers": "Enable trackers for new clients",
+          "link_client_devices": "Link client trackers to devices by MAC address",
           "experimental_client_block_controls": "Visa experimentella reglage för klientblockering",
           "experimental_client_rename_controls": "Visa experimentella reglage för att byta klientnamn",
-          "host": "Värd",
-          "username": "Användarnamn",
-          "password": "Lösenord",
-          "interval_seconds": "Sekunder mellan uppdateringar",
-          "consider_home": "Sekunder att vänta tills att en enhet markeras som inte hemma efter inkativitet.",
-          "timeout_seconds": "Timeout sekunder",
-          "timeout_error_retries": "Timeout error retry count",
-          "verify_ssl": "Verifiera att SSL certifikatet är giltigt",
           "client_prefix": "Klientnamn prefix",
           "client_postfix": "Klientnamn suffix",
           "deco_prefix": "Deconamn prefix",
           "deco_postfix": "Deconamn suffix"
         }
+      },
+      "wifi": {
+        "title": "Wi-Fi",
+        "description": "Wi-Fi-namn är skrivskyddade. Experimentella funktioner använder ett separat SSH-fingeravtryck.\n\n[Läs mer i wikin](https://github.com/dkwolf1/ha-deco/wiki/Configuration#experimental-wi-fi-optimization)",
+        "data": {
+          "expose_wifi_ssids": "Show WiFi network names on the WiFi status sensors",
+          "experimental_wifi_optimization": "Aktivera experimentell Wi-Fi-optimering"
+        }
+      },
+      "wifi_details": {
+        "title": "Wi-Fi-optimering",
+        "description": "Optimering kan byta kanaler och koppla från enheter tillfälligt.\n\n[Läs mer i wikin](https://github.com/dkwolf1/ha-deco/wiki/Configuration#wifi-scan-and-optimization-automations)",
+        "data": {
+          "wifi_optimization_email": "E-postadress för TP-Link-ägarkontot",
+          "renew_wifi_fingerprint": "Hämta och bekräfta SSH-fingeravtrycket igen",
+          "allow_wifi_automations": "Tillåt Wi-Fi-skanning och optimering via automationer"
+        },
+        "data_description": {
+          "allow_wifi_automations": "Varning: Optimering kan byta kanaler och koppla från enheter tillfälligt utan bekräftelse."
+        }
+      },
+      "logs": {
+        "title": "Loggar",
+        "description": "Syslog kräver en mottagare. Det behövs inte för att ladda ned en enstaka logg.\n\n[Läs mer i wikin](https://github.com/dkwolf1/ha-deco/wiki/Syslog)",
+        "data": {
+          "syslog_enabled": "Forward the Deco system log to a syslog server"
+        }
+      },
+      "log_details": {
+        "title": "Syslogmottagare",
+        "description": "Använd mottagarens adress, port och protokoll.\n\n[Läs mer i wikin](https://github.com/dkwolf1/ha-deco/wiki/Syslog#configure-the-entry)",
+        "data": {
+          "syslog_host": "Syslog server host",
+          "syslog_port": "Syslog server port",
+          "syslog_protocol": "Syslog protocol",
+          "syslog_log_level": "Minimum system log level to forward",
+          "syslog_interval": "Syslog forwarding interval in seconds",
+          "syslog_restamp_old": "Använd Home Assistants tid för syslogposter äldre än 24 timmar"
+        }
+      },
+      "review": {
+        "title": "Granska ändringar",
+        "description": "Inget har sparats ännu.",
+        "menu_options": {
+          "save_settings": "Spara",
+          "back_to_settings": "Tillbaka utan att spara"
+        }
+      },
+      "connection_https": {
+        "title": "HTTPS (krypterat)",
+        "description": "Använd den direkta HTTPS-adressen och välj verifiering.\n\n[Wiki](https://github.com/dkwolf1/ha-deco/wiki/Configuration#connection-settings)",
+        "data": {
+          "host": "Värd",
+          "username": "Användarnamn",
+          "password": "Lösenord",
+          "tls_mode": "Certifikatverifiering"
+        }
+      },
+      "connection_http": {
+        "title": "HTTP (äldre metod)",
+        "description": "En anslutning som förblir på HTTP är inte krypterad.\n\n[Wiki](https://github.com/dkwolf1/ha-deco/wiki/Configuration#connection-settings)",
+        "data": {
+          "host": "Värd",
+          "username": "Användarnamn",
+          "password": "Lösenord"
+        }
+      },
+      "connection_manual": {
+        "title": "Ange ett verifierat HTTPS-fingeravtryck",
+        "description": "Använd lösenordet till Decos lokala webbgränssnitt. Kontrollera HTTPS-certifikatet innan du godkänner det.\n\n[Läs mer i wikin](https://github.com/dkwolf1/ha-deco/wiki/Configuration#connection-settings)",
+        "data": {
+          "tls_fingerprint": "Fingeravtryck för HTTPS-certifikat (SHA-256)",
+          "confirm_tls_fingerprint": "Bekräfta ändring av fingeravtrycket"
+        }
+      },
+      "connection_remove_pin": {
+        "title": "Ta bort sparat HTTPS-fingeravtryck?",
+        "description": "Fingeravtrycket tas bort först när du bekräftar och sparar.",
+        "data": {
+          "confirm_tls_fingerprint": "Bekräfta ändring av fingeravtrycket"
+        }
+      },
+      "review_connection": {
+        "title": "Granska ändringar",
+        "description": "Sparat: {old_method}\n\nEfter sparande: {new_method}\n\n{pin_change}\n\nInget har sparats ännu.",
+        "menu_options": {
+          "save_settings": "Spara",
+          "back_to_settings": "Tillbaka utan att spara"
+        }
+      },
+      "connection_unchanged": {
+        "title": "Inga ändringar",
+        "description": "{old_method} behålls. {pin_change} Inget behöver sparas.",
+        "menu_options": {
+          "back_to_settings": "Tillbaka utan att spara"
+        }
       }
     },
     "error": {
+      "invalid_tls_fingerprint": "Ange 64 hexadecimala tecken, med eller utan kolon.",
+      "tls_fingerprint_requires_https": "Använd den direkta https://-adressen.",
+      "tls_fingerprint_requires_pin_mode": "Stäng av vanlig certifikatverifiering för att använda fingeravtrycket.",
+      "tls_fingerprint_not_confirmed": "Bekräfta att du har verifierat det nya fingeravtrycket eller vill ta bort det sparade.",
+      "tls_pin_mismatch": "Deco-certifikatet matchar inte fingeravtrycket. Kontrollera det innan du ändrar fingeravtrycket.",
+      "tls_enrollment_conflict": "Välj att antingen hämta ett fingeravtryck eller ta bort det sparade.",
+      "tls_pin_redirect": "Servern omdirigerade begäran. Använd den slutliga HTTPS-adressen.",
+      "tls_pin_handshake": "TLS-förhandlingen misslyckades. Kontrollera HTTPS-adressen och porten.",
       "invalid_auth": "Ogiltig autentisering",
       "invalid_host": "Kunde inte ansluta till värd.",
       "timeout_connect": "Det tog för lång tid att etablera anslutning",
-      "unknown": "Oväntat fel"
+      "unknown": "Oväntat fel",
+      "disable_wifi_before_host_change": "Stäng av experimentell Wi-Fi-optimering innan du ändrar Deco-adressen.",
+      "connection_requires_http": "Ange en http://-adress.",
+      "connection_requires_https": "Ange en https://-adress."
+    }
+  },
+  "selector": {
+    "tls_mode": {
+      "options": {
+        "standard": "Standardverifiering",
+        "retrieve": "Hämta HTTPS-fingeravtryck",
+        "manual": "Ange HTTPS-fingeravtryck",
+        "unverified": "Ingen verifiering (äldre metod)",
+        "keep": "Behåll sparat HTTPS-fingeravtryck"
+      }
+    },
+    "connection_summary": {
+      "options": {
+        "http": "HTTP (äldre metod)",
+        "https_pinned": "HTTPS med fingeravtryck",
+        "https_standard": "HTTPS med standardverifiering",
+        "https_unverified": "HTTPS utan verifiering",
+        "pin_kept": "Fingeravtrycket förblir detsamma.",
+        "pin_added": "Ett nytt fingeravtryck sparas.",
+        "pin_replaced": "Fingeravtrycket ersätts.",
+        "pin_removed": "Fingeravtrycket tas bort.",
+        "no_pin": "Inget fingeravtryck sparas.",
+        "edit_https": "Redigera HTTPS (nuvarande)",
+        "edit_http": "Redigera HTTP (nuvarande)",
+        "switch_https": "Byt till HTTPS",
+        "switch_http": "Byt till HTTP"
+      }
     }
   }
 }

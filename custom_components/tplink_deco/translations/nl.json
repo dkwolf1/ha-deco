@@ -112,21 +112,19 @@
   },
   "config": {
     "step": {
-      "user": {
-        "title": "TP-Link Deco",
-        "description": "Gebruik wachtwoord van de admin web portal. Voor meer informatie, zie https://github.com/dkwolf1/ha-deco#configuration-important-please-read",
+      "tls_fingerprint": {
+        "title": "Vertrouw het HTTPS-certificaat van je Deco",
+        "description": "Home Assistant heeft het HTTPS-certificaat van {host} opgehaald zonder in te loggen. SHA-256: {fingerprint}. Ophalen bij het eerste gebruik bewijst niet dat dit jouw Deco is. Vergelijk de waarde met een onafhankelijk geverifieerde vingerafdruk voordat je deze vertrouwt. Na bevestiging vervangt vingerafdrukcontrole de standaard certificaatcontrole.",
         "data": {
-          "host": "Host",
-          "username": "Gebruikersnaam",
-          "password": "Wachtwoord",
-          "device_list_interval": "Aantal seconden tussen Deco-statusupdates (0 schakelt automatische updates na het opstarten uit)",
-          "link_client_devices": "Koppel clienttrackers via het MAC-adres aan apparaten",
-          "enable_new_client_trackers": "Trackers voor nieuwe clients inschakelen",
-          "experimental_client_block_controls": "Toon experimentele clientblokkering",
-          "experimental_client_rename_controls": "Toon experimentele bediening voor client hernoemen",
-          "expose_wifi_ssids": "Toon wifi-netwerknamen op de wifi-statussensoren",
-          "interval_seconds": "Aantal seconden tussen updates",
-          "consider_home": "Aantal seconden sinds laatste keer dat het gezien is totdat een device als niet-thuis wordt gemarkeerd"
+          "trust_tls_fingerprint": "Vertrouw deze HTTPS-certificaatvingerafdruk"
+        }
+      },
+      "user": {
+        "title": "Stap 1 van 3: Verbinding",
+        "description": "Kies hoe Home Assistant met je Deco verbindt.\n\n[Meer uitleg in de Wiki](https://github.com/dkwolf1/ha-deco/wiki/Configuration#connection-settings)",
+        "menu_options": {
+          "connection_https": "HTTPS (versleuteld)",
+          "connection_http": "HTTP (oude methode)"
         }
       },
       "reauth_confirm": {
@@ -135,13 +133,73 @@
           "username": "Gebruikersnaam",
           "password": "Wachtwoord"
         }
+      },
+      "setup_polling": {
+        "title": "Stap 2 van 3: Clients en polling",
+        "description": "Deco-statusupdates staan los van clientupdates. De afwezigheidsvertraging bepaalt wanneer een niet meer geziene client als afwezig wordt gemarkeerd.\n\n[Meer uitleg in de Wiki](https://github.com/dkwolf1/ha-deco/wiki/Configuration#polling-settings)",
+        "data": {
+          "scan_interval": "Clientupdates (seconden)",
+          "enable_new_client_trackers": "Trackers voor nieuwe clients inschakelen",
+          "show_advanced_polling": "Toon geavanceerde pollinginstellingen"
+        }
+      },
+      "setup_polling_advanced": {
+        "title": "Geavanceerde pollinginstellingen",
+        "description": "Deco-statusupdates staan los van clientupdates. De afwezigheidsvertraging bepaalt wanneer een niet meer geziene client als afwezig wordt gemarkeerd.\n\n[Meer uitleg in de Wiki](https://github.com/dkwolf1/ha-deco/wiki/Configuration#polling-settings)",
+        "data": {
+          "device_list_interval": "Deco-statusupdates (seconden; 0 = geen automatische updates)",
+          "consider_home": "Wachttijd voordat een client afwezig is (seconden)",
+          "timeout_error_retries": "Aantal nieuwe pogingen na een time-out",
+          "timeout_seconds": "Time-out (seconden)"
+        }
+      },
+      "setup_finish": {
+        "title": "Stap 3 van 3: Afronden",
+        "description": "De Deco heeft geantwoord. Optionele bediening en logboeken doorsturen kun je later instellen."
+      },
+      "connection_https": {
+        "title": "HTTPS (versleuteld)",
+        "description": "Gebruik het directe HTTPS-adres en kies hoe Home Assistant het certificaat controleert.\n\n[Meer uitleg in de Wiki](https://github.com/dkwolf1/ha-deco/wiki/Configuration#connection-settings)",
+        "data": {
+          "host": "Deco-adres",
+          "username": "Gebruikersnaam",
+          "password": "Wachtwoord",
+          "tls_mode": "Certificaatcontrole"
+        }
+      },
+      "connection_http": {
+        "title": "HTTP (oude methode)",
+        "description": "Als de verbinding HTTP blijft, is die niet versleuteld. Gebruik bij voorkeur HTTPS als je Deco dat ondersteunt.\n\n[Meer uitleg in de Wiki](https://github.com/dkwolf1/ha-deco/wiki/Configuration#connection-settings)",
+        "data": {
+          "host": "Deco-adres",
+          "username": "Gebruikersnaam",
+          "password": "Wachtwoord"
+        }
+      },
+      "connection_manual": {
+        "title": "Voer een geverifieerde HTTPS-vingerafdruk in",
+        "description": "Gebruik het wachtwoord van de lokale Deco-webinterface. Bij een zelfondertekend HTTPS-certificaat kun je de vingerafdruk ophalen of een al gecontroleerde waarde invoeren.\n\n[Meer uitleg in de Wiki](https://github.com/dkwolf1/ha-deco/wiki/Configuration#connection-settings)",
+        "data": {
+          "tls_fingerprint": "HTTPS-certificaatvingerafdruk (SHA-256)",
+          "confirm_tls_fingerprint": "Bevestig deze wijziging van de vingerafdruk"
+        }
       }
     },
     "error": {
+      "invalid_tls_fingerprint": "Vul 64 hexadecimale tekens in, met of zonder dubbele punten.",
+      "tls_fingerprint_requires_https": "Gebruik het directe https://-adres.",
+      "tls_fingerprint_requires_pin_mode": "Zet standaard certificaatcontrole uit om de vingerafdruk te gebruiken.",
+      "tls_fingerprint_not_confirmed": "Bevestig dat je de nieuwe vingerafdruk hebt geverifieerd of de opgeslagen vingerafdruk wilt verwijderen.",
+      "tls_pin_mismatch": "Het Deco-certificaat komt niet overeen. Controleer het voordat je de vingerafdruk wijzigt.",
+      "tls_enrollment_conflict": "Kies of je een vingerafdruk wilt ophalen of de opgeslagen vingerafdruk wilt verwijderen.",
+      "tls_pin_redirect": "Het adres stuurt door. Gebruik het uiteindelijke HTTPS-adres.",
+      "tls_pin_handshake": "TLS-verbinding mislukt. Controleer het HTTPS-adres en de poort.",
       "invalid_auth": "Incorrecte authenticatie",
       "timeout_connect": "Timeout tijdens maken van verbinding",
       "unknown": "Onbekende fout",
-      "invalid_device_list_interval": "Vul 0 in om automatische Deco-statusupdates uit te schakelen, of een interval van minstens 10 seconden."
+      "invalid_device_list_interval": "Vul 0 in om automatische Deco-statusupdates uit te schakelen, of een interval van minstens 10 seconden.",
+      "connection_requires_http": "Vul een adres in dat begint met http://.",
+      "connection_requires_https": "Vul een adres in dat begint met https://."
     }
   },
   "options": {
@@ -153,33 +211,162 @@
           "trust_fingerprint": "Vertrouw deze SSH-vingerafdruk"
         }
       },
-      "init": {
-        "title": "TP-Link Deco",
-        "description": "Gebruik wachtwoord van de admin web portal. Voor meer informatie, zie https://github.com/dkwolf1/ha-deco#configuration-important-please-read",
-        "data_description": {
-          "allow_wifi_automations": "Waarschuwing: optimalisatie kan kanalen wijzigen en apparaten tijdelijk verbreken zonder bevestiging."
-        },
+      "tls_fingerprint": {
+        "title": "Vertrouw het HTTPS-certificaat van je Deco",
+        "description": "Home Assistant heeft het HTTPS-certificaat van {host} opgehaald zonder in te loggen. SHA-256: {fingerprint}. Ophalen bij het eerste gebruik bewijst niet dat dit jouw Deco is. Vergelijk de waarde met een onafhankelijk geverifieerde vingerafdruk voordat je deze vertrouwt. Na bevestiging vervangt vingerafdrukcontrole de standaard certificaatcontrole.",
         "data": {
-          "experimental_wifi_optimization": "Experimentele wifi-optimalisatie inschakelen",
-          "allow_wifi_automations": "Wifiscans en optimalisaties via automatiseringen toestaan",
-          "syslog_restamp_old": "Gebruik de Home Assistant-tijd voor syslogregels ouder dan 24 uur",
-          "wifi_optimization_email": "E-mailadres van het TP-Link-eigenaaraccount",
-          "renew_wifi_fingerprint": "SSH-vingerafdruk opnieuw ophalen en bevestigen",
-          "host": "Host",
-          "username": "Gebruikersnaam",
-          "password": "Wachtwoord",
-          "device_list_interval": "Aantal seconden tussen Deco-statusupdates (0 schakelt automatische updates na het opstarten uit)",
-          "link_client_devices": "Koppel clienttrackers via het MAC-adres aan apparaten",
+          "trust_tls_fingerprint": "Vertrouw deze HTTPS-certificaatvingerafdruk"
+        }
+      },
+      "init": {
+        "title": "Deco-instellingen",
+        "menu_options": {
+          "connection": "Verbinding en beveiliging",
+          "polling": "Polling en bereikbaarheid",
+          "clients": "Clients en namen",
+          "wifi": "Wifi",
+          "logs": "Logboeken"
+        }
+      },
+      "connection": {
+        "title": "Verbinding en beveiliging",
+        "description": "Opgeslagen: {current_method}. Een andere optie openen wijzigt je verbinding niet.\n\n[Meer uitleg in de Wiki](https://github.com/dkwolf1/ha-deco/wiki/Configuration#connection-settings)",
+        "menu_options": {
+          "connection_https": "{https_action}",
+          "connection_http": "{http_action}"
+        }
+      },
+      "polling": {
+        "title": "Polling en bereikbaarheid",
+        "description": "Deco-statusupdates staan los van clientupdates. De afwezigheidsvertraging bepaalt wanneer een niet meer geziene client als afwezig wordt gemarkeerd.\n\n[Meer uitleg in de Wiki](https://github.com/dkwolf1/ha-deco/wiki/Configuration#polling-settings)",
+        "data": {
+          "scan_interval": "Clientupdates (seconden)",
+          "device_list_interval": "Deco-statusupdates (seconden; 0 = geen automatische updates)",
+          "consider_home": "Wachttijd voordat een client afwezig is (seconden)",
+          "timeout_error_retries": "Aantal nieuwe pogingen na een time-out",
+          "timeout_seconds": "Time-out (seconden)"
+        }
+      },
+      "clients": {
+        "title": "Clients en namen",
+        "description": "Nieuwe clienttrackers inschakelen verandert niets aan al bestaande trackers.\n\n[Meer uitleg in de Wiki](https://github.com/dkwolf1/ha-deco/wiki/Configuration#device-and-entity-settings)",
+        "data": {
           "enable_new_client_trackers": "Trackers voor nieuwe clients inschakelen",
+          "link_client_devices": "Koppel clienttrackers via het MAC-adres aan apparaten",
           "experimental_client_block_controls": "Toon experimentele clientblokkering",
           "experimental_client_rename_controls": "Toon experimentele bediening voor client hernoemen",
+          "client_prefix": "Voorvoegsel bij clientnamen",
+          "client_postfix": "Achtervoegsel bij clientnamen",
+          "deco_prefix": "Voorvoegsel bij Deco-namen",
+          "deco_postfix": "Achtervoegsel bij Deco-namen"
+        }
+      },
+      "wifi": {
+        "title": "Wifi",
+        "description": "Wifi-netwerknamen zijn alleen-lezen. Experimentele bediening gebruikt een aparte SSH-vingerafdruk, niet het HTTPS-certificaat.\n\n[Meer uitleg in de Wiki](https://github.com/dkwolf1/ha-deco/wiki/Configuration#experimental-wi-fi-optimization)",
+        "data": {
           "expose_wifi_ssids": "Toon wifi-netwerknamen op de wifi-statussensoren",
-          "interval_seconds": "Aantal seconden tussen updates",
-          "consider_home": "Aantal seconden sinds laatste keer dat het gezien is totdat een device als niet-thuis wordt gemarkeerd"
+          "experimental_wifi_optimization": "Experimentele wifi-optimalisatie inschakelen"
+        }
+      },
+      "wifi_details": {
+        "title": "Wifi-optimalisatie",
+        "description": "Een automatisering kan kanalen wijzigen en apparaten tijdelijk verbreken zonder tweede bevestiging.\n\n[Meer uitleg in de Wiki](https://github.com/dkwolf1/ha-deco/wiki/Configuration#wifi-scan-and-optimization-automations)",
+        "data": {
+          "wifi_optimization_email": "E-mailadres van het TP-Link-eigenaaraccount",
+          "renew_wifi_fingerprint": "SSH-vingerafdruk opnieuw ophalen en bevestigen",
+          "allow_wifi_automations": "Wifiscans en optimalisaties via automatiseringen toestaan"
+        },
+        "data_description": {
+          "allow_wifi_automations": "Waarschuwing: optimalisatie kan kanalen wijzigen en apparaten tijdelijk verbreken zonder bevestiging."
+        }
+      },
+      "logs": {
+        "title": "Logboeken",
+        "description": "Syslog stuurt logboeken naar een aparte ontvanger. Voor één systeemlog downloaden hoef je dit niet aan te zetten.\n\n[Meer uitleg in de Wiki](https://github.com/dkwolf1/ha-deco/wiki/Syslog)",
+        "data": {
+          "syslog_enabled": "Systeemlog doorsturen naar een syslog-ontvanger"
+        }
+      },
+      "log_details": {
+        "title": "Syslog-ontvanger",
+        "description": "Vul het adres van de ontvanger in en gebruik dezelfde poort en hetzelfde protocol als die ontvanger.\n\n[Meer uitleg in de Wiki](https://github.com/dkwolf1/ha-deco/wiki/Syslog#configure-the-entry)",
+        "data": {
+          "syslog_host": "Adres van de syslog-ontvanger",
+          "syslog_port": "Syslog-poort",
+          "syslog_protocol": "Syslog-protocol",
+          "syslog_log_level": "Minimaal logniveau",
+          "syslog_interval": "Doorstuurinterval (seconden)",
+          "syslog_restamp_old": "Gebruik de Home Assistant-tijd voor syslogregels ouder dan 24 uur"
+        }
+      },
+      "review": {
+        "title": "Wijzigingen bevestigen",
+        "description": "Er is nog niets opgeslagen.",
+        "menu_options": {
+          "save_settings": "Opslaan",
+          "back_to_settings": "Terug zonder opslaan"
+        }
+      },
+      "connection_https": {
+        "title": "HTTPS (versleuteld)",
+        "description": "Gebruik het directe HTTPS-adres en kies hoe Home Assistant het certificaat controleert.\n\n[Meer uitleg in de Wiki](https://github.com/dkwolf1/ha-deco/wiki/Configuration#connection-settings)",
+        "data": {
+          "host": "Deco-adres",
+          "username": "Gebruikersnaam",
+          "password": "Wachtwoord",
+          "tls_mode": "Certificaatcontrole"
+        }
+      },
+      "connection_http": {
+        "title": "HTTP (oude methode)",
+        "description": "Als de verbinding HTTP blijft, is die niet versleuteld. Gebruik bij voorkeur HTTPS als je Deco dat ondersteunt.\n\n[Meer uitleg in de Wiki](https://github.com/dkwolf1/ha-deco/wiki/Configuration#connection-settings)",
+        "data": {
+          "host": "Deco-adres",
+          "username": "Gebruikersnaam",
+          "password": "Wachtwoord"
+        }
+      },
+      "connection_manual": {
+        "title": "Voer een geverifieerde HTTPS-vingerafdruk in",
+        "description": "Gebruik het wachtwoord van de lokale Deco-webinterface. Bij een zelfondertekend HTTPS-certificaat kun je de vingerafdruk ophalen of een al gecontroleerde waarde invoeren.\n\n[Meer uitleg in de Wiki](https://github.com/dkwolf1/ha-deco/wiki/Configuration#connection-settings)",
+        "data": {
+          "tls_fingerprint": "HTTPS-certificaatvingerafdruk (SHA-256)",
+          "confirm_tls_fingerprint": "Bevestig deze wijziging van de vingerafdruk"
+        }
+      },
+      "connection_remove_pin": {
+        "title": "Opgeslagen HTTPS-vingerafdruk verwijderen?",
+        "description": "De vingerafdruk wordt pas verwijderd nadat je dit bevestigt en de verbindingsinstellingen opslaat.",
+        "data": {
+          "confirm_tls_fingerprint": "Bevestig deze wijziging van de vingerafdruk"
+        }
+      },
+      "review_connection": {
+        "title": "Wijzigingen bevestigen",
+        "description": "Opgeslagen: {old_method}\n\nNa opslaan: {new_method}\n\n{pin_change}\n\nEr is nog niets opgeslagen.",
+        "menu_options": {
+          "save_settings": "Opslaan",
+          "back_to_settings": "Terug zonder opslaan"
+        }
+      },
+      "connection_unchanged": {
+        "title": "Geen wijzigingen",
+        "description": "Je behoudt {old_method}. {pin_change} Je hoeft niets op te slaan.",
+        "menu_options": {
+          "back_to_settings": "Terug zonder opslaan"
         }
       }
     },
     "error": {
+      "invalid_tls_fingerprint": "Vul 64 hexadecimale tekens in, met of zonder dubbele punten.",
+      "tls_fingerprint_requires_https": "Gebruik het directe https://-adres.",
+      "tls_fingerprint_requires_pin_mode": "Zet standaard certificaatcontrole uit om de vingerafdruk te gebruiken.",
+      "tls_fingerprint_not_confirmed": "Bevestig dat je de nieuwe vingerafdruk hebt geverifieerd of de opgeslagen vingerafdruk wilt verwijderen.",
+      "tls_pin_mismatch": "Het Deco-certificaat komt niet overeen. Controleer het voordat je de vingerafdruk wijzigt.",
+      "tls_enrollment_conflict": "Kies of je een vingerafdruk wilt ophalen of de opgeslagen vingerafdruk wilt verwijderen.",
+      "tls_pin_redirect": "Het adres stuurt door. Gebruik het uiteindelijke HTTPS-adres.",
+      "tls_pin_handshake": "TLS-verbinding mislukt. Controleer het HTTPS-adres en de poort.",
       "invalid_auth": "Incorrecte authenticatie",
       "timeout_connect": "Timeout tijdens maken van verbinding",
       "unknown": "Onbekende fout",
@@ -188,7 +375,38 @@
       "wifi_fingerprint_unavailable": "Kan de SSH-vingerafdruk niet ophalen. Controleer of het adres naar je hoofd-Deco wijst en of dit model wifi-optimalisatie ondersteunt.",
       "wifi_tmp_connection_refused": "De hoofd-Deco weigert de lokale verbinding op TCP-poort 20001. Wifi-optimalisatie en de wifi-schakelaars hebben die verbinding nodig. Dit is waargenomen in accesspointmodus; controleer de bedrijfsmodus in de Deco-app.",
       "wifi_fingerprint_dependency_failed": "Home Assistant kon de extra software voor wifi-optimalisatie niet installeren. Controleer de internetverbinding en probeer opnieuw.",
-      "wifi_fingerprint_not_confirmed": "Bevestig de vingerafdruk om wifi-optimalisatie in te schakelen."
+      "wifi_fingerprint_not_confirmed": "Bevestig de vingerafdruk om wifi-optimalisatie in te schakelen.",
+      "disable_wifi_before_host_change": "Schakel experimentele wifi-optimalisatie uit onder Wifi voordat je het Deco-adres wijzigt.",
+      "connection_requires_http": "Vul een adres in dat begint met http://.",
+      "connection_requires_https": "Vul een adres in dat begint met https://."
+    }
+  },
+  "selector": {
+    "tls_mode": {
+      "options": {
+        "standard": "Standaard certificaatcontrole",
+        "retrieve": "HTTPS-vingerafdruk ophalen",
+        "manual": "HTTPS-vingerafdruk handmatig invoeren",
+        "unverified": "Geen certificaatcontrole (oude werkwijze)",
+        "keep": "Opgeslagen HTTPS-vingerafdruk behouden"
+      }
+    },
+    "connection_summary": {
+      "options": {
+        "http": "HTTP (oude methode)",
+        "https_pinned": "HTTPS met vingerafdruk",
+        "https_standard": "HTTPS met standaard certificaatcontrole",
+        "https_unverified": "HTTPS zonder certificaatcontrole",
+        "pin_kept": "De opgeslagen vingerafdruk blijft gelijk.",
+        "pin_added": "Er wordt een nieuwe vingerafdruk opgeslagen.",
+        "pin_replaced": "De opgeslagen vingerafdruk wordt vervangen.",
+        "pin_removed": "De opgeslagen vingerafdruk wordt verwijderd.",
+        "no_pin": "Bij deze keuze wordt geen vingerafdruk opgeslagen.",
+        "edit_https": "HTTPS aanpassen (huidig)",
+        "edit_http": "HTTP aanpassen (huidig)",
+        "switch_https": "Overstappen naar HTTPS",
+        "switch_http": "Overstappen naar HTTP"
+      }
     }
   }
 }
