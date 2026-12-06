@@ -22,8 +22,6 @@ required. Sign in with `admin` and the Deco **owner** password.
 
 <!-- ha-marketplace:exclude-start -->
 
-{% if not installed %}
-
 ### Marketplace / HACS
 
 Add `dkwolf1/ha-deco` as a custom integration repository in Marketplace or
@@ -31,8 +29,6 @@ HACS. Install it and restart Home Assistant. For manual installation, follow
 the [complete folder installation guide](https://github.com/dkwolf1/ha-deco/wiki/Installation#manual-installation).
 
 [![Open the repository in HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=dkwolf1&repository=ha-deco&category=integration)
-
-{% endif %}
 
 <!-- ha-marketplace:exclude-end -->
 
