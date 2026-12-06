@@ -141,6 +141,25 @@ SYSLOG_DETAILS = (
     CONF_SYSLOG_INTERVAL,
     CONF_SYSLOG_RESTAMP_OLD,
 )
+WIKI_ROOT = "https://github.com/dkwolf1/ha-deco/wiki/"
+CONNECTION_WIKI = "Configuration#connection-settings"
+POLLING_WIKI = "Configuration#polling-settings"
+WIKI_HELP_PAGES = {
+    "user": CONNECTION_WIKI,
+    "connection": CONNECTION_WIKI,
+    "connection_http": CONNECTION_WIKI,
+    "connection_https": CONNECTION_WIKI,
+    "connection_manual": CONNECTION_WIKI,
+    "setup_polling": POLLING_WIKI,
+    "setup_polling_advanced": POLLING_WIKI,
+    "reauth_confirm": "Configuration#username-and-password",
+    "polling": POLLING_WIKI,
+    "clients": "Configuration#device-and-entity-settings",
+    "wifi": "Configuration#experimental-wi-fi-optimization",
+    "wifi_details": "Configuration#wifi-scan-and-optimization-automations",
+    "logs": "Syslog",
+    "log_details": "Syslog#configure-the-entry",
+}
 CONNECTION_LABELS = {
     "http": "HTTP (legacy)",
     "https_pinned": "HTTPS with a fingerprint",
@@ -156,6 +175,11 @@ CONNECTION_LABELS = {
     "switch_https": "Switch to HTTPS",
     "switch_http": "Switch to legacy HTTP",
 }
+
+
+def _wiki_placeholders(step_id: str) -> dict[str, str]:
+    page = WIKI_HELP_PAGES.get(step_id)
+    return {"wiki_url": f"{WIKI_ROOT}{page}"} if page else {}
 
 
 def _connection_method(data):
@@ -536,7 +560,7 @@ class _TlsEnrollment:
         return self.async_show_menu(
             step_id=step_id,
             menu_options=menu_options,
-            description_placeholders=placeholders,
+            description_placeholders=_wiki_placeholders(step_id) | placeholders,
         )
 
     async def async_step_connection_http(self, user_input=None):
@@ -610,6 +634,7 @@ class _TlsEnrollment:
             )
         return self.async_show_form(
             step_id=f"connection_{protocol}",
+            description_placeholders=_wiki_placeholders(f"connection_{protocol}"),
             data_schema=_section_schema(data, ADDRESS_FIELDS, extra=extra),
             errors=errors or {},
             last_step=False,
@@ -693,6 +718,7 @@ class _TlsEnrollment:
                 errors = {CONF_TLS_FINGERPRINT: "invalid_tls_fingerprint"}
         return self.async_show_form(
             step_id="connection_manual",
+            description_placeholders=_wiki_placeholders("connection_manual"),
             data_schema=_section_schema(
                 data, (CONF_TLS_FINGERPRINT, CONFIRM_TLS_FINGERPRINT)
             ),
@@ -878,6 +904,7 @@ class TplinkDecoFlowHandler(_TlsEnrollment, config_entries.ConfigFlow, domain=DO
             return await self.async_step_setup_finish()
         return self.async_show_form(
             step_id="setup_polling",
+            description_placeholders=_wiki_placeholders("setup_polling"),
             data_schema=_section_schema(
                 self._setup_data,
                 fields,
@@ -900,6 +927,7 @@ class TplinkDecoFlowHandler(_TlsEnrollment, config_entries.ConfigFlow, domain=DO
                 return await self.async_step_setup_finish()
         return self.async_show_form(
             step_id="setup_polling_advanced",
+            description_placeholders=_wiki_placeholders("setup_polling_advanced"),
             data_schema=_section_schema(self._setup_data | values, POLLING_DETAILS),
             errors=errors,
             last_step=False,
@@ -945,6 +973,7 @@ class TplinkDecoFlowHandler(_TlsEnrollment, config_entries.ConfigFlow, domain=DO
 
         return self.async_show_form(
             step_id="reauth_confirm",
+            description_placeholders=_wiki_placeholders("reauth_confirm"),
             data_schema=vol.Schema(_get_auth_schema(self.reauth_entry.data)),
             errors=self._errors,
         )
@@ -1044,6 +1073,7 @@ class TplinkDecoOptionsFlowHandler(_TlsEnrollment, config_entries.OptionsFlow):
     def _show_section(self, step, fields, errors=None):
         return self.async_show_form(
             step_id=step,
+            description_placeholders=_wiki_placeholders(step),
             data_schema=_section_schema(self.data, fields, options=True),
             errors=errors or {},
             last_step=False,

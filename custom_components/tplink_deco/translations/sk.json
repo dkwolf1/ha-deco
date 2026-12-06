@@ -93,14 +93,14 @@
       },
       "user": {
         "title": "Krok 1 z 3: Pripojenie",
-        "description": "Vyberte spôsob pripojenia k zariadeniu Deco.\n\n[Wiki](https://github.com/dkwolf1/ha-deco/wiki/Configuration#connection-settings)",
+        "description": "Vyberte spôsob pripojenia k zariadeniu Deco.\n\n[Wiki]({wiki_url})",
         "menu_options": {
           "connection_https": "HTTPS (šifrované)",
           "connection_http": "HTTP (starší postup)"
         }
       },
       "reauth_confirm": {
-        "description": "Problém s prihlasovacími údajmi. Pozri https://github.com/dkwolf1/ha-deco#login-credentials",
+        "description": "Problém s prihlasovacími údajmi. Pozri [sprievodcu prihlásením]({wiki_url}).",
         "data": {
           "username": "Užívateľské meno",
           "password": "Heslo"
@@ -108,7 +108,7 @@
       },
       "setup_polling": {
         "title": "Krok 2 z 3: Klienti a aktualizácia",
-        "description": "Časový limit určuje, kedy sa klient označí ako neprítomný.\n\n[Viac vo wiki](https://github.com/dkwolf1/ha-deco/wiki/Configuration#polling-settings)",
+        "description": "Časový limit určuje, kedy sa klient označí ako neprítomný.\n\n[Viac vo wiki]({wiki_url})",
         "data": {
           "scan_interval": "Sekúnd medzi aktualizáciami",
           "enable_new_client_trackers": "Enable trackers for new clients",
@@ -117,7 +117,7 @@
       },
       "setup_polling_advanced": {
         "title": "Rozšírené nastavenia aktualizácie",
-        "description": "Časový limit určuje, kedy sa klient označí ako neprítomný.\n\n[Viac vo wiki](https://github.com/dkwolf1/ha-deco/wiki/Configuration#polling-settings)",
+        "description": "Časový limit určuje, kedy sa klient označí ako neprítomný.\n\n[Viac vo wiki]({wiki_url})",
         "data": {
           "device_list_interval": "Počet sekúnd medzi aktualizáciami stavu zariadenia Deco (hodnota 0 vypne automatické aktualizácie po spustení)",
           "consider_home": "Sekundy čakania, kým sa sledovač zariadenia označí ako neprítomný po tom, čo ho nikto nevidel.",
@@ -131,7 +131,7 @@
       },
       "connection_https": {
         "title": "HTTPS (šifrované)",
-        "description": "Použite priamu adresu HTTPS a vyberte overenie.\n\n[Wiki](https://github.com/dkwolf1/ha-deco/wiki/Configuration#connection-settings)",
+        "description": "Použite priamu adresu HTTPS a vyberte overenie.\n\n[Wiki]({wiki_url})",
         "data": {
           "host": "Host",
           "username": "užívateľské meno",
@@ -141,7 +141,7 @@
       },
       "connection_http": {
         "title": "HTTP (starší postup)",
-        "description": "Pripojenie, ktoré zostane na HTTP, nie je šifrované.\n\n[Wiki](https://github.com/dkwolf1/ha-deco/wiki/Configuration#connection-settings)",
+        "description": "Pripojenie, ktoré zostane na HTTP, nie je šifrované.\n\n[Wiki]({wiki_url})",
         "data": {
           "host": "Host",
           "username": "užívateľské meno",
@@ -150,7 +150,7 @@
       },
       "connection_manual": {
         "title": "Zadať overený odtlačok HTTPS",
-        "description": "Použite heslo miestneho webového rozhrania Deco. Pred potvrdením overte certifikát HTTPS.\n\n[Viac vo wiki](https://github.com/dkwolf1/ha-deco/wiki/Configuration#connection-settings)",
+        "description": "Použite heslo miestneho webového rozhrania Deco. Pred potvrdením overte certifikát HTTPS.\n\n[Viac vo wiki]({wiki_url})",
         "data": {
           "tls_fingerprint": "Odtlačok certifikátu HTTPS (SHA-256)",
           "confirm_tls_fingerprint": "Potvrdiť zmenu odtlačku"
@@ -205,7 +205,7 @@
       },
       "connection": {
         "title": "Pripojenie a zabezpečenie",
-        "description": "Uložené: {current_method}. Otvorenie inej možnosti nemení pripojenie.\n\n[Wiki](https://github.com/dkwolf1/ha-deco/wiki/Configuration#connection-settings)",
+        "description": "Uložené: {current_method}. Otvorenie inej možnosti nemení pripojenie.\n\n[Wiki]({wiki_url})",
         "menu_options": {
           "connection_https": "{https_action}",
           "connection_http": "{http_action}"
@@ -213,7 +213,7 @@
       },
       "polling": {
         "title": "Aktualizácia a prítomnosť",
-        "description": "Časový limit určuje, kedy sa klient označí ako neprítomný.\n\n[Viac vo wiki](https://github.com/dkwolf1/ha-deco/wiki/Configuration#polling-settings)",
+        "description": "Časový limit určuje, kedy sa klient označí ako neprítomný.\n\n[Viac vo wiki]({wiki_url})",
         "data": {
           "scan_interval": "Sekúnd medzi aktualizáciami",
           "device_list_interval": "Počet sekúnd medzi aktualizáciami stavu zariadenia Deco (hodnota 0 vypne automatické aktualizácie po spustení)",
@@ -224,7 +224,7 @@
       },
       "clients": {
         "title": "Klienti a názvy",
-        "description": "Toto nastavenie platí len pre nové sledovače klientov.\n\n[Viac vo wiki](https://github.com/dkwolf1/ha-deco/wiki/Configuration#device-and-entity-settings)",
+        "description": "Toto nastavenie platí len pre nové sledovače klientov.\n\n[Viac vo wiki]({wiki_url})",
         "data": {
           "enable_new_client_trackers": "Enable trackers for new clients",
           "link_client_devices": "Prepojte sledovacie nástroje klientov so zariadeniami pomocou MAC adresy",
@@ -238,7 +238,7 @@
       },
       "wifi": {
         "title": "Wi-Fi",
-        "description": "Názvy Wi-Fi sú len na čítanie. Experimentálne funkcie používajú samostatný odtlačok SSH.\n\n[Viac vo wiki](https://github.com/dkwolf1/ha-deco/wiki/Configuration#experimental-wi-fi-optimization)",
+        "description": "Názvy Wi-Fi sú len na čítanie. Experimentálne funkcie používajú samostatný odtlačok SSH.\n\n[Viac vo wiki]({wiki_url})",
         "data": {
           "expose_wifi_ssids": "Zobraziť názvy sietí WiFi na snímačoch stavu WiFi",
           "experimental_wifi_optimization": "Zapnúť experimentálnu optimalizáciu Wi-Fi"
@@ -246,7 +246,7 @@
       },
       "wifi_details": {
         "title": "Optimalizácia Wi-Fi",
-        "description": "Optimalizácia môže zmeniť kanály a krátko odpojiť zariadenia.\n\n[Viac vo wiki](https://github.com/dkwolf1/ha-deco/wiki/Configuration#wifi-scan-and-optimization-automations)",
+        "description": "Optimalizácia môže zmeniť kanály a krátko odpojiť zariadenia.\n\n[Viac vo wiki]({wiki_url})",
         "data": {
           "wifi_optimization_email": "E-mail vlastníckeho účtu TP-Link",
           "renew_wifi_fingerprint": "Znova načítať a potvrdiť odtlačok SSH",
@@ -258,14 +258,14 @@
       },
       "logs": {
         "title": "Denníky",
-        "description": "Syslog potrebuje prijímač. Na stiahnutie jedného denníka nie je potrebný.\n\n[Viac vo wiki](https://github.com/dkwolf1/ha-deco/wiki/Syslog)",
+        "description": "Syslog potrebuje prijímač. Na stiahnutie jedného denníka nie je potrebný.\n\n[Viac vo wiki]({wiki_url})",
         "data": {
           "syslog_enabled": "Forward the Deco system log to a syslog server"
         }
       },
       "log_details": {
         "title": "Prijímač syslog",
-        "description": "Použite adresu, port a protokol prijímača.\n\n[Viac vo wiki](https://github.com/dkwolf1/ha-deco/wiki/Syslog#configure-the-entry)",
+        "description": "Použite adresu, port a protokol prijímača.\n\n[Viac vo wiki]({wiki_url})",
         "data": {
           "syslog_host": "Syslog server host",
           "syslog_port": "Syslog server port",
@@ -285,7 +285,7 @@
       },
       "connection_https": {
         "title": "HTTPS (šifrované)",
-        "description": "Použite priamu adresu HTTPS a vyberte overenie.\n\n[Wiki](https://github.com/dkwolf1/ha-deco/wiki/Configuration#connection-settings)",
+        "description": "Použite priamu adresu HTTPS a vyberte overenie.\n\n[Wiki]({wiki_url})",
         "data": {
           "host": "Host",
           "username": "užívateľské meno",
@@ -295,7 +295,7 @@
       },
       "connection_http": {
         "title": "HTTP (starší postup)",
-        "description": "Pripojenie, ktoré zostane na HTTP, nie je šifrované.\n\n[Wiki](https://github.com/dkwolf1/ha-deco/wiki/Configuration#connection-settings)",
+        "description": "Pripojenie, ktoré zostane na HTTP, nie je šifrované.\n\n[Wiki]({wiki_url})",
         "data": {
           "host": "Host",
           "username": "užívateľské meno",
@@ -304,7 +304,7 @@
       },
       "connection_manual": {
         "title": "Zadať overený odtlačok HTTPS",
-        "description": "Použite heslo miestneho webového rozhrania Deco. Pred potvrdením overte certifikát HTTPS.\n\n[Viac vo wiki](https://github.com/dkwolf1/ha-deco/wiki/Configuration#connection-settings)",
+        "description": "Použite heslo miestneho webového rozhrania Deco. Pred potvrdením overte certifikát HTTPS.\n\n[Viac vo wiki]({wiki_url})",
         "data": {
           "tls_fingerprint": "Odtlačok certifikátu HTTPS (SHA-256)",
           "confirm_tls_fingerprint": "Potvrdiť zmenu odtlačku"

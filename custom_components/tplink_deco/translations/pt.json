@@ -93,7 +93,7 @@
       },
       "user": {
         "title": "Passo 1 de 3: Ligação",
-        "description": "Escolha como ligar ao Deco.\n\n[Wiki](https://github.com/dkwolf1/ha-deco/wiki/Configuration#connection-settings)",
+        "description": "Escolha como ligar ao Deco.\n\n[Wiki]({wiki_url})",
         "menu_options": {
           "connection_https": "HTTPS (encriptado)",
           "connection_http": "HTTP (método antigo)"
@@ -108,7 +108,7 @@
       },
       "setup_polling": {
         "title": "Passo 2 de 3: Clientes e atualização",
-        "description": "O atraso de ausência determina quando um cliente é considerado ausente.\n\n[Mais informações na wiki](https://github.com/dkwolf1/ha-deco/wiki/Configuration#polling-settings)",
+        "description": "O atraso de ausência determina quando um cliente é considerado ausente.\n\n[Mais informações na wiki]({wiki_url})",
         "data": {
           "scan_interval": "Seconds between updates",
           "enable_new_client_trackers": "Enable trackers for new clients",
@@ -117,7 +117,7 @@
       },
       "setup_polling_advanced": {
         "title": "Atualização avançada",
-        "description": "O atraso de ausência determina quando um cliente é considerado ausente.\n\n[Mais informações na wiki](https://github.com/dkwolf1/ha-deco/wiki/Configuration#polling-settings)",
+        "description": "O atraso de ausência determina quando um cliente é considerado ausente.\n\n[Mais informações na wiki]({wiki_url})",
         "data": {
           "device_list_interval": "Seconds between Deco status updates (0 disables automatic updates after startup)",
           "consider_home": "Segundos de espera até marcar um scan de dispositivo reconhecer como fora de casa depois de não ser visto.",
@@ -131,7 +131,7 @@
       },
       "connection_https": {
         "title": "HTTPS (encriptado)",
-        "description": "Use o endereço HTTPS direto e escolha a verificação.\n\n[Wiki](https://github.com/dkwolf1/ha-deco/wiki/Configuration#connection-settings)",
+        "description": "Use o endereço HTTPS direto e escolha a verificação.\n\n[Wiki]({wiki_url})",
         "data": {
           "host": "Host",
           "username": "Nome de utilizador",
@@ -141,7 +141,7 @@
       },
       "connection_http": {
         "title": "HTTP (método antigo)",
-        "description": "Uma ligação que continua em HTTP não está encriptada.\n\n[Wiki](https://github.com/dkwolf1/ha-deco/wiki/Configuration#connection-settings)",
+        "description": "Uma ligação que continua em HTTP não está encriptada.\n\n[Wiki]({wiki_url})",
         "data": {
           "host": "Host",
           "username": "Nome de utilizador",
@@ -150,7 +150,7 @@
       },
       "connection_manual": {
         "title": "Introduzir uma impressão HTTPS verificada",
-        "description": "Use a palavra-passe da interface web local do Deco. Verifique o certificado HTTPS antes de o aceitar.\n\n[Mais informações na wiki](https://github.com/dkwolf1/ha-deco/wiki/Configuration#connection-settings)",
+        "description": "Use a palavra-passe da interface web local do Deco. Verifique o certificado HTTPS antes de o aceitar.\n\n[Mais informações na wiki]({wiki_url})",
         "data": {
           "tls_fingerprint": "Impressão digital do certificado HTTPS (SHA-256)",
           "confirm_tls_fingerprint": "Confirmar a alteração da impressão digital"
@@ -201,7 +201,7 @@
       },
       "connection": {
         "title": "Ligação e segurança",
-        "description": "Guardado: {current_method}. Abrir outra opção não altera a ligação.\n\n[Wiki](https://github.com/dkwolf1/ha-deco/wiki/Configuration#connection-settings)",
+        "description": "Guardado: {current_method}. Abrir outra opção não altera a ligação.\n\n[Wiki]({wiki_url})",
         "menu_options": {
           "connection_https": "{https_action}",
           "connection_http": "{http_action}"
@@ -209,7 +209,7 @@
       },
       "polling": {
         "title": "Atualização e presença",
-        "description": "O atraso de ausência determina quando um cliente é considerado ausente.\n\n[Mais informações na wiki](https://github.com/dkwolf1/ha-deco/wiki/Configuration#polling-settings)",
+        "description": "O atraso de ausência determina quando um cliente é considerado ausente.\n\n[Mais informações na wiki]({wiki_url})",
         "data": {
           "scan_interval": "Seconds between updates",
           "device_list_interval": "Seconds between Deco status updates (0 disables automatic updates after startup)",
@@ -220,7 +220,7 @@
       },
       "clients": {
         "title": "Clientes e nomes",
-        "description": "Isto aplica-se apenas aos novos rastreadores de clientes.\n\n[Mais informações na wiki](https://github.com/dkwolf1/ha-deco/wiki/Configuration#device-and-entity-settings)",
+        "description": "Isto aplica-se apenas aos novos rastreadores de clientes.\n\n[Mais informações na wiki]({wiki_url})",
         "data": {
           "enable_new_client_trackers": "Enable trackers for new clients",
           "link_client_devices": "Link client trackers to devices by MAC address",
@@ -234,7 +234,7 @@
       },
       "wifi": {
         "title": "Wi-Fi",
-        "description": "Os nomes Wi-Fi são só de leitura. As funções experimentais usam uma impressão digital SSH separada.\n\n[Mais informações na wiki](https://github.com/dkwolf1/ha-deco/wiki/Configuration#experimental-wi-fi-optimization)",
+        "description": "Os nomes Wi-Fi são só de leitura. As funções experimentais usam uma impressão digital SSH separada.\n\n[Mais informações na wiki]({wiki_url})",
         "data": {
           "expose_wifi_ssids": "Show WiFi network names on the WiFi status sensors",
           "experimental_wifi_optimization": "Ativar a otimização experimental de Wi-Fi"
@@ -242,7 +242,7 @@
       },
       "wifi_details": {
         "title": "Otimização de Wi-Fi",
-        "description": "A otimização pode alterar os canais e desligar temporariamente dispositivos.\n\n[Mais informações na wiki](https://github.com/dkwolf1/ha-deco/wiki/Configuration#wifi-scan-and-optimization-automations)",
+        "description": "A otimização pode alterar os canais e desligar temporariamente dispositivos.\n\n[Mais informações na wiki]({wiki_url})",
         "data": {
           "wifi_optimization_email": "E-mail da conta de proprietário TP-Link",
           "renew_wifi_fingerprint": "Obter e confirmar novamente a impressão digital SSH",
@@ -254,14 +254,14 @@
       },
       "logs": {
         "title": "Registos",
-        "description": "O syslog precisa de um recetor. Não é necessário para descarregar um registo.\n\n[Mais informações na wiki](https://github.com/dkwolf1/ha-deco/wiki/Syslog)",
+        "description": "O syslog precisa de um recetor. Não é necessário para descarregar um registo.\n\n[Mais informações na wiki]({wiki_url})",
         "data": {
           "syslog_enabled": "Forward the Deco system log to a syslog server"
         }
       },
       "log_details": {
         "title": "Recetor syslog",
-        "description": "Use o endereço, a porta e o protocolo do recetor.\n\n[Mais informações na wiki](https://github.com/dkwolf1/ha-deco/wiki/Syslog#configure-the-entry)",
+        "description": "Use o endereço, a porta e o protocolo do recetor.\n\n[Mais informações na wiki]({wiki_url})",
         "data": {
           "syslog_host": "Syslog server host",
           "syslog_port": "Syslog server port",
@@ -281,7 +281,7 @@
       },
       "connection_https": {
         "title": "HTTPS (encriptado)",
-        "description": "Use o endereço HTTPS direto e escolha a verificação.\n\n[Wiki](https://github.com/dkwolf1/ha-deco/wiki/Configuration#connection-settings)",
+        "description": "Use o endereço HTTPS direto e escolha a verificação.\n\n[Wiki]({wiki_url})",
         "data": {
           "host": "Host",
           "username": "Nome de utilizador",
@@ -291,7 +291,7 @@
       },
       "connection_http": {
         "title": "HTTP (método antigo)",
-        "description": "Uma ligação que continua em HTTP não está encriptada.\n\n[Wiki](https://github.com/dkwolf1/ha-deco/wiki/Configuration#connection-settings)",
+        "description": "Uma ligação que continua em HTTP não está encriptada.\n\n[Wiki]({wiki_url})",
         "data": {
           "host": "Host",
           "username": "Nome de utilizador",
@@ -300,7 +300,7 @@
       },
       "connection_manual": {
         "title": "Introduzir uma impressão HTTPS verificada",
-        "description": "Use a palavra-passe da interface web local do Deco. Verifique o certificado HTTPS antes de o aceitar.\n\n[Mais informações na wiki](https://github.com/dkwolf1/ha-deco/wiki/Configuration#connection-settings)",
+        "description": "Use a palavra-passe da interface web local do Deco. Verifique o certificado HTTPS antes de o aceitar.\n\n[Mais informações na wiki]({wiki_url})",
         "data": {
           "tls_fingerprint": "Impressão digital do certificado HTTPS (SHA-256)",
           "confirm_tls_fingerprint": "Confirmar a alteração da impressão digital"

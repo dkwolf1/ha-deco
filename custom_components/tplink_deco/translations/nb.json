@@ -93,7 +93,7 @@
       },
       "user": {
         "title": "Trinn 1 av 3: Tilkobling",
-        "description": "Velg hvordan Home Assistant kobler til Deco.\n\n[Wiki](https://github.com/dkwolf1/ha-deco/wiki/Configuration#connection-settings)",
+        "description": "Velg hvordan Home Assistant kobler til Deco.\n\n[Wiki]({wiki_url})",
         "menu_options": {
           "connection_https": "HTTPS (kryptert)",
           "connection_http": "HTTP (eldre metode)"
@@ -108,7 +108,7 @@
       },
       "setup_polling": {
         "title": "Trinn 2 av 3: Klienter og oppdatering",
-        "description": "Fraværsforsinkelsen styrer når en klient regnes som borte.\n\n[Les mer i wikien](https://github.com/dkwolf1/ha-deco/wiki/Configuration#polling-settings)",
+        "description": "Fraværsforsinkelsen styrer når en klient regnes som borte.\n\n[Les mer i wikien]({wiki_url})",
         "data": {
           "scan_interval": "Seconds between updates",
           "enable_new_client_trackers": "Enable trackers for new clients",
@@ -117,7 +117,7 @@
       },
       "setup_polling_advanced": {
         "title": "Avanserte oppdateringsvalg",
-        "description": "Fraværsforsinkelsen styrer når en klient regnes som borte.\n\n[Les mer i wikien](https://github.com/dkwolf1/ha-deco/wiki/Configuration#polling-settings)",
+        "description": "Fraværsforsinkelsen styrer når en klient regnes som borte.\n\n[Les mer i wikien]({wiki_url})",
         "data": {
           "device_list_interval": "Seconds between Deco status updates (0 disables automatic updates after startup)",
           "consider_home": "Seconds to wait before marking a device tracker as not home after it is no longer seen.",
@@ -131,7 +131,7 @@
       },
       "connection_https": {
         "title": "HTTPS (kryptert)",
-        "description": "Bruk den direkte HTTPS-adressen og velg sertifikatkontroll.\n\n[Wiki](https://github.com/dkwolf1/ha-deco/wiki/Configuration#connection-settings)",
+        "description": "Bruk den direkte HTTPS-adressen og velg sertifikatkontroll.\n\n[Wiki]({wiki_url})",
         "data": {
           "host": "Host",
           "username": "Brukernavn",
@@ -141,7 +141,7 @@
       },
       "connection_http": {
         "title": "HTTP (eldre metode)",
-        "description": "En tilkobling som forblir på HTTP, er ikke kryptert.\n\n[Wiki](https://github.com/dkwolf1/ha-deco/wiki/Configuration#connection-settings)",
+        "description": "En tilkobling som forblir på HTTP, er ikke kryptert.\n\n[Wiki]({wiki_url})",
         "data": {
           "host": "Host",
           "username": "Brukernavn",
@@ -150,7 +150,7 @@
       },
       "connection_manual": {
         "title": "Skriv inn et bekreftet HTTPS-fingeravtrykk",
-        "description": "Bruk passordet for Decos lokale nettgrensesnitt. Kontroller HTTPS-sertifikatet før du godtar det.\n\n[Les mer i wikien](https://github.com/dkwolf1/ha-deco/wiki/Configuration#connection-settings)",
+        "description": "Bruk passordet for Decos lokale nettgrensesnitt. Kontroller HTTPS-sertifikatet før du godtar det.\n\n[Les mer i wikien]({wiki_url})",
         "data": {
           "tls_fingerprint": "Fingeravtrykk for HTTPS-sertifikat (SHA-256)",
           "confirm_tls_fingerprint": "Bekreft endringen av fingeravtrykket"
@@ -211,7 +211,7 @@
       },
       "connection": {
         "title": "Tilkobling og sikkerhet",
-        "description": "Lagret: {current_method}. Å åpne et annet valg endrer ikke tilkoblingen.\n\n[Wiki](https://github.com/dkwolf1/ha-deco/wiki/Configuration#connection-settings)",
+        "description": "Lagret: {current_method}. Å åpne et annet valg endrer ikke tilkoblingen.\n\n[Wiki]({wiki_url})",
         "menu_options": {
           "connection_https": "{https_action}",
           "connection_http": "{http_action}"
@@ -219,7 +219,7 @@
       },
       "polling": {
         "title": "Oppdatering og tilstedeværelse",
-        "description": "Fraværsforsinkelsen styrer når en klient regnes som borte.\n\n[Les mer i wikien](https://github.com/dkwolf1/ha-deco/wiki/Configuration#polling-settings)",
+        "description": "Fraværsforsinkelsen styrer når en klient regnes som borte.\n\n[Les mer i wikien]({wiki_url})",
         "data": {
           "scan_interval": "Seconds between updates",
           "device_list_interval": "Seconds between Deco status updates (0 disables automatic updates after startup)",
@@ -230,7 +230,7 @@
       },
       "clients": {
         "title": "Klienter og navn",
-        "description": "Dette gjelder kun nye klientsporere.\n\n[Les mer i wikien](https://github.com/dkwolf1/ha-deco/wiki/Configuration#device-and-entity-settings)",
+        "description": "Dette gjelder kun nye klientsporere.\n\n[Les mer i wikien]({wiki_url})",
         "data": {
           "enable_new_client_trackers": "Enable trackers for new clients",
           "link_client_devices": "Link client trackers to devices by MAC address",
@@ -244,7 +244,7 @@
       },
       "wifi": {
         "title": "Wi-Fi",
-        "description": "Wi-Fi-navn kan bare leses. Eksperimentelle funksjoner bruker et eget SSH-fingeravtrykk.\n\n[Les mer i wikien](https://github.com/dkwolf1/ha-deco/wiki/Configuration#experimental-wi-fi-optimization)",
+        "description": "Wi-Fi-navn kan bare leses. Eksperimentelle funksjoner bruker et eget SSH-fingeravtrykk.\n\n[Les mer i wikien]({wiki_url})",
         "data": {
           "expose_wifi_ssids": "Show WiFi network names on the WiFi status sensors",
           "experimental_wifi_optimization": "Aktiver eksperimentell Wi-Fi-optimalisering"
@@ -252,7 +252,7 @@
       },
       "wifi_details": {
         "title": "Wi-Fi-optimalisering",
-        "description": "Optimalisering kan endre kanaler og koble fra enheter kortvarig.\n\n[Les mer i wikien](https://github.com/dkwolf1/ha-deco/wiki/Configuration#wifi-scan-and-optimization-automations)",
+        "description": "Optimalisering kan endre kanaler og koble fra enheter kortvarig.\n\n[Les mer i wikien]({wiki_url})",
         "data": {
           "wifi_optimization_email": "E-postadresse til TP-Link-eierkontoen",
           "renew_wifi_fingerprint": "Hent og bekreft SSH-fingeravtrykket på nytt",
@@ -264,14 +264,14 @@
       },
       "logs": {
         "title": "Logger",
-        "description": "Syslog krever en mottaker. Det trengs ikke for å laste ned én logg.\n\n[Les mer i wikien](https://github.com/dkwolf1/ha-deco/wiki/Syslog)",
+        "description": "Syslog krever en mottaker. Det trengs ikke for å laste ned én logg.\n\n[Les mer i wikien]({wiki_url})",
         "data": {
           "syslog_enabled": "Forward the Deco system log to a syslog server"
         }
       },
       "log_details": {
         "title": "Syslog-mottaker",
-        "description": "Bruk mottakerens adresse, port og protokoll.\n\n[Les mer i wikien](https://github.com/dkwolf1/ha-deco/wiki/Syslog#configure-the-entry)",
+        "description": "Bruk mottakerens adresse, port og protokoll.\n\n[Les mer i wikien]({wiki_url})",
         "data": {
           "syslog_host": "Syslog server host",
           "syslog_port": "Syslog server port",
@@ -291,7 +291,7 @@
       },
       "connection_https": {
         "title": "HTTPS (kryptert)",
-        "description": "Bruk den direkte HTTPS-adressen og velg sertifikatkontroll.\n\n[Wiki](https://github.com/dkwolf1/ha-deco/wiki/Configuration#connection-settings)",
+        "description": "Bruk den direkte HTTPS-adressen og velg sertifikatkontroll.\n\n[Wiki]({wiki_url})",
         "data": {
           "host": "Host",
           "username": "Brukernavn",
@@ -301,7 +301,7 @@
       },
       "connection_http": {
         "title": "HTTP (eldre metode)",
-        "description": "En tilkobling som forblir på HTTP, er ikke kryptert.\n\n[Wiki](https://github.com/dkwolf1/ha-deco/wiki/Configuration#connection-settings)",
+        "description": "En tilkobling som forblir på HTTP, er ikke kryptert.\n\n[Wiki]({wiki_url})",
         "data": {
           "host": "Host",
           "username": "Brukernavn",
@@ -310,7 +310,7 @@
       },
       "connection_manual": {
         "title": "Skriv inn et bekreftet HTTPS-fingeravtrykk",
-        "description": "Bruk passordet for Decos lokale nettgrensesnitt. Kontroller HTTPS-sertifikatet før du godtar det.\n\n[Les mer i wikien](https://github.com/dkwolf1/ha-deco/wiki/Configuration#connection-settings)",
+        "description": "Bruk passordet for Decos lokale nettgrensesnitt. Kontroller HTTPS-sertifikatet før du godtar det.\n\n[Les mer i wikien]({wiki_url})",
         "data": {
           "tls_fingerprint": "Fingeravtrykk for HTTPS-sertifikat (SHA-256)",
           "confirm_tls_fingerprint": "Bekreft endringen av fingeravtrykket"

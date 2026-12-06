@@ -1,6 +1,7 @@
 """Regression tests for serializable forms and Deco status intervals."""
 
 import json
+from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import AsyncMock
 from unittest.mock import MagicMock
@@ -274,6 +275,63 @@ def _serialize(schema):
     )
     json.dumps(result)
     return result["data_schema"]
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("kind", ["user", "options"])
+async def test_wiki_links_are_supplied_as_description_placeholders(kind):
+    flow, _ = _flow(kind)
+    if kind == "user":
+        flow._setup_data = _data()
+        steps = (
+            "user",
+            "connection_http",
+            "connection_https",
+            "connection_manual",
+            "setup_polling",
+            "setup_polling_advanced",
+        )
+    else:
+        steps = (
+            "connection",
+            "connection_http",
+            "connection_https",
+            "connection_manual",
+            "polling",
+            "clients",
+            "wifi",
+            "wifi_details",
+            "logs",
+            "log_details",
+        )
+    category = "config" if kind == "user" else "options"
+    translation_root = Path(config_flow.__file__).parent
+    translations = [
+        translation_root / "strings.json",
+        *sorted((translation_root / "translations").glob("*.json")),
+    ]
+    for step in steps:
+        if step == "connection_manual":
+            form = await flow.async_step_connection_https(
+                {
+                    **_data(),
+                    CONF_HOST: "https://192.0.2.1",
+                    config_flow.TLS_MODE: "manual",
+                }
+            )
+        else:
+            form = await getattr(flow, f"async_step_{step}")()
+        assert form["step_id"] == step
+        placeholders = form["description_placeholders"]
+        assert placeholders["wiki_url"].startswith(config_flow.WIKI_ROOT)
+        for translation_file in translations:
+            data = json.loads(translation_file.read_text(encoding="utf-8"))
+            description = data[category]["step"][step]["description"]
+            assert "]({wiki_url})" in description
+            assert config_flow.WIKI_ROOT not in description
+            assert f"]({placeholders['wiki_url']})" in description.format_map(
+                placeholders
+            )
 
 
 @pytest.mark.parametrize("interval", [0, 5, 10, 11, 30, 3600])

@@ -121,7 +121,7 @@
       },
       "user": {
         "title": "Step 1 of 3: Connection",
-        "description": "Choose how Home Assistant connects to the Deco.\n\n[Wiki](https://github.com/dkwolf1/ha-deco/wiki/Configuration#connection-settings)",
+        "description": "Choose how Home Assistant connects to the Deco.\n\n[Wiki]({wiki_url})",
         "menu_options": {
           "connection_https": "HTTPS (encrypted)",
           "connection_http": "HTTP (legacy)"
@@ -136,7 +136,7 @@
       },
       "setup_polling": {
         "title": "Step 2 of 3: Clients and polling",
-        "description": "Deco status updates are separate from client updates. The away delay determines when a missing client is marked away.\n\n[Read more in the wiki](https://github.com/dkwolf1/ha-deco/wiki/Configuration#polling-settings)",
+        "description": "Deco status updates are separate from client updates. The away delay determines when a missing client is marked away.\n\n[Read more in the wiki]({wiki_url})",
         "data": {
           "scan_interval": "Seconds between updates",
           "enable_new_client_trackers": "Enable trackers for new clients",
@@ -145,7 +145,7 @@
       },
       "setup_polling_advanced": {
         "title": "Advanced polling",
-        "description": "Deco status updates are separate from client updates. The away delay determines when a missing client is marked away.\n\n[Read more in the wiki](https://github.com/dkwolf1/ha-deco/wiki/Configuration#polling-settings)",
+        "description": "Deco status updates are separate from client updates. The away delay determines when a missing client is marked away.\n\n[Read more in the wiki]({wiki_url})",
         "data": {
           "device_list_interval": "Seconds between Deco status updates (0 disables automatic updates after startup)",
           "consider_home": "Seconds to wait before marking a device tracker as not home after it is no longer seen.",
@@ -159,7 +159,7 @@
       },
       "connection_https": {
         "title": "HTTPS (encrypted)",
-        "description": "Use a direct HTTPS address and choose how to verify the certificate.\n\n[Wiki](https://github.com/dkwolf1/ha-deco/wiki/Configuration#connection-settings)",
+        "description": "Use a direct HTTPS address and choose how to verify the certificate.\n\n[Wiki]({wiki_url})",
         "data": {
           "host": "[%key:common::config_flow::data::host%]",
           "username": "[%key:common::config_flow::data::username%]",
@@ -169,7 +169,7 @@
       },
       "connection_http": {
         "title": "HTTP (legacy)",
-        "description": "If the connection stays on HTTP, it is not encrypted. Prefer HTTPS when your Deco supports it.\n\n[Wiki](https://github.com/dkwolf1/ha-deco/wiki/Configuration#connection-settings)",
+        "description": "If the connection stays on HTTP, it is not encrypted. Prefer HTTPS when your Deco supports it.\n\n[Wiki]({wiki_url})",
         "data": {
           "host": "[%key:common::config_flow::data::host%]",
           "username": "[%key:common::config_flow::data::username%]",
@@ -178,7 +178,7 @@
       },
       "connection_manual": {
         "title": "Enter a verified HTTPS fingerprint",
-        "description": "Use the password for the local Deco web interface. For a self-signed HTTPS certificate, you can retrieve and review the fingerprint or enter one you have already verified.\n\n[Read more in the wiki](https://github.com/dkwolf1/ha-deco/wiki/Configuration#connection-settings)",
+        "description": "Use the password for the local Deco web interface. For a self-signed HTTPS certificate, you can retrieve and review the fingerprint or enter one you have already verified.\n\n[Read more in the wiki]({wiki_url})",
         "data": {
           "tls_fingerprint": "HTTPS certificate fingerprint (SHA-256)",
           "confirm_tls_fingerprint": "Confirm this fingerprint change"
@@ -235,7 +235,7 @@
       },
       "connection": {
         "title": "Connection and security",
-        "description": "Stored: {current_method}. Opening another method does not change it.\n\n[Wiki](https://github.com/dkwolf1/ha-deco/wiki/Configuration#connection-settings)",
+        "description": "Stored: {current_method}. Opening another method does not change it.\n\n[Wiki]({wiki_url})",
         "menu_options": {
           "connection_https": "{https_action}",
           "connection_http": "{http_action}"
@@ -243,7 +243,7 @@
       },
       "polling": {
         "title": "Polling and presence",
-        "description": "Deco status updates are separate from client updates. The away delay determines when a missing client is marked away.\n\n[Read more in the wiki](https://github.com/dkwolf1/ha-deco/wiki/Configuration#polling-settings)",
+        "description": "Deco status updates are separate from client updates. The away delay determines when a missing client is marked away.\n\n[Read more in the wiki]({wiki_url})",
         "data": {
           "scan_interval": "Seconds between updates",
           "device_list_interval": "Seconds between Deco status updates (0 disables automatic updates after startup)",
@@ -254,7 +254,7 @@
       },
       "clients": {
         "title": "Clients and device names",
-        "description": "Enabling new client trackers only affects trackers created from now on.\n\n[Read more in the wiki](https://github.com/dkwolf1/ha-deco/wiki/Configuration#device-and-entity-settings)",
+        "description": "Enabling new client trackers only affects trackers created from now on.\n\n[Read more in the wiki]({wiki_url})",
         "data": {
           "enable_new_client_trackers": "Enable trackers for new clients",
           "link_client_devices": "Link client trackers to devices by MAC address",
@@ -268,7 +268,7 @@
       },
       "wifi": {
         "title": "Wi-Fi",
-        "description": "Wi-Fi names are read-only. Experimental controls use a separate SSH fingerprint, not the HTTPS certificate.\n\n[Read more in the wiki](https://github.com/dkwolf1/ha-deco/wiki/Configuration#experimental-wi-fi-optimization)",
+        "description": "Wi-Fi names are read-only. Experimental controls use a separate SSH fingerprint, not the HTTPS certificate.\n\n[Read more in the wiki]({wiki_url})",
         "data": {
           "expose_wifi_ssids": "Show WiFi network names on the WiFi status sensors",
           "experimental_wifi_optimization": "Enable experimental Wi-Fi optimization"
@@ -276,7 +276,7 @@
       },
       "wifi_details": {
         "title": "Wi-Fi optimization",
-        "description": "Optimization via automations can change channels and briefly disconnect devices without a second confirmation.\n\n[Read more in the wiki](https://github.com/dkwolf1/ha-deco/wiki/Configuration#wifi-scan-and-optimization-automations)",
+        "description": "Optimization via automations can change channels and briefly disconnect devices without a second confirmation.\n\n[Read more in the wiki]({wiki_url})",
         "data": {
           "wifi_optimization_email": "TP-Link owner account email",
           "renew_wifi_fingerprint": "Retrieve and confirm the SSH fingerprint again",
@@ -288,14 +288,14 @@
       },
       "logs": {
         "title": "Logs",
-        "description": "Syslog forwards logs to a separate receiver. It is not needed to download a single log.\n\n[Read more in the wiki](https://github.com/dkwolf1/ha-deco/wiki/Syslog)",
+        "description": "Syslog forwards logs to a separate receiver. It is not needed to download a single log.\n\n[Read more in the wiki]({wiki_url})",
         "data": {
           "syslog_enabled": "Forward the Deco system log to a syslog server"
         }
       },
       "log_details": {
         "title": "Syslog receiver",
-        "description": "Choose the receiver address and match its port and protocol.\n\n[Read more in the wiki](https://github.com/dkwolf1/ha-deco/wiki/Syslog#configure-the-entry)",
+        "description": "Choose the receiver address and match its port and protocol.\n\n[Read more in the wiki]({wiki_url})",
         "data": {
           "syslog_host": "Syslog server host",
           "syslog_port": "Syslog server port",
@@ -315,7 +315,7 @@
       },
       "connection_https": {
         "title": "HTTPS (encrypted)",
-        "description": "Use a direct HTTPS address and choose how to verify the certificate.\n\n[Wiki](https://github.com/dkwolf1/ha-deco/wiki/Configuration#connection-settings)",
+        "description": "Use a direct HTTPS address and choose how to verify the certificate.\n\n[Wiki]({wiki_url})",
         "data": {
           "host": "[%key:common::config_flow::data::host%]",
           "username": "[%key:common::config_flow::data::username%]",
@@ -325,7 +325,7 @@
       },
       "connection_http": {
         "title": "HTTP (legacy)",
-        "description": "If the connection stays on HTTP, it is not encrypted. Prefer HTTPS when your Deco supports it.\n\n[Wiki](https://github.com/dkwolf1/ha-deco/wiki/Configuration#connection-settings)",
+        "description": "If the connection stays on HTTP, it is not encrypted. Prefer HTTPS when your Deco supports it.\n\n[Wiki]({wiki_url})",
         "data": {
           "host": "[%key:common::config_flow::data::host%]",
           "username": "[%key:common::config_flow::data::username%]",
@@ -334,7 +334,7 @@
       },
       "connection_manual": {
         "title": "Enter a verified HTTPS fingerprint",
-        "description": "Use the password for the local Deco web interface. For a self-signed HTTPS certificate, you can retrieve and review the fingerprint or enter one you have already verified.\n\n[Read more in the wiki](https://github.com/dkwolf1/ha-deco/wiki/Configuration#connection-settings)",
+        "description": "Use the password for the local Deco web interface. For a self-signed HTTPS certificate, you can retrieve and review the fingerprint or enter one you have already verified.\n\n[Read more in the wiki]({wiki_url})",
         "data": {
           "tls_fingerprint": "HTTPS certificate fingerprint (SHA-256)",
           "confirm_tls_fingerprint": "Confirm this fingerprint change"
