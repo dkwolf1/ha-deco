@@ -80,6 +80,7 @@ CONF_SYSLOG_RESTAMP_OLD = "syslog_restamp_old"
 CONF_TIMEOUT_ERROR_RETRIES = "timeout_error_retries"
 CONF_TIMEOUT_SECONDS = "timeout_seconds"
 CONF_VERIFY_SSL = "verify_ssl"
+CONF_TLS_FINGERPRINT = "tls_fingerprint"
 CONF_WIFI_OPTIMIZATION_EMAIL = "wifi_optimization_email"
 CONF_WIFI_OPTIMIZATION_FINGERPRINT = "wifi_optimization_fingerprint"
 

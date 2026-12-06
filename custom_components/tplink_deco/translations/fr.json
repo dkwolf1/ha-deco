@@ -84,13 +84,19 @@
   },
   "config": {
     "step": {
-      "user": {
-        "title": "TP-Link Deco",
+      "tls_fingerprint": {
+        "title": "Faire confiance au certificat HTTPS du Deco",
+        "description": "Home Assistant a récupéré le certificat de {host} sans se connecter au compte. SHA-256 : {fingerprint}. La première récupération ne prouve pas l’identité de l’appareil. Comparez l’empreinte à une valeur vérifiée indépendamment avant de confirmer. La vérification par empreinte remplacera la vérification standard.",
         "data": {
-          "experimental_client_block_controls": "Afficher les commandes expérimentales de blocage des clients",
-          "experimental_client_rename_controls": "Afficher les commandes expérimentales de renommage des clients",
-          "username": "Identifiant",
-          "password": "Mot de Passe"
+          "trust_tls_fingerprint": "Faire confiance à cette empreinte HTTPS"
+        }
+      },
+      "user": {
+        "title": "Étape 1 sur 3 : Connexion",
+        "description": "Choisissez comment connecter le Deco.\n\n[Wiki]({wiki_url})",
+        "menu_options": {
+          "connection_https": "HTTPS (chiffré)",
+          "connection_http": "HTTP (ancienne méthode)"
         }
       },
       "reauth_confirm": {
@@ -99,11 +105,85 @@
           "username": "Identifiant",
           "password": "Mot de Passe"
         }
+      },
+      "setup_polling": {
+        "title": "Étape 2 sur 3 : Clients et interrogation",
+        "description": "Le délai d’absence détermine quand un client non détecté est considéré comme absent.\n\n[En savoir plus dans le wiki]({wiki_url})",
+        "data": {
+          "scan_interval": "Seconds between updates",
+          "enable_new_client_trackers": "Enable trackers for new clients",
+          "show_advanced_polling": "Afficher les réglages avancés"
+        }
+      },
+      "setup_polling_advanced": {
+        "title": "Interrogation avancée",
+        "description": "Le délai d’absence détermine quand un client non détecté est considéré comme absent.\n\n[En savoir plus dans le wiki]({wiki_url})",
+        "data": {
+          "device_list_interval": "Seconds between Deco status updates (0 disables automatic updates after startup)",
+          "consider_home": "Seconds to wait before marking a device tracker as not home after it is no longer seen.",
+          "timeout_error_retries": "Timeout error retry count",
+          "timeout_seconds": "Timeout seconds"
+        }
+      },
+      "setup_finish": {
+        "title": "Étape 3 sur 3 : Terminer",
+        "description": "La connexion au Deco a réussi. Les fonctions facultatives sont disponibles dans les options."
+      },
+      "connection_https": {
+        "title": "HTTPS (chiffré)",
+        "description": "Utilisez l’adresse HTTPS directe et choisissez la vérification.\n\n[Wiki]({wiki_url})",
+        "data": {
+          "host": "Host",
+          "username": "Identifiant",
+          "password": "Mot de Passe",
+          "tls_mode": "Vérification du certificat"
+        }
+      },
+      "connection_http": {
+        "title": "HTTP (ancienne méthode)",
+        "description": "Une connexion qui reste en HTTP n’est pas chiffrée.\n\n[Wiki]({wiki_url})",
+        "data": {
+          "host": "Host",
+          "username": "Identifiant",
+          "password": "Mot de Passe"
+        }
+      },
+      "connection_manual": {
+        "title": "Saisir une empreinte HTTPS vérifiée",
+        "description": "Utilisez le mot de passe de l’interface web locale du Deco. Vérifiez le certificat HTTPS avant de lui faire confiance.\n\n[En savoir plus dans le wiki]({wiki_url})",
+        "data": {
+          "tls_fingerprint": "Empreinte du certificat HTTPS (SHA-256)",
+          "confirm_tls_fingerprint": "Confirmer la modification de l’empreinte"
+        }
       }
     },
-    "error": {}
+    "error": {
+      "invalid_tls_fingerprint": "Saisissez 64 caractères hexadécimaux, avec ou sans deux-points.",
+      "tls_fingerprint_requires_https": "Utilisez l’adresse https:// directe.",
+      "tls_fingerprint_requires_pin_mode": "Désactivez la vérification standard pour utiliser l’empreinte.",
+      "tls_fingerprint_not_confirmed": "Confirmez que vous avez vérifié la nouvelle empreinte ou souhaitez supprimer celle enregistrée.",
+      "tls_pin_mismatch": "Le certificat du Deco ne correspond pas à l’empreinte. Vérifiez-le avant de la modifier.",
+      "tls_enrollment_conflict": "Choisissez de récupérer une empreinte ou de supprimer celle enregistrée.",
+      "tls_pin_redirect": "Le serveur a redirigé la requête. Utilisez l’adresse HTTPS finale.",
+      "tls_pin_handshake": "Échec de la négociation TLS. Vérifiez l’adresse et le port HTTPS.",
+      "connection_requires_http": "Saisissez une adresse http://.",
+      "connection_requires_https": "Saisissez une adresse https://."
+    }
   },
   "options": {
+    "error": {
+      "invalid_tls_fingerprint": "Saisissez 64 caractères hexadécimaux, avec ou sans deux-points.",
+      "tls_fingerprint_requires_https": "Utilisez l’adresse https:// directe.",
+      "tls_fingerprint_requires_pin_mode": "Désactivez la vérification standard pour utiliser l’empreinte.",
+      "tls_fingerprint_not_confirmed": "Confirmez que vous avez vérifié la nouvelle empreinte ou souhaitez supprimer celle enregistrée.",
+      "tls_pin_mismatch": "Le certificat du Deco ne correspond pas à l’empreinte. Vérifiez-le avant de la modifier.",
+      "tls_enrollment_conflict": "Choisissez de récupérer une empreinte ou de supprimer celle enregistrée.",
+      "tls_pin_redirect": "Le serveur a redirigé la requête. Utilisez l’adresse HTTPS finale.",
+      "tls_pin_handshake": "Échec de la négociation TLS. Vérifiez l’adresse et le port HTTPS.",
+      "disable_wifi_before_host_change": "Désactivez l’optimisation Wi-Fi expérimentale avant de changer l’adresse du Deco.",
+      "connection_requires_http": "Saisissez une adresse http://.",
+      "connection_requires_https": "Saisissez une adresse https://."
+    },
     "step": {
       "wifi_fingerprint": {
         "title": "Faire confiance au Deco principal",
@@ -112,22 +192,179 @@
           "trust_fingerprint": "Faire confiance à cette empreinte SSH"
         }
       },
-      "init": {
-        "title": "TP-Link Deco",
-        "data_description": {
-          "allow_wifi_automations": "Attention : l’optimisation peut changer les canaux et déconnecter brièvement les appareils sans confirmation."
-        },
+      "tls_fingerprint": {
+        "title": "Faire confiance au certificat HTTPS du Deco",
+        "description": "Home Assistant a récupéré le certificat de {host} sans se connecter au compte. SHA-256 : {fingerprint}. La première récupération ne prouve pas l’identité de l’appareil. Comparez l’empreinte à une valeur vérifiée indépendamment avant de confirmer. La vérification par empreinte remplacera la vérification standard.",
         "data": {
-          "experimental_wifi_optimization": "Activez l’optimisation Wi-Fi expérimentale",
-          "allow_wifi_automations": "Autoriser les scans et l’optimisation Wi-Fi via les automatisations",
-          "syslog_restamp_old": "Utiliser l’heure de Home Assistant pour les entrées syslog de plus de 24 heures",
-          "wifi_optimization_email": "Adresse e-mail du compte propriétaire TP-Link",
-          "renew_wifi_fingerprint": "Récupérer et confirmer à nouveau l’empreinte SSH",
+          "trust_tls_fingerprint": "Faire confiance à cette empreinte HTTPS"
+        }
+      },
+      "init": {
+        "title": "Paramètres Deco",
+        "menu_options": {
+          "connection": "Connexion et sécurité",
+          "polling": "Interrogation et présence",
+          "clients": "Clients et noms",
+          "wifi": "Wi-Fi",
+          "logs": "Journaux"
+        }
+      },
+      "connection": {
+        "title": "Connexion et sécurité",
+        "description": "Enregistré : {current_method}. Ouvrir une autre option ne change rien.\n\n[Wiki]({wiki_url})",
+        "menu_options": {
+          "connection_https": "{https_action}",
+          "connection_http": "{http_action}"
+        }
+      },
+      "polling": {
+        "title": "Interrogation et présence",
+        "description": "Le délai d’absence détermine quand un client non détecté est considéré comme absent.\n\n[En savoir plus dans le wiki]({wiki_url})",
+        "data": {
+          "scan_interval": "Seconds between updates",
+          "device_list_interval": "Seconds between Deco status updates (0 disables automatic updates after startup)",
+          "consider_home": "Seconds to wait before marking a device tracker as not home after it is no longer seen.",
+          "timeout_error_retries": "Timeout error retry count",
+          "timeout_seconds": "Timeout seconds"
+        }
+      },
+      "clients": {
+        "title": "Clients et noms",
+        "description": "Ce réglage ne s’applique qu’aux nouveaux trackers.\n\n[En savoir plus dans le wiki]({wiki_url})",
+        "data": {
+          "enable_new_client_trackers": "Enable trackers for new clients",
+          "link_client_devices": "Link client trackers to devices by MAC address",
           "experimental_client_block_controls": "Afficher les commandes expérimentales de blocage des clients",
           "experimental_client_rename_controls": "Afficher les commandes expérimentales de renommage des clients",
+          "client_prefix": "Client name prefix",
+          "client_postfix": "Client name postfix",
+          "deco_prefix": "Deco name prefix",
+          "deco_postfix": "Deco name postfix"
+        }
+      },
+      "wifi": {
+        "title": "Wi-Fi",
+        "description": "Les noms Wi-Fi sont en lecture seule. Les commandes expérimentales utilisent une empreinte SSH distincte.\n\n[En savoir plus dans le wiki]({wiki_url})",
+        "data": {
+          "expose_wifi_ssids": "Show WiFi network names on the WiFi status sensors",
+          "experimental_wifi_optimization": "Activez l’optimisation Wi-Fi expérimentale"
+        }
+      },
+      "wifi_details": {
+        "title": "Optimisation Wi-Fi",
+        "description": "L’optimisation peut modifier les canaux et déconnecter brièvement les appareils.\n\n[En savoir plus dans le wiki]({wiki_url})",
+        "data": {
+          "wifi_optimization_email": "Adresse e-mail du compte propriétaire TP-Link",
+          "renew_wifi_fingerprint": "Récupérer et confirmer à nouveau l’empreinte SSH",
+          "allow_wifi_automations": "Autoriser les scans et l’optimisation Wi-Fi via les automatisations"
+        },
+        "data_description": {
+          "allow_wifi_automations": "Attention : l’optimisation peut changer les canaux et déconnecter brièvement les appareils sans confirmation."
+        }
+      },
+      "logs": {
+        "title": "Journaux",
+        "description": "Le transfert syslog nécessite un récepteur. Il n’est pas nécessaire pour télécharger un journal.\n\n[En savoir plus dans le wiki]({wiki_url})",
+        "data": {
+          "syslog_enabled": "Forward the Deco system log to a syslog server"
+        }
+      },
+      "log_details": {
+        "title": "Récepteur syslog",
+        "description": "Utilisez l’adresse, le port et le protocole de votre récepteur.\n\n[En savoir plus dans le wiki]({wiki_url})",
+        "data": {
+          "syslog_host": "Syslog server host",
+          "syslog_port": "Syslog server port",
+          "syslog_protocol": "Syslog protocol",
+          "syslog_log_level": "Minimum system log level to forward",
+          "syslog_interval": "Syslog forwarding interval in seconds",
+          "syslog_restamp_old": "Utiliser l’heure de Home Assistant pour les entrées syslog de plus de 24 heures"
+        }
+      },
+      "review": {
+        "title": "Vérifier les modifications",
+        "description": "Rien n’a été enregistré pour l’instant.",
+        "menu_options": {
+          "save_settings": "Enregistrer",
+          "back_to_settings": "Retour sans enregistrer"
+        }
+      },
+      "connection_https": {
+        "title": "HTTPS (chiffré)",
+        "description": "Utilisez l’adresse HTTPS directe et choisissez la vérification.\n\n[Wiki]({wiki_url})",
+        "data": {
+          "host": "Host",
+          "username": "Identifiant",
+          "password": "Mot de Passe",
+          "tls_mode": "Vérification du certificat"
+        }
+      },
+      "connection_http": {
+        "title": "HTTP (ancienne méthode)",
+        "description": "Une connexion qui reste en HTTP n’est pas chiffrée.\n\n[Wiki]({wiki_url})",
+        "data": {
+          "host": "Host",
           "username": "Identifiant",
           "password": "Mot de Passe"
         }
+      },
+      "connection_manual": {
+        "title": "Saisir une empreinte HTTPS vérifiée",
+        "description": "Utilisez le mot de passe de l’interface web locale du Deco. Vérifiez le certificat HTTPS avant de lui faire confiance.\n\n[En savoir plus dans le wiki]({wiki_url})",
+        "data": {
+          "tls_fingerprint": "Empreinte du certificat HTTPS (SHA-256)",
+          "confirm_tls_fingerprint": "Confirmer la modification de l’empreinte"
+        }
+      },
+      "connection_remove_pin": {
+        "title": "Supprimer l’empreinte HTTPS enregistrée ?",
+        "description": "L’empreinte ne sera supprimée qu’après confirmation et enregistrement.",
+        "data": {
+          "confirm_tls_fingerprint": "Confirmer la modification de l’empreinte"
+        }
+      },
+      "review_connection": {
+        "title": "Vérifier les modifications",
+        "description": "Enregistré : {old_method}\n\nAprès enregistrement : {new_method}\n\n{pin_change}\n\nRien n’a été enregistré.",
+        "menu_options": {
+          "save_settings": "Enregistrer",
+          "back_to_settings": "Retour sans enregistrer"
+        }
+      },
+      "connection_unchanged": {
+        "title": "Aucune modification",
+        "description": "{old_method} est conservé. {pin_change} Rien à enregistrer.",
+        "menu_options": {
+          "back_to_settings": "Retour sans enregistrer"
+        }
+      }
+    }
+  },
+  "selector": {
+    "tls_mode": {
+      "options": {
+        "standard": "Vérification standard",
+        "retrieve": "Récupérer l’empreinte HTTPS",
+        "manual": "Saisir l’empreinte HTTPS",
+        "unverified": "Aucune vérification (ancienne méthode)",
+        "keep": "Garder l’empreinte HTTPS enregistrée"
+      }
+    },
+    "connection_summary": {
+      "options": {
+        "http": "HTTP (ancienne méthode)",
+        "https_pinned": "HTTPS avec empreinte",
+        "https_standard": "HTTPS avec vérification standard",
+        "https_unverified": "HTTPS sans vérification",
+        "pin_kept": "L’empreinte reste identique.",
+        "pin_added": "Une empreinte sera enregistrée.",
+        "pin_replaced": "L’empreinte sera remplacée.",
+        "pin_removed": "L’empreinte sera supprimée.",
+        "no_pin": "Aucune empreinte n’est enregistrée.",
+        "edit_https": "Modifier HTTPS (actuel)",
+        "edit_http": "Modifier HTTP (actuel)",
+        "switch_https": "Passer à HTTPS",
+        "switch_http": "Passer à HTTP"
       }
     }
   }

@@ -84,17 +84,19 @@
   },
   "config": {
     "step": {
-      "user": {
-        "title": "TP-Link Deco",
-        "description": "Use as credenciais para o portal da Web do administrador. Veja https://github.com/dkwolf1/ha-deco#configuration-important-please-read",
+      "tls_fingerprint": {
+        "title": "Confiar no certificado HTTPS do Deco",
+        "description": "O Home Assistant obteve o certificado de {host} sem iniciar sessão. SHA-256: {fingerprint}. A primeira obtenção não comprova a identidade do dispositivo. Compare com uma impressão verificada de forma independente antes de confirmar. A verificação da impressão digital substitui a verificação padrão.",
         "data": {
-          "experimental_client_block_controls": "Mostrar controlos experimentais de bloqueio de clientes",
-          "experimental_client_rename_controls": "Mostrar controlos experimentais para alterar nomes de clientes",
-          "host": "Host",
-          "username": "Nome de utilizador",
-          "password": "Senha",
-          "interval_seconds": "Segundos entre atualizações",
-          "consider_home": "Segundos de espera até marcar um scan de dispositivo reconhecer como fora de casa depois de não ser visto."
+          "trust_tls_fingerprint": "Confiar nesta impressão digital HTTPS"
+        }
+      },
+      "user": {
+        "title": "Passo 1 de 3: Ligação",
+        "description": "Escolha como ligar ao Deco.\n\n[Wiki]({wiki_url})",
+        "menu_options": {
+          "connection_https": "HTTPS (encriptado)",
+          "connection_http": "HTTP (método antigo)"
         }
       },
       "reauth_confirm": {
@@ -103,12 +105,72 @@
           "username": "Nome de utilizador",
           "password": "Senha"
         }
+      },
+      "setup_polling": {
+        "title": "Passo 2 de 3: Clientes e atualização",
+        "description": "O atraso de ausência determina quando um cliente é considerado ausente.\n\n[Mais informações na wiki]({wiki_url})",
+        "data": {
+          "scan_interval": "Seconds between updates",
+          "enable_new_client_trackers": "Enable trackers for new clients",
+          "show_advanced_polling": "Mostrar opções avançadas"
+        }
+      },
+      "setup_polling_advanced": {
+        "title": "Atualização avançada",
+        "description": "O atraso de ausência determina quando um cliente é considerado ausente.\n\n[Mais informações na wiki]({wiki_url})",
+        "data": {
+          "device_list_interval": "Seconds between Deco status updates (0 disables automatic updates after startup)",
+          "consider_home": "Segundos de espera até marcar um scan de dispositivo reconhecer como fora de casa depois de não ser visto.",
+          "timeout_error_retries": "Timeout error retry count",
+          "timeout_seconds": "Timeout seconds"
+        }
+      },
+      "setup_finish": {
+        "title": "Passo 3 de 3: Concluir",
+        "description": "O Deco respondeu. As funções opcionais estão disponíveis nas definições."
+      },
+      "connection_https": {
+        "title": "HTTPS (encriptado)",
+        "description": "Use o endereço HTTPS direto e escolha a verificação.\n\n[Wiki]({wiki_url})",
+        "data": {
+          "host": "Host",
+          "username": "Nome de utilizador",
+          "password": "Senha",
+          "tls_mode": "Verificação do certificado"
+        }
+      },
+      "connection_http": {
+        "title": "HTTP (método antigo)",
+        "description": "Uma ligação que continua em HTTP não está encriptada.\n\n[Wiki]({wiki_url})",
+        "data": {
+          "host": "Host",
+          "username": "Nome de utilizador",
+          "password": "Senha"
+        }
+      },
+      "connection_manual": {
+        "title": "Introduzir uma impressão HTTPS verificada",
+        "description": "Use a palavra-passe da interface web local do Deco. Verifique o certificado HTTPS antes de o aceitar.\n\n[Mais informações na wiki]({wiki_url})",
+        "data": {
+          "tls_fingerprint": "Impressão digital do certificado HTTPS (SHA-256)",
+          "confirm_tls_fingerprint": "Confirmar a alteração da impressão digital"
+        }
       }
     },
     "error": {
+      "invalid_tls_fingerprint": "Introduza 64 caracteres hexadecimais, com ou sem dois pontos.",
+      "tls_fingerprint_requires_https": "Use o endereço https:// direto.",
+      "tls_fingerprint_requires_pin_mode": "Desative a verificação padrão de certificados para usar a impressão digital.",
+      "tls_fingerprint_not_confirmed": "Confirme que verificou a nova impressão digital ou que pretende remover a impressão guardada.",
+      "tls_pin_mismatch": "O certificado Deco não corresponde à impressão digital. Verifique-o antes de a alterar.",
+      "tls_enrollment_conflict": "Escolha obter uma impressão digital ou remover a que está guardada.",
+      "tls_pin_redirect": "O servidor redirecionou o pedido. Use o endereço HTTPS final.",
+      "tls_pin_handshake": "A negociação TLS falhou. Verifique o endereço e a porta HTTPS.",
       "invalid_auth": "Autenticação inválida",
       "timeout_connect": "Tempo limite estabelecendo ligação",
-      "unknown": "Erro inesperado"
+      "unknown": "Erro inesperado",
+      "connection_requires_http": "Introduza um endereço http://.",
+      "connection_requires_https": "Introduza um endereço https://."
     }
   },
   "options": {
@@ -120,32 +182,196 @@
           "trust_fingerprint": "Confiar nesta impressão digital SSH"
         }
       },
-      "init": {
-        "title": "TP-Link Deco",
-        "description": "Use as credenciais para o portal da Web do administrador. Veja https://github.com/dkwolf1/ha-deco#configuration-important-please-read",
-        "data_description": {
-          "allow_wifi_automations": "Aviso: a otimização pode alterar os canais e desligar temporariamente dispositivos sem confirmação."
-        },
+      "tls_fingerprint": {
+        "title": "Confiar no certificado HTTPS do Deco",
+        "description": "O Home Assistant obteve o certificado de {host} sem iniciar sessão. SHA-256: {fingerprint}. A primeira obtenção não comprova a identidade do dispositivo. Compare com uma impressão verificada de forma independente antes de confirmar. A verificação da impressão digital substitui a verificação padrão.",
         "data": {
-          "experimental_wifi_optimization": "Ativar a otimização experimental de Wi-Fi",
-          "allow_wifi_automations": "Permitir análises e otimizações de Wi-Fi por automatizações",
-          "syslog_restamp_old": "Usar a hora do Home Assistant para entradas de syslog com mais de 24 horas",
-          "wifi_optimization_email": "E-mail da conta de proprietário TP-Link",
-          "renew_wifi_fingerprint": "Obter e confirmar novamente a impressão digital SSH",
+          "trust_tls_fingerprint": "Confiar nesta impressão digital HTTPS"
+        }
+      },
+      "init": {
+        "title": "Definições Deco",
+        "menu_options": {
+          "connection": "Ligação e segurança",
+          "polling": "Atualização e presença",
+          "clients": "Clientes e nomes",
+          "wifi": "Wi-Fi",
+          "logs": "Registos"
+        }
+      },
+      "connection": {
+        "title": "Ligação e segurança",
+        "description": "Guardado: {current_method}. Abrir outra opção não altera a ligação.\n\n[Wiki]({wiki_url})",
+        "menu_options": {
+          "connection_https": "{https_action}",
+          "connection_http": "{http_action}"
+        }
+      },
+      "polling": {
+        "title": "Atualização e presença",
+        "description": "O atraso de ausência determina quando um cliente é considerado ausente.\n\n[Mais informações na wiki]({wiki_url})",
+        "data": {
+          "scan_interval": "Seconds between updates",
+          "device_list_interval": "Seconds between Deco status updates (0 disables automatic updates after startup)",
+          "consider_home": "Segundos de espera até marcar um rastreador de dispositivo reconhecer como fora de casa depois de não ser visto.",
+          "timeout_error_retries": "Timeout error retry count",
+          "timeout_seconds": "Timeout seconds"
+        }
+      },
+      "clients": {
+        "title": "Clientes e nomes",
+        "description": "Isto aplica-se apenas aos novos rastreadores de clientes.\n\n[Mais informações na wiki]({wiki_url})",
+        "data": {
+          "enable_new_client_trackers": "Enable trackers for new clients",
+          "link_client_devices": "Link client trackers to devices by MAC address",
           "experimental_client_block_controls": "Mostrar controlos experimentais de bloqueio de clientes",
           "experimental_client_rename_controls": "Mostrar controlos experimentais para alterar nomes de clientes",
+          "client_prefix": "Client name prefix",
+          "client_postfix": "Client name postfix",
+          "deco_prefix": "Deco name prefix",
+          "deco_postfix": "Deco name postfix"
+        }
+      },
+      "wifi": {
+        "title": "Wi-Fi",
+        "description": "Os nomes Wi-Fi são só de leitura. As funções experimentais usam uma impressão digital SSH separada.\n\n[Mais informações na wiki]({wiki_url})",
+        "data": {
+          "expose_wifi_ssids": "Show WiFi network names on the WiFi status sensors",
+          "experimental_wifi_optimization": "Ativar a otimização experimental de Wi-Fi"
+        }
+      },
+      "wifi_details": {
+        "title": "Otimização de Wi-Fi",
+        "description": "A otimização pode alterar os canais e desligar temporariamente dispositivos.\n\n[Mais informações na wiki]({wiki_url})",
+        "data": {
+          "wifi_optimization_email": "E-mail da conta de proprietário TP-Link",
+          "renew_wifi_fingerprint": "Obter e confirmar novamente a impressão digital SSH",
+          "allow_wifi_automations": "Permitir análises e otimizações de Wi-Fi por automatizações"
+        },
+        "data_description": {
+          "allow_wifi_automations": "Aviso: a otimização pode alterar os canais e desligar temporariamente dispositivos sem confirmação."
+        }
+      },
+      "logs": {
+        "title": "Registos",
+        "description": "O syslog precisa de um recetor. Não é necessário para descarregar um registo.\n\n[Mais informações na wiki]({wiki_url})",
+        "data": {
+          "syslog_enabled": "Forward the Deco system log to a syslog server"
+        }
+      },
+      "log_details": {
+        "title": "Recetor syslog",
+        "description": "Use o endereço, a porta e o protocolo do recetor.\n\n[Mais informações na wiki]({wiki_url})",
+        "data": {
+          "syslog_host": "Syslog server host",
+          "syslog_port": "Syslog server port",
+          "syslog_protocol": "Syslog protocol",
+          "syslog_log_level": "Minimum system log level to forward",
+          "syslog_interval": "Syslog forwarding interval in seconds",
+          "syslog_restamp_old": "Usar a hora do Home Assistant para entradas de syslog com mais de 24 horas"
+        }
+      },
+      "review": {
+        "title": "Rever alterações",
+        "description": "Ainda não foram guardadas alterações.",
+        "menu_options": {
+          "save_settings": "Guardar",
+          "back_to_settings": "Voltar sem guardar"
+        }
+      },
+      "connection_https": {
+        "title": "HTTPS (encriptado)",
+        "description": "Use o endereço HTTPS direto e escolha a verificação.\n\n[Wiki]({wiki_url})",
+        "data": {
           "host": "Host",
           "username": "Nome de utilizador",
           "password": "Senha",
-          "interval_seconds": "Segundos entre atualizações",
-          "consider_home": "Segundos de espera até marcar um rastreador de dispositivo reconhecer como fora de casa depois de não ser visto."
+          "tls_mode": "Verificação do certificado"
+        }
+      },
+      "connection_http": {
+        "title": "HTTP (método antigo)",
+        "description": "Uma ligação que continua em HTTP não está encriptada.\n\n[Wiki]({wiki_url})",
+        "data": {
+          "host": "Host",
+          "username": "Nome de utilizador",
+          "password": "Senha"
+        }
+      },
+      "connection_manual": {
+        "title": "Introduzir uma impressão HTTPS verificada",
+        "description": "Use a palavra-passe da interface web local do Deco. Verifique o certificado HTTPS antes de o aceitar.\n\n[Mais informações na wiki]({wiki_url})",
+        "data": {
+          "tls_fingerprint": "Impressão digital do certificado HTTPS (SHA-256)",
+          "confirm_tls_fingerprint": "Confirmar a alteração da impressão digital"
+        }
+      },
+      "connection_remove_pin": {
+        "title": "Remover a impressão digital HTTPS guardada?",
+        "description": "A impressão só será removida depois de confirmar e guardar.",
+        "data": {
+          "confirm_tls_fingerprint": "Confirmar a alteração da impressão digital"
+        }
+      },
+      "review_connection": {
+        "title": "Rever alterações",
+        "description": "Guardado: {old_method}\n\nDepois de guardar: {new_method}\n\n{pin_change}\n\nAinda não foram guardadas alterações.",
+        "menu_options": {
+          "save_settings": "Guardar",
+          "back_to_settings": "Voltar sem guardar"
+        }
+      },
+      "connection_unchanged": {
+        "title": "Sem alterações",
+        "description": "Mantém-se {old_method}. {pin_change} Não há nada a guardar.",
+        "menu_options": {
+          "back_to_settings": "Voltar sem guardar"
         }
       }
     },
     "error": {
+      "invalid_tls_fingerprint": "Introduza 64 caracteres hexadecimais, com ou sem dois pontos.",
+      "tls_fingerprint_requires_https": "Use o endereço https:// direto.",
+      "tls_fingerprint_requires_pin_mode": "Desative a verificação padrão de certificados para usar a impressão digital.",
+      "tls_fingerprint_not_confirmed": "Confirme que verificou a nova impressão digital ou que pretende remover a impressão guardada.",
+      "tls_pin_mismatch": "O certificado Deco não corresponde à impressão digital. Verifique-o antes de a alterar.",
+      "tls_enrollment_conflict": "Escolha obter uma impressão digital ou remover a que está guardada.",
+      "tls_pin_redirect": "O servidor redirecionou o pedido. Use o endereço HTTPS final.",
+      "tls_pin_handshake": "A negociação TLS falhou. Verifique o endereço e a porta HTTPS.",
       "invalid_auth": "Autenticação inválida",
       "timeout_connect": "Tempo limite estabelecendo conexão",
-      "unknown": "Erro inesperado"
+      "unknown": "Erro inesperado",
+      "disable_wifi_before_host_change": "Desative a otimização experimental de Wi-Fi antes de alterar o endereço Deco.",
+      "connection_requires_http": "Introduza um endereço http://.",
+      "connection_requires_https": "Introduza um endereço https://."
+    }
+  },
+  "selector": {
+    "tls_mode": {
+      "options": {
+        "standard": "Verificação padrão",
+        "retrieve": "Obter impressão digital HTTPS",
+        "manual": "Introduzir impressão digital HTTPS",
+        "unverified": "Sem verificação (método antigo)",
+        "keep": "Manter a impressão digital HTTPS guardada"
+      }
+    },
+    "connection_summary": {
+      "options": {
+        "http": "HTTP (método antigo)",
+        "https_pinned": "HTTPS com impressão digital",
+        "https_standard": "HTTPS com verificação padrão",
+        "https_unverified": "HTTPS sem verificação",
+        "pin_kept": "A impressão digital mantém-se.",
+        "pin_added": "Será guardada uma nova impressão digital.",
+        "pin_replaced": "A impressão digital será substituída.",
+        "pin_removed": "A impressão digital será removida.",
+        "no_pin": "Não será guardada uma impressão digital.",
+        "edit_https": "Editar HTTPS (atual)",
+        "edit_http": "Editar HTTP (atual)",
+        "switch_https": "Mudar para HTTPS",
+        "switch_http": "Mudar para HTTP"
+      }
     }
   }
 }

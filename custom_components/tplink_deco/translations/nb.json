@@ -84,13 +84,19 @@
   },
   "config": {
     "step": {
-      "user": {
-        "title": "TP-Link Deco",
+      "tls_fingerprint": {
+        "title": "Stol på Deco-ens HTTPS-sertifikat",
+        "description": "Home Assistant hentet HTTPS-sertifikatet fra {host} uten å logge inn. SHA-256: {fingerprint}. Første henting bekrefter ikke enhetens identitet. Sammenlign med et uavhengig bekreftet fingeravtrykk før du godtar det. Fingeravtrykkontroll erstatter vanlig sertifikatkontroll.",
         "data": {
-          "experimental_client_block_controls": "Vis eksperimentelle kontroller for klientblokkering",
-          "experimental_client_rename_controls": "Vis eksperimentelle kontroller for å endre klientnavn",
-          "username": "Brukernavn",
-          "password": "Passord"
+          "trust_tls_fingerprint": "Stol på dette HTTPS-fingeravtrykket"
+        }
+      },
+      "user": {
+        "title": "Trinn 1 av 3: Tilkobling",
+        "description": "Velg hvordan Home Assistant kobler til Deco.\n\n[Wiki]({wiki_url})",
+        "menu_options": {
+          "connection_https": "HTTPS (kryptert)",
+          "connection_http": "HTTP (eldre metode)"
         }
       },
       "reauth_confirm": {
@@ -99,11 +105,85 @@
           "username": "Brukernavn",
           "password": "Passord"
         }
+      },
+      "setup_polling": {
+        "title": "Trinn 2 av 3: Klienter og oppdatering",
+        "description": "Fraværsforsinkelsen styrer når en klient regnes som borte.\n\n[Les mer i wikien]({wiki_url})",
+        "data": {
+          "scan_interval": "Seconds between updates",
+          "enable_new_client_trackers": "Enable trackers for new clients",
+          "show_advanced_polling": "Vis avanserte oppdateringsvalg"
+        }
+      },
+      "setup_polling_advanced": {
+        "title": "Avanserte oppdateringsvalg",
+        "description": "Fraværsforsinkelsen styrer når en klient regnes som borte.\n\n[Les mer i wikien]({wiki_url})",
+        "data": {
+          "device_list_interval": "Seconds between Deco status updates (0 disables automatic updates after startup)",
+          "consider_home": "Seconds to wait before marking a device tracker as not home after it is no longer seen.",
+          "timeout_error_retries": "Timeout error retry count",
+          "timeout_seconds": "Timeout seconds"
+        }
+      },
+      "setup_finish": {
+        "title": "Trinn 3 av 3: Fullfør",
+        "description": "Deco svarte. Valgfrie funksjoner kan aktiveres i innstillingene."
+      },
+      "connection_https": {
+        "title": "HTTPS (kryptert)",
+        "description": "Bruk den direkte HTTPS-adressen og velg sertifikatkontroll.\n\n[Wiki]({wiki_url})",
+        "data": {
+          "host": "Host",
+          "username": "Brukernavn",
+          "password": "Passord",
+          "tls_mode": "Sertifikatkontroll"
+        }
+      },
+      "connection_http": {
+        "title": "HTTP (eldre metode)",
+        "description": "En tilkobling som forblir på HTTP, er ikke kryptert.\n\n[Wiki]({wiki_url})",
+        "data": {
+          "host": "Host",
+          "username": "Brukernavn",
+          "password": "Passord"
+        }
+      },
+      "connection_manual": {
+        "title": "Skriv inn et bekreftet HTTPS-fingeravtrykk",
+        "description": "Bruk passordet for Decos lokale nettgrensesnitt. Kontroller HTTPS-sertifikatet før du godtar det.\n\n[Les mer i wikien]({wiki_url})",
+        "data": {
+          "tls_fingerprint": "Fingeravtrykk for HTTPS-sertifikat (SHA-256)",
+          "confirm_tls_fingerprint": "Bekreft endringen av fingeravtrykket"
+        }
       }
     },
-    "error": {}
+    "error": {
+      "invalid_tls_fingerprint": "Skriv inn 64 heksadesimale tegn, med eller uten kolon.",
+      "tls_fingerprint_requires_https": "Bruk den direkte https://-adressen.",
+      "tls_fingerprint_requires_pin_mode": "Slå av vanlig sertifikatkontroll for å bruke fingeravtrykket.",
+      "tls_fingerprint_not_confirmed": "Bekreft at du har kontrollert det nye fingeravtrykket eller vil fjerne det lagrede.",
+      "tls_pin_mismatch": "Deco-sertifikatet samsvarer ikke. Kontroller det før du endrer fingeravtrykket.",
+      "tls_enrollment_conflict": "Velg enten å hente et fingeravtrykk eller å fjerne det lagrede.",
+      "tls_pin_redirect": "Endepunktet omdirigerte forespørselen. Bruk den endelige HTTPS-adressen.",
+      "tls_pin_handshake": "TLS-forhandlingen mislyktes. Kontroller HTTPS-adressen og porten.",
+      "connection_requires_http": "Skriv inn en http://-adresse.",
+      "connection_requires_https": "Skriv inn en https://-adresse."
+    }
   },
   "options": {
+    "error": {
+      "invalid_tls_fingerprint": "Skriv inn 64 heksadesimale tegn, med eller uten kolon.",
+      "tls_fingerprint_requires_https": "Bruk den direkte https://-adressen.",
+      "tls_fingerprint_requires_pin_mode": "Slå av vanlig sertifikatkontroll for å bruke fingeravtrykket.",
+      "tls_fingerprint_not_confirmed": "Bekreft at du har kontrollert det nye fingeravtrykket eller vil fjerne det lagrede.",
+      "tls_pin_mismatch": "Deco-sertifikatet samsvarer ikke. Kontroller det før du endrer fingeravtrykket.",
+      "tls_enrollment_conflict": "Velg enten å hente et fingeravtrykk eller å fjerne det lagrede.",
+      "tls_pin_redirect": "Endepunktet omdirigerte forespørselen. Bruk den endelige HTTPS-adressen.",
+      "tls_pin_handshake": "TLS-forhandlingen mislyktes. Kontroller HTTPS-adressen og porten.",
+      "disable_wifi_before_host_change": "Slå av eksperimentell Wi-Fi-optimalisering før du endrer Deco-adressen.",
+      "connection_requires_http": "Skriv inn en http://-adresse.",
+      "connection_requires_https": "Skriv inn en https://-adresse."
+    },
     "step": {
       "wifi_fingerprint": {
         "title": "Stol på hoved-Deco",
@@ -112,22 +192,179 @@
           "trust_fingerprint": "Stol på dette SSH-fingeravtrykket"
         }
       },
-      "init": {
-        "title": "TP-Link Deco",
-        "data_description": {
-          "allow_wifi_automations": "Advarsel: Optimalisering kan endre kanaler og koble fra enheter kortvarig uten bekreftelse."
-        },
+      "tls_fingerprint": {
+        "title": "Stol på Deco-ens HTTPS-sertifikat",
+        "description": "Home Assistant hentet HTTPS-sertifikatet fra {host} uten å logge inn. SHA-256: {fingerprint}. Første henting bekrefter ikke enhetens identitet. Sammenlign med et uavhengig bekreftet fingeravtrykk før du godtar det. Fingeravtrykkontroll erstatter vanlig sertifikatkontroll.",
         "data": {
-          "experimental_wifi_optimization": "Aktiver eksperimentell Wi-Fi-optimalisering",
-          "allow_wifi_automations": "Tillat Wi-Fi-skanning og optimalisering via automasjoner",
-          "syslog_restamp_old": "Bruk Home Assistant-tid for syslog-oppføringer eldre enn 24 timer",
-          "wifi_optimization_email": "E-postadresse til TP-Link-eierkontoen",
-          "renew_wifi_fingerprint": "Hent og bekreft SSH-fingeravtrykket på nytt",
+          "trust_tls_fingerprint": "Stol på dette HTTPS-fingeravtrykket"
+        }
+      },
+      "init": {
+        "title": "Deco-innstillinger",
+        "menu_options": {
+          "connection": "Tilkobling og sikkerhet",
+          "polling": "Oppdatering og tilstedeværelse",
+          "clients": "Klienter og navn",
+          "wifi": "Wi-Fi",
+          "logs": "Logger"
+        }
+      },
+      "connection": {
+        "title": "Tilkobling og sikkerhet",
+        "description": "Lagret: {current_method}. Å åpne et annet valg endrer ikke tilkoblingen.\n\n[Wiki]({wiki_url})",
+        "menu_options": {
+          "connection_https": "{https_action}",
+          "connection_http": "{http_action}"
+        }
+      },
+      "polling": {
+        "title": "Oppdatering og tilstedeværelse",
+        "description": "Fraværsforsinkelsen styrer når en klient regnes som borte.\n\n[Les mer i wikien]({wiki_url})",
+        "data": {
+          "scan_interval": "Seconds between updates",
+          "device_list_interval": "Seconds between Deco status updates (0 disables automatic updates after startup)",
+          "consider_home": "Seconds to wait before marking a device tracker as not home after it is no longer seen.",
+          "timeout_error_retries": "Timeout error retry count",
+          "timeout_seconds": "Timeout seconds"
+        }
+      },
+      "clients": {
+        "title": "Klienter og navn",
+        "description": "Dette gjelder kun nye klientsporere.\n\n[Les mer i wikien]({wiki_url})",
+        "data": {
+          "enable_new_client_trackers": "Enable trackers for new clients",
+          "link_client_devices": "Link client trackers to devices by MAC address",
           "experimental_client_block_controls": "Vis eksperimentelle kontroller for klientblokkering",
           "experimental_client_rename_controls": "Vis eksperimentelle kontroller for å endre klientnavn",
+          "client_prefix": "Client name prefix",
+          "client_postfix": "Client name postfix",
+          "deco_prefix": "Deco name prefix",
+          "deco_postfix": "Deco name postfix"
+        }
+      },
+      "wifi": {
+        "title": "Wi-Fi",
+        "description": "Wi-Fi-navn kan bare leses. Eksperimentelle funksjoner bruker et eget SSH-fingeravtrykk.\n\n[Les mer i wikien]({wiki_url})",
+        "data": {
+          "expose_wifi_ssids": "Show WiFi network names on the WiFi status sensors",
+          "experimental_wifi_optimization": "Aktiver eksperimentell Wi-Fi-optimalisering"
+        }
+      },
+      "wifi_details": {
+        "title": "Wi-Fi-optimalisering",
+        "description": "Optimalisering kan endre kanaler og koble fra enheter kortvarig.\n\n[Les mer i wikien]({wiki_url})",
+        "data": {
+          "wifi_optimization_email": "E-postadresse til TP-Link-eierkontoen",
+          "renew_wifi_fingerprint": "Hent og bekreft SSH-fingeravtrykket på nytt",
+          "allow_wifi_automations": "Tillat Wi-Fi-skanning og optimalisering via automasjoner"
+        },
+        "data_description": {
+          "allow_wifi_automations": "Advarsel: Optimalisering kan endre kanaler og koble fra enheter kortvarig uten bekreftelse."
+        }
+      },
+      "logs": {
+        "title": "Logger",
+        "description": "Syslog krever en mottaker. Det trengs ikke for å laste ned én logg.\n\n[Les mer i wikien]({wiki_url})",
+        "data": {
+          "syslog_enabled": "Forward the Deco system log to a syslog server"
+        }
+      },
+      "log_details": {
+        "title": "Syslog-mottaker",
+        "description": "Bruk mottakerens adresse, port og protokoll.\n\n[Les mer i wikien]({wiki_url})",
+        "data": {
+          "syslog_host": "Syslog server host",
+          "syslog_port": "Syslog server port",
+          "syslog_protocol": "Syslog protocol",
+          "syslog_log_level": "Minimum system log level to forward",
+          "syslog_interval": "Syslog forwarding interval in seconds",
+          "syslog_restamp_old": "Bruk Home Assistant-tid for syslog-oppføringer eldre enn 24 timer"
+        }
+      },
+      "review": {
+        "title": "Se over endringene",
+        "description": "Ingenting er lagret ennå.",
+        "menu_options": {
+          "save_settings": "Lagre",
+          "back_to_settings": "Tilbake uten å lagre"
+        }
+      },
+      "connection_https": {
+        "title": "HTTPS (kryptert)",
+        "description": "Bruk den direkte HTTPS-adressen og velg sertifikatkontroll.\n\n[Wiki]({wiki_url})",
+        "data": {
+          "host": "Host",
+          "username": "Brukernavn",
+          "password": "Passord",
+          "tls_mode": "Sertifikatkontroll"
+        }
+      },
+      "connection_http": {
+        "title": "HTTP (eldre metode)",
+        "description": "En tilkobling som forblir på HTTP, er ikke kryptert.\n\n[Wiki]({wiki_url})",
+        "data": {
+          "host": "Host",
           "username": "Brukernavn",
           "password": "Passord"
         }
+      },
+      "connection_manual": {
+        "title": "Skriv inn et bekreftet HTTPS-fingeravtrykk",
+        "description": "Bruk passordet for Decos lokale nettgrensesnitt. Kontroller HTTPS-sertifikatet før du godtar det.\n\n[Les mer i wikien]({wiki_url})",
+        "data": {
+          "tls_fingerprint": "Fingeravtrykk for HTTPS-sertifikat (SHA-256)",
+          "confirm_tls_fingerprint": "Bekreft endringen av fingeravtrykket"
+        }
+      },
+      "connection_remove_pin": {
+        "title": "Fjerne lagret HTTPS-fingeravtrykk?",
+        "description": "Fingeravtrykket fjernes først når du bekrefter og lagrer.",
+        "data": {
+          "confirm_tls_fingerprint": "Bekreft endringen av fingeravtrykket"
+        }
+      },
+      "review_connection": {
+        "title": "Se over endringene",
+        "description": "Lagret: {old_method}\n\nEtter lagring: {new_method}\n\n{pin_change}\n\nIngenting er lagret ennå.",
+        "menu_options": {
+          "save_settings": "Lagre",
+          "back_to_settings": "Tilbake uten å lagre"
+        }
+      },
+      "connection_unchanged": {
+        "title": "Ingen endringer",
+        "description": "{old_method} beholdes. {pin_change} Ingenting må lagres.",
+        "menu_options": {
+          "back_to_settings": "Tilbake uten å lagre"
+        }
+      }
+    }
+  },
+  "selector": {
+    "tls_mode": {
+      "options": {
+        "standard": "Vanlig sertifikatkontroll",
+        "retrieve": "Hent HTTPS-fingeravtrykk",
+        "manual": "Skriv inn HTTPS-fingeravtrykk",
+        "unverified": "Ingen sertifikatkontroll (eldre metode)",
+        "keep": "Behold lagret HTTPS-fingeravtrykk"
+      }
+    },
+    "connection_summary": {
+      "options": {
+        "http": "HTTP (eldre metode)",
+        "https_pinned": "HTTPS med fingeravtrykk",
+        "https_standard": "HTTPS med vanlig sertifikatkontroll",
+        "https_unverified": "HTTPS uten sertifikatkontroll",
+        "pin_kept": "Fingeravtrykket forblir det samme.",
+        "pin_added": "Et nytt fingeravtrykk lagres.",
+        "pin_replaced": "Fingeravtrykket erstattes.",
+        "pin_removed": "Fingeravtrykket fjernes.",
+        "no_pin": "Ingen fingeravtrykk lagres.",
+        "edit_https": "Rediger HTTPS (gjeldende)",
+        "edit_http": "Rediger HTTP (gjeldende)",
+        "switch_https": "Bytt til HTTPS",
+        "switch_http": "Bytt til HTTP"
       }
     }
   }

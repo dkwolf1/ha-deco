@@ -36,6 +36,9 @@ from .exceptions import TransientConnectionException
 from .exceptions import UnexpectedApiException
 from .exceptions import UnsupportedFirmwareException
 from .system_log import SystemLogLevel
+from .tls import DecoTlsPinError
+from .tls import is_https_origin
+from .tls import normalize_tls_fingerprint
 
 AES_KEY_BYTES = 16
 MIN_AES_KEY = 10 ** (AES_KEY_BYTES - 1)
@@ -193,6 +196,8 @@ class TplinkDecoApi:
         verify_ssl: bool,
         timeout_error_retries: int = DEFAULT_TIMEOUT_ERROR_RETRIES,
         timeout_seconds: int = DEFAULT_TIMEOUT_SECONDS,
+        *,
+        tls_fingerprint: str | None = None,
     ) -> None:
         self._host = host
         self._username = username
@@ -231,7 +236,19 @@ class TplinkDecoApi:
         self._outer_rsa_e = None
         self._outer_seq = None
 
-        if verify_ssl:
+        self._tls_pin = None
+        if tls_fingerprint is not None:
+            if not is_https_origin(host) or verify_ssl is not False:
+                raise ValueError(
+                    "Deco TLS pin requires an HTTPS origin and pin-only verification."
+                )
+            self._host = host.rstrip("/")
+            self._tls_pin = aiohttp.Fingerprint(
+                bytes.fromhex(normalize_tls_fingerprint(tls_fingerprint))
+            )
+        if self._tls_pin is not None:
+            self._ssl_context = self._tls_pin
+        elif verify_ssl:
             self._ssl_context = None
         else:
             context = ssl.get_default_no_verify_context()
@@ -422,12 +439,11 @@ class TplinkDecoApi:
         cookies = dict([self._cookie.split("=", 1)]) if self._cookie else {}
         try:
             async with asyncio.timeout(self._timeout_seconds):
-                response = await self._session.post(
+                response = await self._async_http_post(
                     self._log_export_url(),
                     params={"form": "save_log"},
                     data=form,
                     cookies=cookies,
-                    ssl=self._ssl_context,
                 )
                 response.raise_for_status()
                 if response.content_type == "text/plain":
@@ -843,16 +859,32 @@ class TplinkDecoApi:
             encoded.append(alphabet[(left_code ^ right_code) % len(alphabet)])
         return "".join(encoded)
 
+    async def _async_http_post(self, url: str, **kwargs):
+        """Use one TLS policy for every request, including the login and log export."""
+        if self._tls_pin is not None:
+            kwargs["allow_redirects"] = False
+        try:
+            response = await self._session.post(url, ssl=self._ssl_context, **kwargs)
+        except aiohttp.ServerFingerprintMismatch:
+            raise DecoTlsPinError("tls_pin_mismatch") from None
+        except aiohttp.ClientSSLError:
+            if self._tls_pin is None:
+                raise
+            raise DecoTlsPinError("tls_pin_handshake") from None
+        if self._tls_pin is not None and 300 <= response.status < 400:
+            response.release()
+            raise DecoTlsPinError("tls_pin_redirect")
+        return response
+
     async def _async_outer_post(self, params: dict[str, Any], data: str = ""):
         """POST a web-UI session request without applying outer encryption."""
         headers = {CONTENT_TYPE: "application/x-www-form-urlencoded; charset=UTF-8"}
         async with asyncio.timeout(self._timeout_seconds):
-            return await self._session.post(
+            return await self._async_http_post(
                 f"{self._host}/",
                 params=params,
                 data=data,
                 headers=headers,
-                ssl=self._ssl_context,
             )
 
     async def _async_outer_login(self):
@@ -991,13 +1023,12 @@ class TplinkDecoApi:
                 _LOGGER.warning("Could not parse session cookie")
         try:
             async with asyncio.timeout(self._timeout_seconds):
-                response = await self._session.post(
+                response = await self._async_http_post(
                     url,
                     params=params,
                     data=data,
                     headers=headers,
                     cookies=request_cookies,  # Gebruik de cookies parameter
-                    ssl=self._ssl_context,
                 )
                 response.raise_for_status()
 

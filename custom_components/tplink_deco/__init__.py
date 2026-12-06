@@ -48,6 +48,7 @@ from .const import CONF_EXPOSE_WIFI_SSIDS
 from .const import CONF_LINK_CLIENT_DEVICES
 from .const import CONF_TIMEOUT_ERROR_RETRIES
 from .const import CONF_TIMEOUT_SECONDS
+from .const import CONF_TLS_FINGERPRINT
 from .const import CONF_VERIFY_SSL
 from .const import CONF_WIFI_OPTIMIZATION_EMAIL
 from .const import CONF_WIFI_OPTIMIZATION_FINGERPRINT
@@ -144,6 +145,7 @@ async def async_create_and_refresh_coordinators(
         verify_ssl,
         timeout_error_retries,
         timeout_seconds,
+        tls_fingerprint=config_data.get(CONF_TLS_FINGERPRINT),
     )
     deco_coordinator = TplinkDecoUpdateCoordinator(
         hass,
