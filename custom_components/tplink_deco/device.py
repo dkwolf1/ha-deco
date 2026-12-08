@@ -16,18 +16,11 @@ def create_device_info(
     """Return device info."""
     if deco is None:
         return None
-    device_info = DeviceInfo(
-        identifiers={(DOMAIN, deco.mac)},
-        name=f"{deco.name} Deco",
-        manufacturer="TP-Link Deco",
-        model=deco.device_model,
-        sw_version=deco.sw_version,
-        hw_version=deco.hw_version,
-    )
+    link = {}
     if master_deco is not None and deco != master_deco:
         if not hasattr(device_registry, "async_get_device_id_by_identifier"):
             # Compatibility with Home Assistant versions before via_device_id.
-            device_info["via_device"] = (DOMAIN, master_deco.mac)
+            link["via_device"] = (DOMAIN, master_deco.mac)
         elif coordinator is not None:
             master_device_id = (
                 device_registry.async_get(coordinator.hass)
@@ -42,6 +35,14 @@ def create_device_info(
                 )
                 .id
             )
-            device_info["via_device_id"] = master_device_id
+            link["via_device_id"] = master_device_id
 
-    return device_info
+    return DeviceInfo(
+        identifiers={(DOMAIN, deco.mac)},
+        name=f"{deco.name} Deco",
+        manufacturer="TP-Link Deco",
+        model=deco.device_model,
+        sw_version=deco.sw_version,
+        hw_version=deco.hw_version,
+        **link,
+    )
