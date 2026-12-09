@@ -14,8 +14,10 @@ from .const import CLIENT_BLOCK_CONTROLS_KEY
 from .const import CLIENT_RENAME_CONTROLS_KEY
 from .const import COORDINATOR_DECOS_KEY
 from .const import DOMAIN
+from .const import MESH_HEALTH_KEY
 from .const import WIFI_OPTIMIZATION_KEY
 from .device import create_device_info
+from .mesh_health import DecoMeshHealthButton
 from .reboot_controls import DecoRebootButton
 from .reboot_controls import DecoRebootControls
 from .wifi_optimization import DecoWifiOptimizationButton
@@ -29,6 +31,8 @@ async def async_setup_entry(
     """Set up TP-Link Deco buttons."""
     data = hass.data[DOMAIN][config_entry.entry_id]
     entities = [DecoRefreshStatusButton(data[COORDINATOR_DECOS_KEY])]
+    if (health := data.get(MESH_HEALTH_KEY)) is not None:
+        entities.append(DecoMeshHealthButton(health))
     if (controls := data.get(CLIENT_BLOCK_CONTROLS_KEY)) is not None:
         entities.extend(
             [

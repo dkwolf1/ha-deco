@@ -9,6 +9,9 @@
       }
     },
     "sensor": {
+      "mesh_health_last_check": {
+        "name": "Siste mesh-kontroll"
+      },
       "wifi_channel": {
         "name": "Wi-Fi-kanal {band}"
       },
@@ -36,6 +39,9 @@
       }
     },
     "button": {
+      "mesh_health_check": {
+        "name": "Kontroller mesh-nettverket"
+      },
       "reboot_deco": {
         "name": "Start Deco på nytt"
       },

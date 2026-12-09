@@ -28,12 +28,15 @@ from .const import COORDINATOR_DECOS_KEY
 from .const import COORDINATOR_MOBILE_KEY
 from .const import COORDINATOR_WIRELESS_KEY
 from .const import DOMAIN
+from .const import MESH_HEALTH_KEY
 from .const import SIGNAL_DECO_ADDED
 from .const import WIFI_OPTIMIZATION_KEY
 from .coordinator import TpLinkDeco
 from .coordinator import TplinkDecoClientUpdateCoordinator
 from .coordinator import TplinkDecoUpdateCoordinator
 from .device import create_device_info
+from .device import deco_backhaul_type
+from .mesh_health import DecoMeshHealthSensor
 from .mobile import TplinkDecoMobileDataUpdateCoordinator
 from .wifi_optimization import DecoWifiAdviceSensor
 from .wireless import TplinkDecoWirelessUpdateCoordinator
@@ -55,15 +58,6 @@ class TplinkCoordinatorHealthSensorDescription(SensorEntityDescription):
 
     coordinator_key: str
     value_fn: Callable[[Any], Any]
-
-
-def _backhaul_type(deco: TpLinkDeco) -> str | None:
-    value = deco.connection_type
-    values = value if isinstance(value, list) else [value]
-    bands = ", ".join(
-        band.strip() for band in values if isinstance(band, str) and band.strip()
-    )
-    return bands or None
 
 
 DIAGNOSTIC_SENSOR_DESCRIPTIONS: tuple[TplinkDecoDiagnosticSensorDescription, ...] = (
@@ -93,7 +87,7 @@ DIAGNOSTIC_SENSOR_DESCRIPTIONS: tuple[TplinkDecoDiagnosticSensorDescription, ...
         name="Backhaul type",
         entity_category=EntityCategory.DIAGNOSTIC,
         entity_registry_enabled_default=False,
-        value_fn=_backhaul_type,
+        value_fn=deco_backhaul_type,
     ),
     TplinkDecoDiagnosticSensorDescription(
         key="backhaul_speed",
@@ -447,6 +441,8 @@ async def async_setup_entry(
         add_wireless_channel_sensors()
     if (wifi := data.get(WIFI_OPTIMIZATION_KEY)) is not None:
         async_add_entities([DecoWifiAdviceSensor(wifi, entry.entry_id)])
+    if (health := data.get(MESH_HEALTH_KEY)) is not None:
+        async_add_entities([DecoMeshHealthSensor(health)])
 
 
 class TplinkDecoWirelessChannelSensor(CoordinatorEntity, SensorEntity):

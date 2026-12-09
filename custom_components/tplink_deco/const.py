@@ -15,6 +15,8 @@ SYSLOG_FORWARDER_KEY = "syslog_forwarder"
 CLIENT_BLOCK_CONTROLS_KEY = "client_block_controls"
 CLIENT_RENAME_CONTROLS_KEY = "client_rename_controls"
 WIFI_OPTIMIZATION_KEY = "wifi_optimization"
+MESH_HEALTH_KEY = "mesh_health"
+SERVICE_CHECK_MESH_HEALTH = "check_mesh_health"
 
 DEFAULT_CONSIDER_HOME = DEFAULT_CONSIDER_HOME_SPAN.total_seconds()
 DEFAULT_DECO_POSTFIX = "Deco"

@@ -10,10 +10,9 @@ Maintained by [Dennis (@dkwolf1)](https://github.com/dkwolf1).
 
 [Installation](#installation) · [Settings](#configuration-important-please-read) · [Entities and actions](#entities) · [Firmware compatibility](https://github.com/dkwolf1/ha-deco/wiki/Supported-Devices-and-Firmware) · [Roadmap](https://github.com/users/dkwolf1/projects/2)
 
-**New in v4.5.0:** A shorter setup wizard, settings grouped by task, and optional
-[HTTPS certificate fingerprint verification](https://github.com/dkwolf1/ha-deco/wiki/Configuration#https-certificate-fingerprint).
-Existing entries keep their saved connection and entity IDs; switching methods
-is optional.
+**New in v4.6.0:** [Mesh Health Check](#check-mesh-health) tests how well Home
+Assistant can reach each known Deco. It shows ping replies, response time,
+and the connection type last reported by each node.
 
 ## Installation
 
@@ -89,14 +88,14 @@ used for experimental Wi-Fi controls. See the
 Names and IDs can vary by language, device and config entry. Find them on the
 Deco device page or in Home Assistant's entity registry.
 
-| Where               | What is available                                                                                                                                    |
-| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Controls**        | Refresh Deco status and, when experimental Wi-Fi is configured, Scan Wi-Fi                                                                           |
-| **Configuration**   | Polling, polling interval, reboot selected Deco or mesh, optional client blocking and renaming, Optimize Wi-Fi and optional Guest/IoT Wi-Fi switches |
-| **Sensors**         | Per-node upload and download, mesh totals where applicable, and mobile data on supported firmware                                                    |
-| **Binary sensors**  | Deco and Internet availability; read-only Main, Guest and IoT Wi-Fi status                                                                           |
-| **Diagnostics**     | Connected clients, IP address, BSSIDs, backhaul type and speeds, CPU and memory, Wi-Fi channels and widths, Wi-Fi advice and coordinator health      |
-| **Device trackers** | One per Deco and one per known client; new client trackers can be enabled in the integration options                                                 |
+| Where               | What is available                                                                                                                                                |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Controls**        | Refresh Deco status, Check mesh health and, when experimental Wi-Fi is configured, Scan Wi-Fi                                                                    |
+| **Configuration**   | Polling, polling interval, reboot selected Deco or mesh, optional client blocking and renaming, Optimize Wi-Fi and optional Guest/IoT Wi-Fi switches             |
+| **Sensors**         | Per-node upload and download, mesh totals where applicable, and mobile data on supported firmware                                                                |
+| **Binary sensors**  | Deco and Internet availability; read-only Main, Guest and IoT Wi-Fi status                                                                                       |
+| **Diagnostics**     | Connected clients, IP address, BSSIDs, backhaul type and speeds, CPU and memory, Wi-Fi channels and widths, Wi-Fi advice, coordinator health and Last mesh check |
+| **Device trackers** | One per Deco and one per known client; new client trackers can be enabled in the integration options                                                             |
 
 Some entities require supported firmware or must be enabled in the entity
 registry. Main Wi-Fi status, the reboot buttons, and the optional Guest and IoT
@@ -126,6 +125,7 @@ lists data parameters and runnable examples.
 | `tplink_deco.rename_client`       | Rename a connected client without changing its entity ID; administrator and supported firmware required |
 | `tplink_deco.scan_wifi`           | Request a scan and, when optimization is recommended, return a one-time scan ID                         |
 | `tplink_deco.optimize_wifi`       | Apply that recommendation using a fresh scan ID from the same entry                                     |
+| `tplink_deco.check_mesh_health`   | Check ICMP replies and latency from Home Assistant to the known nodes in one mesh                       |
 
 <a name="-services"></a>
 <a name="-actions-services"></a>
@@ -157,6 +157,30 @@ See the [automation guide](https://github.com/dkwolf1/ha-deco/wiki/Configuration
 The [compatibility table](https://github.com/dkwolf1/ha-deco/wiki/Supported-Devices-and-Firmware#experimental-wi-fi-controls)
 documents the X50 tests and the community's XE75 and XE75 Pro manual
 optimization reports. Optional features are not guaranteed on all firmware.
+
+### Check mesh health
+
+On the main Deco's device page, press **Check mesh health**. Home Assistant
+sends five ICMP requests to each known Deco address. The **Last mesh check**
+diagnostic shows when it ran; open its attributes for the reply counts and
+per-node results. The `tplink_deco.check_mesh_health` action returns the same
+report. Set `config_entry_id` when more than one Deco entry is loaded.
+
+The result includes the last connection types reported by each Deco: **LAN**
+(Ethernet) or Wi-Fi bands such as **2.4 GHz** and **5 GHz**. It lists both
+bands when reported, without claiming which one carried the ping. An empty
+`connections` list means there was no recognized backhaul type. The original
+`backhaul` value is retained when available.
+
+No ICMP reply does not mean the Deco is offline. A missing address and an
+unavailable probe are reported separately. This check is manual and measures
+only the path from Home Assistant to each Deco. It does not measure internet
+speed, client connectivity, or Wi-Fi interference.
+
+Response time is the time for a ping to go from Home Assistant to the Deco and
+back. The average uses only replies that arrived. Compare repeated checks
+before drawing conclusions, especially across wired and Wi-Fi nodes.
+See the [mesh check guide](https://github.com/dkwolf1/ha-deco/wiki/Entities-and-Actions#mesh-health-check).
 
 ## Troubleshooting
 

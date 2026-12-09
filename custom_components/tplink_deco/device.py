@@ -8,6 +8,16 @@ from .const import DOMAIN
 from .coordinator import TpLinkDeco
 
 
+def deco_backhaul_type(deco: TpLinkDeco) -> str | None:
+    """Return the reported connection type without inferring the backhaul."""
+    value = deco.connection_type
+    values = value if isinstance(value, list) else [value]
+    bands = ", ".join(
+        band.strip() for band in values if isinstance(band, str) and band.strip()
+    )
+    return bands or None
+
+
 def create_device_info(
     deco: TpLinkDeco,
     master_deco: TpLinkDeco,
