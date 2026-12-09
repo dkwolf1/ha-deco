@@ -9,6 +9,9 @@
       }
     },
     "sensor": {
+      "mesh_health_last_check": {
+        "name": "Posledná kontrola siete mesh"
+      },
       "wifi_channel": {
         "name": "Kanál Wi-Fi {band}"
       },
@@ -36,6 +39,9 @@
       }
     },
     "button": {
+      "mesh_health_check": {
+        "name": "Skontrolovať sieť mesh"
+      },
       "reboot_deco": {
         "name": "Reštartovať Deco"
       },

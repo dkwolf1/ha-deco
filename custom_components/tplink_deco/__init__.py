@@ -65,6 +65,7 @@ from .const import DEFAULT_TIMEOUT_ERROR_RETRIES
 from .const import DEFAULT_TIMEOUT_SECONDS
 from .const import DEVICE_TYPE_DECO
 from .const import DOMAIN
+from .const import MESH_HEALTH_KEY
 from .const import PLATFORMS
 from .const import SERVICE_PAUSE_POLLING
 from .const import SERVICE_REBOOT_DECO
@@ -76,6 +77,7 @@ from .coordinator import TpLinkDecoClient
 from .coordinator import TpLinkDecoData
 from .coordinator import TplinkDecoClientUpdateCoordinator
 from .coordinator import TplinkDecoUpdateCoordinator
+from .mesh_health import DecoMeshHealth
 from .mobile import TplinkDecoMobileDataUpdateCoordinator
 from .services import async_setup_services
 from .syslog_forwarder import async_remove_syslog_store
@@ -297,6 +299,7 @@ async def async_setup_entry(hass: HomeAssistant, config_entry: ConfigEntry):
     clients_coordinator = data[COORDINATOR_CLIENTS_KEY]
     mobile_coordinator = data[COORDINATOR_MOBILE_KEY]
     wireless_coordinator = data[COORDINATOR_WIRELESS_KEY]
+    data[MESH_HEALTH_KEY] = DecoMeshHealth(deco_coordinator)
 
     controls = await async_setup_client_block_controls(hass, config_entry, data)
     if controls is not None:

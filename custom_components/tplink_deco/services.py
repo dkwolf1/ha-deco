@@ -26,6 +26,8 @@ from .const import CLIENT_BLOCK_CONTROLS_KEY
 from .const import COORDINATOR_CLIENTS_KEY
 from .const import COORDINATOR_DECOS_KEY
 from .const import DOMAIN
+from .const import MESH_HEALTH_KEY
+from .const import SERVICE_CHECK_MESH_HEALTH
 from .const import SERVICE_DOWNLOAD_SYSTEM_LOG
 from .const import SERVICE_OPTIMIZE_WIFI
 from .const import SERVICE_RENAME_CLIENT
@@ -155,6 +157,10 @@ def _write_text(path: str, text: str) -> None:
 
 
 def async_setup_services(hass: HomeAssistant) -> None:
+    async def async_check_mesh_health(call: ServiceCall) -> ServiceResponse:
+        entry = async_get_target_entry(hass, call.data.get(ATTR_CONFIG_ENTRY_ID))
+        return await hass.data[DOMAIN][entry.entry_id][MESH_HEALTH_KEY].async_check()
+
     async def async_run_wifi_action(call: ServiceCall) -> ServiceResponse:
         entry = async_get_target_entry(hass, call.data[ATTR_CONFIG_ENTRY_ID])
         controls = (
@@ -235,6 +241,13 @@ def async_setup_services(hass: HomeAssistant) -> None:
         _LOGGER.info("Saved %d Deco system log lines to %s", line_count, path)
         return {"path": path, "line_count": line_count}
 
+    hass.services.async_register(
+        DOMAIN,
+        SERVICE_CHECK_MESH_HEALTH,
+        async_check_mesh_health,
+        schema=vol.Schema({vol.Optional(ATTR_CONFIG_ENTRY_ID): cv.string}),
+        supports_response=SupportsResponse.OPTIONAL,
+    )
     hass.services.async_register(
         DOMAIN,
         SERVICE_DOWNLOAD_SYSTEM_LOG,

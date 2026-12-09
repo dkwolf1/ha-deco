@@ -10,6 +10,6 @@
   "iot_class": "local_polling",
   "issue_tracker": "https://github.com/dkwolf1/ha-deco/issues",
   "loggers": ["tplink_deco"],
-  "requirements": ["pycryptodome>=3.12.0"],
-  "version": "4.5.1"
+  "requirements": ["icmplib==3.0.4", "pycryptodome>=3.12.0"],
+  "version": "4.6.0"
 }

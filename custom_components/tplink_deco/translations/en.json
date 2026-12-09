@@ -9,6 +9,9 @@
       }
     },
     "sensor": {
+      "mesh_health_last_check": {
+        "name": "Last mesh check"
+      },
       "wifi_channel": {
         "name": "Wi-Fi channel {band}"
       },
@@ -46,6 +49,9 @@
       }
     },
     "button": {
+      "mesh_health_check": {
+        "name": "Check mesh health"
+      },
       "reboot_deco": {
         "name": "Reboot Deco"
       },
