@@ -154,6 +154,13 @@
           "password": "Lösenord"
         }
       },
+      "connection_unverified": {
+        "title": "HTTPS utan certifikatverifiering",
+        "description": "Anslutningen är krypterad, men Home Assistant kan inte verifiera att den kommunicerar med din Deco. Fortsätt bara på ett betrott lokalt nätverk. Ett sparat fingeravtryck tas bort först när du sparar.",
+        "data": {
+          "confirm_unverified_https": "Jag accepterar risken med HTTPS utan certifikatverifiering"
+        }
+      },
       "connection_manual": {
         "title": "Ange ett verifierat HTTPS-fingeravtryck",
         "description": "Använd lösenordet till Decos lokala webbgränssnitt. Kontrollera HTTPS-certifikatet innan du godkänner det.\n\n[Läs mer i wikin]({wiki_url})",
@@ -170,6 +177,7 @@
       "invalid_tls_fingerprint": "Ange 64 hexadecimala tecken, med eller utan kolon.",
       "tls_fingerprint_requires_https": "Använd den direkta https://-adressen.",
       "tls_fingerprint_requires_pin_mode": "Stäng av vanlig certifikatverifiering för att använda fingeravtrycket.",
+      "unverified_https_not_confirmed": "Bekräfta att du accepterar risken innan du fortsätter.",
       "tls_fingerprint_not_confirmed": "Bekräfta att du har verifierat det nya fingeravtrycket eller vill ta bort det sparade.",
       "tls_pin_mismatch": "Deco-certifikatet matchar inte fingeravtrycket. Kontrollera det innan du ändrar fingeravtrycket.",
       "tls_enrollment_conflict": "Välj att antingen hämta ett fingeravtryck eller ta bort det sparade.",
@@ -308,6 +316,13 @@
           "password": "Lösenord"
         }
       },
+      "connection_unverified": {
+        "title": "HTTPS utan certifikatverifiering",
+        "description": "Anslutningen är krypterad, men Home Assistant kan inte verifiera att den kommunicerar med din Deco. Fortsätt bara på ett betrott lokalt nätverk. Ett sparat fingeravtryck tas bort först när du sparar.",
+        "data": {
+          "confirm_unverified_https": "Jag accepterar risken med HTTPS utan certifikatverifiering"
+        }
+      },
       "connection_manual": {
         "title": "Ange ett verifierat HTTPS-fingeravtryck",
         "description": "Använd lösenordet till Decos lokala webbgränssnitt. Kontrollera HTTPS-certifikatet innan du godkänner det.\n\n[Läs mer i wikin]({wiki_url})",
@@ -343,6 +358,7 @@
       "invalid_tls_fingerprint": "Ange 64 hexadecimala tecken, med eller utan kolon.",
       "tls_fingerprint_requires_https": "Använd den direkta https://-adressen.",
       "tls_fingerprint_requires_pin_mode": "Stäng av vanlig certifikatverifiering för att använda fingeravtrycket.",
+      "unverified_https_not_confirmed": "Bekräfta att du accepterar risken innan du fortsätter.",
       "tls_fingerprint_not_confirmed": "Bekräfta att du har verifierat det nya fingeravtrycket eller vill ta bort det sparade.",
       "tls_pin_mismatch": "Deco-certifikatet matchar inte fingeravtrycket. Kontrollera det innan du ändrar fingeravtrycket.",
       "tls_enrollment_conflict": "Välj att antingen hämta ett fingeravtryck eller ta bort det sparade.",
@@ -363,7 +379,7 @@
         "standard": "Standardverifiering",
         "retrieve": "Hämta HTTPS-fingeravtryck",
         "manual": "Ange HTTPS-fingeravtryck",
-        "unverified": "Ingen verifiering (äldre metod)",
+        "unverified": "Ingen certifikatverifiering (mindre säkert)",
         "keep": "Behåll sparat HTTPS-fingeravtryck"
       }
     },

@@ -154,6 +154,13 @@
           "password": "Heslo"
         }
       },
+      "connection_unverified": {
+        "title": "HTTPS bez overenia certifikátu",
+        "description": "Pripojenie je šifrované, ale Home Assistant nemôže overiť, že komunikuje s vaším Deco. Pokračujte iba v dôveryhodnej lokálnej sieti. Uložený odtlačok sa odstráni až po uložení.",
+        "data": {
+          "confirm_unverified_https": "Prijímam riziko používania HTTPS bez overenia certifikátu"
+        }
+      },
       "connection_manual": {
         "title": "Zadať overený odtlačok HTTPS",
         "description": "Použite heslo miestneho webového rozhrania Deco. Pred potvrdením overte certifikát HTTPS.\n\n[Viac vo wiki]({wiki_url})",
@@ -170,6 +177,7 @@
       "invalid_tls_fingerprint": "Zadajte 64 hexadecimálnych znakov s dvojbodkami alebo bez nich.",
       "tls_fingerprint_requires_https": "Použite priamu adresu https://.",
       "tls_fingerprint_requires_pin_mode": "Vypnite štandardné overovanie certifikátu, aby sa používal odtlačok.",
+      "unverified_https_not_confirmed": "Pred pokračovaním potvrďte, že prijímate riziko.",
       "tls_fingerprint_not_confirmed": "Potvrďte, že ste overili nový odtlačok alebo chcete odstrániť uložený.",
       "tls_pin_mismatch": "Certifikát Deco sa nezhoduje s odtlačkom. Pred zmenou ho overte.",
       "tls_enrollment_conflict": "Vyberte buď získanie odtlačku, alebo odstránenie uloženého odtlačku.",
@@ -308,6 +316,13 @@
           "password": "Heslo"
         }
       },
+      "connection_unverified": {
+        "title": "HTTPS bez overenia certifikátu",
+        "description": "Pripojenie je šifrované, ale Home Assistant nemôže overiť, že komunikuje s vaším Deco. Pokračujte iba v dôveryhodnej lokálnej sieti. Uložený odtlačok sa odstráni až po uložení.",
+        "data": {
+          "confirm_unverified_https": "Prijímam riziko používania HTTPS bez overenia certifikátu"
+        }
+      },
       "connection_manual": {
         "title": "Zadať overený odtlačok HTTPS",
         "description": "Použite heslo miestneho webového rozhrania Deco. Pred potvrdením overte certifikát HTTPS.\n\n[Viac vo wiki]({wiki_url})",
@@ -346,6 +361,7 @@
       "invalid_tls_fingerprint": "Zadajte 64 hexadecimálnych znakov s dvojbodkami alebo bez nich.",
       "tls_fingerprint_requires_https": "Použite priamu adresu https://.",
       "tls_fingerprint_requires_pin_mode": "Vypnite štandardné overovanie certifikátu, aby sa používal odtlačok.",
+      "unverified_https_not_confirmed": "Pred pokračovaním potvrďte, že prijímate riziko.",
       "tls_fingerprint_not_confirmed": "Potvrďte, že ste overili nový odtlačok alebo chcete odstrániť uložený.",
       "tls_pin_mismatch": "Certifikát Deco sa nezhoduje s odtlačkom. Pred zmenou ho overte.",
       "tls_enrollment_conflict": "Vyberte buď získanie odtlačku, alebo odstránenie uloženého odtlačku.",
@@ -366,7 +382,7 @@
         "standard": "Štandardné overenie",
         "retrieve": "Získať odtlačok HTTPS",
         "manual": "Zadať odtlačok HTTPS",
-        "unverified": "Bez overenia (starší postup)",
+        "unverified": "Bez overenia certifikátu (menej bezpečné)",
         "keep": "Ponechať uložený odtlačok HTTPS"
       }
     },

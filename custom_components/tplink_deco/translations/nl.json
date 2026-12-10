@@ -182,6 +182,13 @@
           "password": "Wachtwoord"
         }
       },
+      "connection_unverified": {
+        "title": "HTTPS zonder certificaatcontrole",
+        "description": "De verbinding is versleuteld, maar Home Assistant kan niet controleren of het echt met je Deco praat. Ga alleen verder op een vertrouwd lokaal netwerk. Een opgeslagen vingerafdruk wordt pas verwijderd als je opslaat.",
+        "data": {
+          "confirm_unverified_https": "Ik accepteer het risico van HTTPS zonder certificaatcontrole"
+        }
+      },
       "connection_manual": {
         "title": "Voer een geverifieerde HTTPS-vingerafdruk in",
         "description": "Gebruik het wachtwoord van de lokale Deco-webinterface. Bij een zelfondertekend HTTPS-certificaat kun je de vingerafdruk ophalen of een al gecontroleerde waarde invoeren.\n\n[Meer uitleg in de Wiki]({wiki_url})",
@@ -195,6 +202,7 @@
       "invalid_tls_fingerprint": "Vul 64 hexadecimale tekens in, met of zonder dubbele punten.",
       "tls_fingerprint_requires_https": "Gebruik het directe https://-adres.",
       "tls_fingerprint_requires_pin_mode": "Zet standaard certificaatcontrole uit om de vingerafdruk te gebruiken.",
+      "unverified_https_not_confirmed": "Bevestig dat je het risico accepteert voordat je verdergaat.",
       "tls_fingerprint_not_confirmed": "Bevestig dat je de nieuwe vingerafdruk hebt geverifieerd of de opgeslagen vingerafdruk wilt verwijderen.",
       "tls_pin_mismatch": "Het Deco-certificaat komt niet overeen. Controleer het voordat je de vingerafdruk wijzigt.",
       "tls_enrollment_conflict": "Kies of je een vingerafdruk wilt ophalen of de opgeslagen vingerafdruk wilt verwijderen.",
@@ -333,6 +341,13 @@
           "password": "Wachtwoord"
         }
       },
+      "connection_unverified": {
+        "title": "HTTPS zonder certificaatcontrole",
+        "description": "De verbinding is versleuteld, maar Home Assistant kan niet controleren of het echt met je Deco praat. Ga alleen verder op een vertrouwd lokaal netwerk. Een opgeslagen vingerafdruk wordt pas verwijderd als je opslaat.",
+        "data": {
+          "confirm_unverified_https": "Ik accepteer het risico van HTTPS zonder certificaatcontrole"
+        }
+      },
       "connection_manual": {
         "title": "Voer een geverifieerde HTTPS-vingerafdruk in",
         "description": "Gebruik het wachtwoord van de lokale Deco-webinterface. Bij een zelfondertekend HTTPS-certificaat kun je de vingerafdruk ophalen of een al gecontroleerde waarde invoeren.\n\n[Meer uitleg in de Wiki]({wiki_url})",
@@ -368,6 +383,7 @@
       "invalid_tls_fingerprint": "Vul 64 hexadecimale tekens in, met of zonder dubbele punten.",
       "tls_fingerprint_requires_https": "Gebruik het directe https://-adres.",
       "tls_fingerprint_requires_pin_mode": "Zet standaard certificaatcontrole uit om de vingerafdruk te gebruiken.",
+      "unverified_https_not_confirmed": "Bevestig dat je het risico accepteert voordat je verdergaat.",
       "tls_fingerprint_not_confirmed": "Bevestig dat je de nieuwe vingerafdruk hebt geverifieerd of de opgeslagen vingerafdruk wilt verwijderen.",
       "tls_pin_mismatch": "Het Deco-certificaat komt niet overeen. Controleer het voordat je de vingerafdruk wijzigt.",
       "tls_enrollment_conflict": "Kies of je een vingerafdruk wilt ophalen of de opgeslagen vingerafdruk wilt verwijderen.",
@@ -393,7 +409,7 @@
         "standard": "Standaard certificaatcontrole",
         "retrieve": "HTTPS-vingerafdruk ophalen",
         "manual": "HTTPS-vingerafdruk handmatig invoeren",
-        "unverified": "Geen certificaatcontrole (oude werkwijze)",
+        "unverified": "Geen certificaatcontrole (minder veilig)",
         "keep": "Opgeslagen HTTPS-vingerafdruk behouden"
       }
     },

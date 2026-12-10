@@ -182,6 +182,13 @@
           "password": "[%key:common::config_flow::data::password%]"
         }
       },
+      "connection_unverified": {
+        "title": "HTTPS without certificate verification",
+        "description": "The connection is encrypted, but Home Assistant cannot verify that it is talking to your Deco. Only continue on a trusted local network. Any saved fingerprint will be removed only when you save.",
+        "data": {
+          "confirm_unverified_https": "I accept the risk of using HTTPS without certificate verification"
+        }
+      },
       "connection_manual": {
         "title": "Enter a verified HTTPS fingerprint",
         "description": "Use the password for the local Deco web interface. For a self-signed HTTPS certificate, you can retrieve and review the fingerprint or enter one you have already verified.\n\n[Read more in the wiki]({wiki_url})",
@@ -195,6 +202,7 @@
       "invalid_tls_fingerprint": "Enter 64 hexadecimal characters, with or without colons.",
       "tls_fingerprint_requires_https": "Use a direct https:// address.",
       "tls_fingerprint_requires_pin_mode": "Turn off standard certificate verification to use the fingerprint instead.",
+      "unverified_https_not_confirmed": "Confirm that you accept the risk before continuing.",
       "tls_fingerprint_not_confirmed": "Confirm that you verified the new fingerprint or intend to remove the saved one.",
       "tls_pin_mismatch": "The Deco certificate does not match the saved fingerprint. Verify it before changing the pin.",
       "tls_enrollment_conflict": "Choose either to retrieve a fingerprint or remove the saved fingerprint.",
@@ -338,6 +346,13 @@
           "password": "[%key:common::config_flow::data::password%]"
         }
       },
+      "connection_unverified": {
+        "title": "HTTPS without certificate verification",
+        "description": "The connection is encrypted, but Home Assistant cannot verify that it is talking to your Deco. Only continue on a trusted local network. Any saved fingerprint will be removed only when you save.",
+        "data": {
+          "confirm_unverified_https": "I accept the risk of using HTTPS without certificate verification"
+        }
+      },
       "connection_manual": {
         "title": "Enter a verified HTTPS fingerprint",
         "description": "Use the password for the local Deco web interface. For a self-signed HTTPS certificate, you can retrieve and review the fingerprint or enter one you have already verified.\n\n[Read more in the wiki]({wiki_url})",
@@ -376,6 +391,7 @@
       "invalid_tls_fingerprint": "Enter 64 hexadecimal characters, with or without colons.",
       "tls_fingerprint_requires_https": "Use a direct https:// address.",
       "tls_fingerprint_requires_pin_mode": "Turn off standard certificate verification to use the fingerprint instead.",
+      "unverified_https_not_confirmed": "Confirm that you accept the risk before continuing.",
       "tls_fingerprint_not_confirmed": "Confirm that you verified the new fingerprint or intend to remove the saved one.",
       "tls_pin_mismatch": "The Deco certificate does not match the saved fingerprint. Verify it before changing the pin.",
       "tls_enrollment_conflict": "Choose either to retrieve a fingerprint or remove the saved fingerprint.",
@@ -403,7 +419,7 @@
         "standard": "Standard certificate verification",
         "retrieve": "Retrieve HTTPS fingerprint",
         "manual": "Enter HTTPS fingerprint manually",
-        "unverified": "No certificate verification (legacy)",
+        "unverified": "No certificate verification (less secure)",
         "keep": "Keep the saved HTTPS fingerprint"
       }
     },

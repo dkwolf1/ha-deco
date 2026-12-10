@@ -421,6 +421,88 @@ async def test_http_and_https_show_separate_connection_forms(kind):
 
 
 @pytest.mark.asyncio
+async def test_new_unverified_https_requires_confirmation_before_login():
+    flow, _ = _flow("user")
+    form = await flow.async_step_connection_https()
+    values = form["data_schema"](
+        {key: _data()[key] for key in config_flow.ADDRESS_FIELDS}
+        | {CONF_HOST: "https://192.0.2.1"}
+    )
+    assert values[config_flow.TLS_MODE] == "standard"
+
+    with patch.object(
+        config_flow, "_async_test_credentials", AsyncMock(return_value={})
+    ) as check:
+        form = await flow.async_step_connection_https(
+            values | {config_flow.TLS_MODE: "unverified"}
+        )
+        assert form["step_id"] == "connection_unverified"
+        assert form["data_schema"]({})[config_flow.CONFIRM_UNVERIFIED_HTTPS] is False
+        denied = await flow.async_step_connection_unverified(
+            {config_flow.CONFIRM_UNVERIFIED_HTTPS: False}
+        )
+        assert denied["errors"] == {
+            config_flow.CONFIRM_UNVERIFIED_HTTPS: "unverified_https_not_confirmed"
+        }
+        check.assert_not_awaited()
+        result = await flow.async_step_connection_unverified(
+            {config_flow.CONFIRM_UNVERIFIED_HTTPS: True}
+        )
+
+    assert result["step_id"] == "setup_polling"
+    assert check.await_args.args[1][CONF_VERIFY_SSL] is False
+    assert CONF_TLS_FINGERPRINT not in flow._setup_data
+    assert config_flow.CONFIRM_UNVERIFIED_HTTPS not in flow._setup_data
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("save", [False, True])
+async def test_unverified_https_only_removes_saved_pin_on_save(save):
+    flow, entry = _flow("options")
+    entry.data.update(
+        {
+            CONF_HOST: "https://192.0.2.1",
+            CONF_TLS_FINGERPRINT: "ab" * 32,
+            CONF_VERIFY_SSL: False,
+        }
+    )
+    await flow.async_step_init()
+    form = await flow.async_step_connection_https()
+    values = form["data_schema"](
+        {key: entry.data[key] for key in config_flow.ADDRESS_FIELDS}
+        | {config_flow.TLS_MODE: "unverified"}
+    )
+    with patch.object(
+        config_flow, "_async_test_credentials", AsyncMock(return_value={})
+    ) as check:
+        confirmation = await flow.async_step_connection_https(values)
+        assert confirmation["step_id"] == "connection_unverified"
+        check.assert_not_awaited()
+        assert entry.data[CONF_TLS_FINGERPRINT] == "ab" * 32
+        review = await flow.async_step_connection_unverified(
+            {config_flow.CONFIRM_UNVERIFIED_HTTPS: True}
+        )
+
+    assert review["step_id"] == "review_connection"
+    assert review["description_placeholders"]["pin_change"] == (
+        "The stored fingerprint will be removed."
+    )
+    assert check.await_args.args[1][CONF_VERIFY_SSL] is False
+    assert CONF_TLS_FINGERPRINT not in check.await_args.args[1]
+    flow.hass.config_entries.async_update_entry.assert_not_called()
+    if save:
+        await flow.async_step_save_settings()
+        saved = flow.hass.config_entries.async_update_entry.call_args.kwargs["data"]
+        assert CONF_TLS_FINGERPRINT not in saved
+        assert saved[CONF_VERIFY_SSL] is False
+        assert config_flow.CONFIRM_UNVERIFIED_HTTPS not in saved
+    else:
+        await flow.async_step_back_to_settings()
+        assert entry.data[CONF_TLS_FINGERPRINT] == "ab" * 32
+        flow.hass.config_entries.async_update_entry.assert_not_called()
+
+
+@pytest.mark.asyncio
 async def test_switch_from_pinned_https_to_http_requires_confirmation_and_save():
     flow, entry = _flow("options")
     entry.data.update(
