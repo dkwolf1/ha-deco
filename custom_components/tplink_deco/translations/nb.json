@@ -154,6 +154,13 @@
           "password": "Passord"
         }
       },
+      "connection_unverified": {
+        "title": "HTTPS uten sertifikatkontroll",
+        "description": "Tilkoblingen er kryptert, men Home Assistant kan ikke bekrefte at den kommuniserer med din Deco. Fortsett bare på et lokalt nettverk du stoler på. Et lagret fingeravtrykk fjernes først når du lagrer.",
+        "data": {
+          "confirm_unverified_https": "Jeg aksepterer risikoen ved HTTPS uten sertifikatkontroll"
+        }
+      },
       "connection_manual": {
         "title": "Skriv inn et bekreftet HTTPS-fingeravtrykk",
         "description": "Bruk passordet for Decos lokale nettgrensesnitt. Kontroller HTTPS-sertifikatet før du godtar det.\n\n[Les mer i wikien]({wiki_url})",
@@ -167,6 +174,7 @@
       "invalid_tls_fingerprint": "Skriv inn 64 heksadesimale tegn, med eller uten kolon.",
       "tls_fingerprint_requires_https": "Bruk den direkte https://-adressen.",
       "tls_fingerprint_requires_pin_mode": "Slå av vanlig sertifikatkontroll for å bruke fingeravtrykket.",
+      "unverified_https_not_confirmed": "Bekreft at du aksepterer risikoen før du fortsetter.",
       "tls_fingerprint_not_confirmed": "Bekreft at du har kontrollert det nye fingeravtrykket eller vil fjerne det lagrede.",
       "tls_pin_mismatch": "Deco-sertifikatet samsvarer ikke. Kontroller det før du endrer fingeravtrykket.",
       "tls_enrollment_conflict": "Velg enten å hente et fingeravtrykk eller å fjerne det lagrede.",
@@ -181,6 +189,7 @@
       "invalid_tls_fingerprint": "Skriv inn 64 heksadesimale tegn, med eller uten kolon.",
       "tls_fingerprint_requires_https": "Bruk den direkte https://-adressen.",
       "tls_fingerprint_requires_pin_mode": "Slå av vanlig sertifikatkontroll for å bruke fingeravtrykket.",
+      "unverified_https_not_confirmed": "Bekreft at du aksepterer risikoen før du fortsetter.",
       "tls_fingerprint_not_confirmed": "Bekreft at du har kontrollert det nye fingeravtrykket eller vil fjerne det lagrede.",
       "tls_pin_mismatch": "Deco-sertifikatet samsvarer ikke. Kontroller det før du endrer fingeravtrykket.",
       "tls_enrollment_conflict": "Velg enten å hente et fingeravtrykk eller å fjerne det lagrede.",
@@ -314,6 +323,13 @@
           "password": "Passord"
         }
       },
+      "connection_unverified": {
+        "title": "HTTPS uten sertifikatkontroll",
+        "description": "Tilkoblingen er kryptert, men Home Assistant kan ikke bekrefte at den kommuniserer med din Deco. Fortsett bare på et lokalt nettverk du stoler på. Et lagret fingeravtrykk fjernes først når du lagrer.",
+        "data": {
+          "confirm_unverified_https": "Jeg aksepterer risikoen ved HTTPS uten sertifikatkontroll"
+        }
+      },
       "connection_manual": {
         "title": "Skriv inn et bekreftet HTTPS-fingeravtrykk",
         "description": "Bruk passordet for Decos lokale nettgrensesnitt. Kontroller HTTPS-sertifikatet før du godtar det.\n\n[Les mer i wikien]({wiki_url})",
@@ -352,7 +368,7 @@
         "standard": "Vanlig sertifikatkontroll",
         "retrieve": "Hent HTTPS-fingeravtrykk",
         "manual": "Skriv inn HTTPS-fingeravtrykk",
-        "unverified": "Ingen sertifikatkontroll (eldre metode)",
+        "unverified": "Ingen sertifikatkontroll (mindre sikkert)",
         "keep": "Behold lagret HTTPS-fingeravtrykk"
       }
     },

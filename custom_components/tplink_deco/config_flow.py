@@ -89,7 +89,8 @@ FETCH_TLS_FINGERPRINT = "fetch_tls_fingerprint"
 TRUST_TLS_FINGERPRINT = "trust_tls_fingerprint"
 SHOW_ADVANCED_POLLING = "show_advanced_polling"
 TLS_MODE = "tls_mode"
-TLS_MODES = ["standard", "retrieve", "manual"]
+TLS_MODES = ["standard", "retrieve", "manual", "unverified"]
+CONFIRM_UNVERIFIED_HTTPS = "confirm_unverified_https"
 ADDRESS_FIELDS = (CONF_HOST, CONF_USERNAME, CONF_PASSWORD)
 CONNECTION_SETTINGS = (
     CONF_HOST,
@@ -618,8 +619,6 @@ class _TlsEnrollment:
                 extra[vol.Optional("saved_tls_fingerprint")] = (
                     selector.ConstantSelector({"value": f"{label}: {saved_pin}"})
                 )
-            elif unverified:
-                modes.append("unverified")
             default = (
                 "keep" if saved_pin else "unverified" if unverified else "standard"
             )
@@ -679,8 +678,11 @@ class _TlsEnrollment:
         elif self._connection_mode == "keep" and original.get(CONF_TLS_FINGERPRINT):
             data[CONF_VERIFY_SSL] = False
             return await self._async_submit_connection(data)
+        elif self._connection_mode == "unverified":
+            self._connection_draft = data
+            return await self.async_step_connection_unverified()
         else:
-            data[CONF_VERIFY_SSL] = self._connection_mode != "unverified"
+            data[CONF_VERIFY_SSL] = True
 
         if original.get(CONF_TLS_FINGERPRINT):
             self._connection_draft = data
@@ -723,6 +725,28 @@ class _TlsEnrollment:
                 data, (CONF_TLS_FINGERPRINT, CONFIRM_TLS_FINGERPRINT)
             ),
             errors=errors,
+            last_step=False,
+        )
+
+    async def async_step_connection_unverified(self, user_input=None):
+        assert self._connection_draft is not None
+        if user_input and user_input.get(CONFIRM_UNVERIFIED_HTTPS) is True:
+            data = {**self._connection_draft, CONF_VERIFY_SSL: False}
+            if self._connection_original().get(CONF_TLS_FINGERPRINT):
+                data[REMOVE_TLS_FINGERPRINT] = True
+                data[CONFIRM_TLS_FINGERPRINT] = True
+            return await self._async_submit_connection(data)
+
+        return self.async_show_form(
+            step_id="connection_unverified",
+            data_schema=vol.Schema(
+                {vol.Required(CONFIRM_UNVERIFIED_HTTPS, default=False): bool}
+            ),
+            errors=(
+                {CONFIRM_UNVERIFIED_HTTPS: "unverified_https_not_confirmed"}
+                if user_input is not None
+                else {}
+            ),
             last_step=False,
         )
 

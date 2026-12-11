@@ -154,6 +154,13 @@
           "password": "Mot de Passe"
         }
       },
+      "connection_unverified": {
+        "title": "HTTPS sans vérification du certificat",
+        "description": "La connexion est chiffrée, mais Home Assistant ne peut pas vérifier l’identité de votre Deco. Ne continuez que sur un réseau local de confiance. L’empreinte enregistrée ne sera supprimée qu’à l’enregistrement des paramètres.",
+        "data": {
+          "confirm_unverified_https": "J’accepte le risque d’utiliser HTTPS sans vérifier le certificat"
+        }
+      },
       "connection_manual": {
         "title": "Saisir une empreinte HTTPS vérifiée",
         "description": "Utilisez le mot de passe de l’interface web locale du Deco. Vérifiez le certificat HTTPS avant de lui faire confiance.\n\n[En savoir plus dans le wiki]({wiki_url})",
@@ -167,6 +174,7 @@
       "invalid_tls_fingerprint": "Saisissez 64 caractères hexadécimaux, avec ou sans deux-points.",
       "tls_fingerprint_requires_https": "Utilisez l’adresse https:// directe.",
       "tls_fingerprint_requires_pin_mode": "Désactivez la vérification standard pour utiliser l’empreinte.",
+      "unverified_https_not_confirmed": "Confirmez que vous acceptez le risque avant de continuer.",
       "tls_fingerprint_not_confirmed": "Confirmez que vous avez vérifié la nouvelle empreinte ou souhaitez supprimer celle enregistrée.",
       "tls_pin_mismatch": "Le certificat du Deco ne correspond pas à l’empreinte. Vérifiez-le avant de la modifier.",
       "tls_enrollment_conflict": "Choisissez de récupérer une empreinte ou de supprimer celle enregistrée.",
@@ -181,6 +189,7 @@
       "invalid_tls_fingerprint": "Saisissez 64 caractères hexadécimaux, avec ou sans deux-points.",
       "tls_fingerprint_requires_https": "Utilisez l’adresse https:// directe.",
       "tls_fingerprint_requires_pin_mode": "Désactivez la vérification standard pour utiliser l’empreinte.",
+      "unverified_https_not_confirmed": "Confirmez que vous acceptez le risque avant de continuer.",
       "tls_fingerprint_not_confirmed": "Confirmez que vous avez vérifié la nouvelle empreinte ou souhaitez supprimer celle enregistrée.",
       "tls_pin_mismatch": "Le certificat du Deco ne correspond pas à l’empreinte. Vérifiez-le avant de la modifier.",
       "tls_enrollment_conflict": "Choisissez de récupérer une empreinte ou de supprimer celle enregistrée.",
@@ -314,6 +323,13 @@
           "password": "Mot de Passe"
         }
       },
+      "connection_unverified": {
+        "title": "HTTPS sans vérification du certificat",
+        "description": "La connexion est chiffrée, mais Home Assistant ne peut pas vérifier l’identité de votre Deco. Ne continuez que sur un réseau local de confiance. L’empreinte enregistrée ne sera supprimée qu’à l’enregistrement des paramètres.",
+        "data": {
+          "confirm_unverified_https": "J’accepte le risque d’utiliser HTTPS sans vérifier le certificat"
+        }
+      },
       "connection_manual": {
         "title": "Saisir une empreinte HTTPS vérifiée",
         "description": "Utilisez le mot de passe de l’interface web locale du Deco. Vérifiez le certificat HTTPS avant de lui faire confiance.\n\n[En savoir plus dans le wiki]({wiki_url})",
@@ -352,7 +368,7 @@
         "standard": "Vérification standard",
         "retrieve": "Récupérer l’empreinte HTTPS",
         "manual": "Saisir l’empreinte HTTPS",
-        "unverified": "Aucune vérification (ancienne méthode)",
+        "unverified": "Sans vérification du certificat (moins sûr)",
         "keep": "Garder l’empreinte HTTPS enregistrée"
       }
     },

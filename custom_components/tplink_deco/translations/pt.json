@@ -154,6 +154,13 @@
           "password": "Senha"
         }
       },
+      "connection_unverified": {
+        "title": "HTTPS sem verificação do certificado",
+        "description": "A ligação é encriptada, mas o Home Assistant não pode verificar se está a comunicar com o seu Deco. Continue apenas numa rede local de confiança. Uma impressão digital guardada só será removida quando guardar.",
+        "data": {
+          "confirm_unverified_https": "Aceito o risco de usar HTTPS sem verificar o certificado"
+        }
+      },
       "connection_manual": {
         "title": "Introduzir uma impressão HTTPS verificada",
         "description": "Use a palavra-passe da interface web local do Deco. Verifique o certificado HTTPS antes de o aceitar.\n\n[Mais informações na wiki]({wiki_url})",
@@ -167,6 +174,7 @@
       "invalid_tls_fingerprint": "Introduza 64 caracteres hexadecimais, com ou sem dois pontos.",
       "tls_fingerprint_requires_https": "Use o endereço https:// direto.",
       "tls_fingerprint_requires_pin_mode": "Desative a verificação padrão de certificados para usar a impressão digital.",
+      "unverified_https_not_confirmed": "Confirme que aceita o risco antes de continuar.",
       "tls_fingerprint_not_confirmed": "Confirme que verificou a nova impressão digital ou que pretende remover a impressão guardada.",
       "tls_pin_mismatch": "O certificado Deco não corresponde à impressão digital. Verifique-o antes de a alterar.",
       "tls_enrollment_conflict": "Escolha obter uma impressão digital ou remover a que está guardada.",
@@ -304,6 +312,13 @@
           "password": "Senha"
         }
       },
+      "connection_unverified": {
+        "title": "HTTPS sem verificação do certificado",
+        "description": "A ligação é encriptada, mas o Home Assistant não pode verificar se está a comunicar com o seu Deco. Continue apenas numa rede local de confiança. Uma impressão digital guardada só será removida quando guardar.",
+        "data": {
+          "confirm_unverified_https": "Aceito o risco de usar HTTPS sem verificar o certificado"
+        }
+      },
       "connection_manual": {
         "title": "Introduzir uma impressão HTTPS verificada",
         "description": "Use a palavra-passe da interface web local do Deco. Verifique o certificado HTTPS antes de o aceitar.\n\n[Mais informações na wiki]({wiki_url})",
@@ -339,6 +354,7 @@
       "invalid_tls_fingerprint": "Introduza 64 caracteres hexadecimais, com ou sem dois pontos.",
       "tls_fingerprint_requires_https": "Use o endereço https:// direto.",
       "tls_fingerprint_requires_pin_mode": "Desative a verificação padrão de certificados para usar a impressão digital.",
+      "unverified_https_not_confirmed": "Confirme que aceita o risco antes de continuar.",
       "tls_fingerprint_not_confirmed": "Confirme que verificou a nova impressão digital ou que pretende remover a impressão guardada.",
       "tls_pin_mismatch": "O certificado Deco não corresponde à impressão digital. Verifique-o antes de a alterar.",
       "tls_enrollment_conflict": "Escolha obter uma impressão digital ou remover a que está guardada.",
@@ -358,7 +374,7 @@
         "standard": "Verificação padrão",
         "retrieve": "Obter impressão digital HTTPS",
         "manual": "Introduzir impressão digital HTTPS",
-        "unverified": "Sem verificação (método antigo)",
+        "unverified": "Sem verificação do certificado (menos seguro)",
         "keep": "Manter a impressão digital HTTPS guardada"
       }
     },
