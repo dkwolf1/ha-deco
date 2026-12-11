@@ -9,6 +9,9 @@
       }
     },
     "sensor": {
+      "address_reservations": {
+        "name": "DHCP-adressreservationer"
+      },
       "mesh_health_last_check": {
         "name": "Senaste mesh-kontroll"
       },

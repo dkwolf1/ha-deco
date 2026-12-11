@@ -9,6 +9,9 @@
       }
     },
     "sensor": {
+      "address_reservations": {
+        "name": "Reservas de endereços DHCP"
+      },
       "mesh_health_last_check": {
         "name": "Última verificação da rede mesh"
       },
