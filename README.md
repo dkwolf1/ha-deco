@@ -83,13 +83,14 @@ connection stays on HTTP. The HTTPS fingerprint is **not** the SSH fingerprint
 used for experimental Wi-Fi controls. See the
 [HTTPS setup and replacement guide](https://github.com/dkwolf1/ha-deco/wiki/Configuration#https-certificate-fingerprint).
 
-If a Deco repeatedly regenerates its self-signed certificate and neither
-standard verification nor a stable fingerprint is practical, you can explicitly
+Since v4.6.1, if a Deco repeatedly regenerates its self-signed certificate and
+neither standard verification nor a stable fingerprint is practical, you can
 choose **No certificate verification (less secure)** in the HTTPS settings.
 Traffic stays encrypted, but Home Assistant cannot verify that it is talking to
 your Deco. Use this only on a trusted local network. You must confirm the risk
 before login, and an existing fingerprint is removed only when you save.
-The integration never switches to this mode automatically.
+The integration never switches to this mode automatically. See the
+[security trade-off and setup steps](https://github.com/dkwolf1/ha-deco/wiki/Configuration#https-without-certificate-verification).
 
 ## Entities
 
