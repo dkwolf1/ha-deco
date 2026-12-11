@@ -10,6 +10,7 @@ from custom_components.tplink_deco import sensor
 from custom_components.tplink_deco.const import COORDINATOR_CLIENTS_KEY
 from custom_components.tplink_deco.const import COORDINATOR_DECOS_KEY
 from custom_components.tplink_deco.const import COORDINATOR_MOBILE_KEY
+from custom_components.tplink_deco.const import COORDINATOR_RESERVATIONS_KEY
 from custom_components.tplink_deco.const import DOMAIN
 from custom_components.tplink_deco.coordinator import TpLinkDeco
 from custom_components.tplink_deco.coordinator import TpLinkDecoClient
@@ -87,6 +88,7 @@ async def test_network_totals_follow_inventory_and_preserve_registered_entities(
                     COORDINATOR_DECOS_KEY: decos,
                     COORDINATOR_CLIENTS_KEY: clients,
                     COORDINATOR_MOBILE_KEY: mobile,
+                    COORDINATOR_RESERVATIONS_KEY: MagicMock(data=None),
                 }
             }
         }

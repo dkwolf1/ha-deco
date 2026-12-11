@@ -28,6 +28,7 @@ from .const import ATTR_DOWN_KILOBYTES_PER_S
 from .const import ATTR_INTERFACE
 from .const import ATTR_INTERNET_ONLINE
 from .const import ATTR_MASTER
+from .const import ATTR_RESERVED_IP
 from .const import ATTR_SIGNAL_BAND2_4
 from .const import ATTR_SIGNAL_BAND5
 from .const import ATTR_UP_KILOBYTES_PER_S
@@ -39,6 +40,7 @@ from .const import CONF_ENABLE_NEW_CLIENT_TRACKERS
 from .const import CONF_LINK_CLIENT_DEVICES
 from .const import COORDINATOR_CLIENTS_KEY
 from .const import COORDINATOR_DECOS_KEY
+from .const import COORDINATOR_RESERVATIONS_KEY
 from .const import DEFAULT_ENABLE_NEW_CLIENT_TRACKERS
 from .const import DEFAULT_LINK_CLIENT_DEVICES
 from .const import DEVICE_TYPE_CLIENT
@@ -51,6 +53,7 @@ from .coordinator import TpLinkDecoClient
 from .coordinator import TplinkDecoClientUpdateCoordinator
 from .coordinator import TplinkDecoUpdateCoordinator
 from .device import create_device_info
+from .reservations import TplinkDecoReservationsUpdateCoordinator
 
 _LOGGER: logging.Logger = logging.getLogger(__name__)
 ATTR_HW_VERSION = "hw_version"
@@ -74,6 +77,7 @@ async def async_setup_entry(
     data = hass.data[DOMAIN][entry.entry_id]
     coordinator_decos = data[COORDINATOR_DECOS_KEY]
     coordinator_clients = data[COORDINATOR_CLIENTS_KEY]
+    coordinator_reservations = data[COORDINATOR_RESERVATIONS_KEY]
     client_prefix = entry.data[CONF_CLIENT_PREFIX]
     client_postfix = entry.data[CONF_CLIENT_POSTFIX]
     deco_prefix = entry.data[CONF_DECO_PREFIX]
@@ -95,6 +99,7 @@ async def async_setup_entry(
         enable_new_client_trackers=entry.data.get(
             CONF_ENABLE_NEW_CLIENT_TRACKERS, DEFAULT_ENABLE_NEW_CLIENT_TRACKERS
         ),
+        coordinator_reservations=coordinator_reservations,
     )
 
 
@@ -154,6 +159,7 @@ def _async_setup_clients(
     link_client_devices: bool,
     *,
     enable_new_client_trackers: bool,
+    coordinator_reservations: TplinkDecoReservationsUpdateCoordinator | None = None,
 ):
     tracked_clients = set()
 
@@ -176,6 +182,7 @@ def _async_setup_clients(
                     client_postfix,
                     link_client_devices,
                     enabled_by_default=enable_new_client_trackers,
+                    coordinator_reservations=coordinator_reservations,
                 )
             )
             tracked_clients.add(mac)
@@ -363,9 +370,11 @@ class TplinkDecoClientDeviceTracker(CoordinatorEntity, RestoreEntity, ScannerEnt
         link_client_devices: bool,
         *,
         enabled_by_default: bool,
+        coordinator_reservations: TplinkDecoReservationsUpdateCoordinator | None = None,
     ) -> None:
         """Initialize a TP-Link Deco device."""
         self._attr_connection_type = None
+        self._coordinator_reservations = coordinator_reservations
         self._attr_deco_mac = None
         self._enable_new_client_tracker = enabled_by_default
         self._attr_interface = None
@@ -460,6 +469,13 @@ class TplinkDecoClientDeviceTracker(CoordinatorEntity, RestoreEntity, ScannerEnt
             ATTR_DECO_MAC: self._attr_deco_mac,
             ATTR_UI_DEVICE_NAME: self._attr_name,
         }
+        if (
+            self._coordinator_reservations is not None
+            and self._coordinator_reservations.data is not None
+        ):
+            attributes[ATTR_RESERVED_IP] = (
+                self._coordinator_reservations.reserved_ip_for(self._mac_address)
+            )
         if not self._link_client_devices:
             attributes[ATTR_MAC] = self._mac_address
         return attributes

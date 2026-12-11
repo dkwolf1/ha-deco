@@ -28,6 +28,7 @@ from .const import CLIENT_BLOCK_CONTROLS_KEY
 from .const import COORDINATOR_CLIENTS_KEY
 from .const import COORDINATOR_DECOS_KEY
 from .const import COORDINATOR_MOBILE_KEY
+from .const import COORDINATOR_RESERVATIONS_KEY
 from .const import COORDINATOR_WIRELESS_KEY
 from .const import DOMAIN
 from .const import MESH_HEALTH_KEY
@@ -181,6 +182,8 @@ def async_setup_services(hass: HomeAssistant) -> None:
             await wireless.async_request_refresh()
         if (mobile := data.get(COORDINATOR_MOBILE_KEY)) is not None:
             await mobile.async_request_refresh()
+        if (reservations := data.get(COORDINATOR_RESERVATIONS_KEY)) is not None:
+            await reservations.async_request_refresh()
 
     async def async_reboot_deco(call: ServiceCall) -> None:
         registry = device_registry.async_get(hass)

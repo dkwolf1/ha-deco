@@ -97,19 +97,26 @@ The integration never switches to this mode automatically. See the
 Names and IDs can vary by language, device and config entry. Find them on the
 Deco device page or in Home Assistant's entity registry.
 
-| Where               | What is available                                                                                                                                                |
-| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Controls**        | Refresh Deco status, Check mesh health and, when experimental Wi-Fi is configured, Scan Wi-Fi                                                                    |
-| **Configuration**   | Polling, polling interval, reboot selected Deco or mesh, optional client blocking and renaming, Optimize Wi-Fi and optional Guest/IoT Wi-Fi switches             |
-| **Sensors**         | Per-node upload and download, mesh totals where applicable, and mobile data on supported firmware                                                                |
-| **Binary sensors**  | Deco and Internet availability; read-only Main, Guest and IoT Wi-Fi status                                                                                       |
-| **Diagnostics**     | Connected clients, IP address, BSSIDs, backhaul type and speeds, CPU and memory, Wi-Fi channels and widths, Wi-Fi advice, coordinator health and Last mesh check |
-| **Device trackers** | One per Deco and one per known client; new client trackers can be enabled in the integration options                                                             |
+| Where               | What is available                                                                                                                                                                           |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Controls**        | Refresh Deco status, Check mesh health and, when experimental Wi-Fi is configured, Scan Wi-Fi                                                                                               |
+| **Configuration**   | Polling, polling interval, reboot selected Deco or mesh, optional client blocking and renaming, Optimize Wi-Fi and optional Guest/IoT Wi-Fi switches                                        |
+| **Sensors**         | Per-node upload and download, mesh totals where applicable, and mobile data on supported firmware                                                                                           |
+| **Binary sensors**  | Deco and Internet availability; read-only Main, Guest and IoT Wi-Fi status                                                                                                                  |
+| **Diagnostics**     | Connected clients, IP address, BSSIDs, backhaul type and speeds, CPU and memory, Wi-Fi channels and widths, Wi-Fi advice, DHCP address reservations, coordinator health and Last mesh check |
+| **Device trackers** | One per Deco and one per known client, with the reserved IP address when one is set; new client trackers can be enabled in the integration options                                          |
 
 Some entities require supported firmware or must be enabled in the entity
 registry. Main Wi-Fi status, the reboot buttons, and the optional Guest and IoT
 switches are disabled by default. See the
 [entity reference](https://github.com/dkwolf1/ha-deco/wiki/Entities-and-Actions).
+
+**DHCP address reservations** is a read-only diagnostic sensor on the main
+Deco. Its state is the number of reservations; its attributes list each
+reservation's MAC address, IP address and known client name, plus the maximum
+the Deco allows. The table is not recorded in history. The sensor is only
+created when the firmware answers the reservation request, and client trackers
+pick up a changed reservation on their next poll.
 For dashboards, the separate [TP-Link Deco Lovelace card](https://github.com/dkwolf1/ha-tplink-card)
 shows topology, connected clients, throughput, Wi-Fi and API diagnostics.
 

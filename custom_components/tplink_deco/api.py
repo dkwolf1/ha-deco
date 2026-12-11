@@ -193,6 +193,16 @@ def aes_decrypt(key: bytes, iv: bytes, plaintext: bytes) -> bytes:
     return ciphertext
 
 
+def normalize_mac(mac: object) -> str | None:
+    """Return a MAC address as upper-case colon notation, or None if invalid."""
+    if not isinstance(mac, str):
+        return None
+    key = mac.replace("-", "").replace(":", "").upper()
+    if not re.fullmatch(r"[0-9A-F]{12}", key):
+        return None
+    return ":".join(key[i : i + 2] for i in range(0, 12, 2))
+
+
 def check_data_error_code(context, data):
     error_code = data.get("error_code") or data.get("errorcode")
     if error_code:
@@ -529,6 +539,55 @@ class TplinkDecoApi:
             _LOGGER.error("%s parse response error=%s", context, err)
             raise err
 
+    async def async_list_address_reservations(self) -> dict[str, Any]:
+        """Read the DHCP address reservations without modifying them."""
+        async with self._operation_lock:
+            return await self._async_call_with_retry(
+                self._async_list_address_reservations
+            )
+
+    async def _async_list_address_reservations(self) -> dict[str, Any]:
+        await self.async_login_if_needed()
+        if self._outer_id is not None:
+            raise UnsupportedFirmwareException(
+                "Address reservations are not supported on legacy firmware"
+            )
+        response = await self._async_client_request(
+            "List address reservations", "addr_reservation", {"operation": "getlist"}
+        )
+        result = response.get("result")
+        if not isinstance(result, dict):
+            raise UnexpectedApiException(
+                "Deco returned an invalid address reservation list"
+            )
+        # Some firmware omits the list or returns an empty object when it is empty.
+        entries = result.get("reservation_list") or []
+        if not isinstance(entries, list):
+            raise UnexpectedApiException(
+                "Deco returned an invalid address reservation list"
+            )
+
+        reservations = []
+        for entry in entries:
+            if not isinstance(entry, dict):
+                continue
+            mac = normalize_mac(entry.get("mac"))
+            ip = entry.get("ip")
+            if mac is None or not isinstance(ip, str) or not ip:
+                continue
+            reservations.append({"mac": mac, "ip": ip})
+
+        max_count = result.get("reservation_list_max_count")
+        _LOGGER.debug("List address reservations count=%d", len(reservations))
+        return {
+            "reservations": reservations,
+            "max_count": (
+                max_count
+                if isinstance(max_count, int) and not isinstance(max_count, bool)
+                else None
+            ),
+        }
+
     async def async_set_client_blocked(
         self, mac: str, blocked: bool, name: str = "ha-deco test client"
     ) -> bool:
@@ -596,8 +655,7 @@ class TplinkDecoApi:
             raise UnexpectedApiException("Deco returned an invalid blocked client list")
         blocked_clients = {}
         for client in clients:
-            mac = client["mac"].replace("-", "").replace(":", "").upper()
-            mac = ":".join(mac[i : i + 2] for i in range(0, len(mac), 2))
+            mac = normalize_mac(client["mac"])
             name = client.get("name")
             blocked_clients[mac] = (
                 decode_name_with_fallback(name) if isinstance(name, str) else None
