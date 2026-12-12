@@ -50,7 +50,9 @@ def test_satellite_uses_registered_device_id_without_mapping_writes(monkeypatch,
         def reject_mapping_write(*_args):
             pytest.fail("DeviceInfo must not be changed using dictionary syntax")
 
-        monkeypatch.setattr(device.DeviceInfo, "__setitem__", reject_mapping_write)
+        monkeypatch.setattr(
+            device.DeviceInfo, "__setitem__", reject_mapping_write, raising=False
+        )
     else:
         monkeypatch.setattr(device, "DeviceInfo", dict)
 

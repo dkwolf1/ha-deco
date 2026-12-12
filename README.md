@@ -126,10 +126,10 @@ lists data parameters and runnable examples.
 
 | Action                            | Purpose                                                                                                 |
 | --------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| `tplink_deco.pause_polling`       | Pause polling; use the Polling switch to target a specific entry                                        |
-| `tplink_deco.resume_polling`      | Resume polling; use the Polling switch to target a specific entry                                       |
-| `tplink_deco.reboot_deco`         | Restart the selected Deco devices, not clients                                                          |
-| `tplink_deco.download_system_log` | Save the Deco log; optionally return its path and line count                                            |
+| `tplink_deco.pause_polling`       | Pause polling; set `config_entry_id` when more than one Deco entry is loaded                            |
+| `tplink_deco.resume_polling`      | Resume polling; set `config_entry_id` when more than one Deco entry is loaded                           |
+| `tplink_deco.reboot_deco`         | Restart selected Deco nodes in one mesh                                                                 |
+| `tplink_deco.download_system_log` | Save the raw Deco log and optionally return its path and line count                                     |
 | `tplink_deco.set_client_blocked`  | Block or unblock a client by MAC address; administrator and supported firmware required                 |
 | `tplink_deco.rename_client`       | Rename a connected client without changing its entity ID; administrator and supported firmware required |
 | `tplink_deco.scan_wifi`           | Request a scan and, when optimization is recommended, return a one-time scan ID                         |

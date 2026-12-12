@@ -52,4 +52,5 @@ def test_device_info_name_without_nickname():
 
     device_info = device.create_device_info(deco, None)
 
-    assert device_info["name"] == f"{MAC} Deco"
+    name = device_info["name"] if isinstance(device_info, dict) else device_info.name
+    assert name == f"{MAC} Deco"

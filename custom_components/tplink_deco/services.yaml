@@ -1,3 +1,23 @@
+pause_polling:
+  name: Pause polling
+  description: Pause polling for one Deco mesh.
+  fields:
+    config_entry_id:
+      name: Deco
+      description: Required when more than one Deco integration entry is loaded.
+      selector:
+        config_entry:
+          integration: tplink_deco
+resume_polling:
+  name: Resume polling
+  description: Resume polling for one Deco mesh.
+  fields:
+    config_entry_id:
+      name: Deco
+      description: Required when more than one Deco integration entry is loaded.
+      selector:
+        config_entry:
+          integration: tplink_deco
 scan_wifi:
   name: Scan Wi-Fi
   description: >-
@@ -31,7 +51,7 @@ optimize_wifi:
         text:
 reboot_deco:
   name: Reboot Deco
-  description: Reboot Deco
+  description: Reboot selected Deco nodes from one mesh.
   fields:
     device_id:
       name: Device ID(s)
@@ -103,7 +123,8 @@ download_system_log:
   name: Download system log
   description: >-
     Save the Deco system log to the tplink_deco_logs folder of the Home
-    Assistant config directory. Returns the file path and line count.
+    Assistant config directory. The log may contain sensitive data. Returns the
+    file path and line count.
   fields:
     config_entry_id:
       name: Deco

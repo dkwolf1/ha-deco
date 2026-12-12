@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import base64
 import json
 import logging
@@ -25,6 +26,38 @@ def mock_session():
     session = MagicMock(spec=aiohttp.ClientSession)
     session.post = AsyncMock()
     return session
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("cancel_owner", [False, True])
+async def test_cancelled_login_releases_waiters_without_stalling(api, cancel_owner):
+    entered = asyncio.Event()
+    release = asyncio.Event()
+
+    async def login():
+        entered.set()
+        await release.wait()
+
+    api._async_login = AsyncMock(side_effect=login)
+    owner = asyncio.create_task(api.async_login())
+    await entered.wait()
+    waiter = asyncio.create_task(api.async_login())
+    await asyncio.sleep(0)
+    cancelled = owner if cancel_owner else waiter
+    cancelled.cancel()
+    with pytest.raises(asyncio.CancelledError):
+        async with asyncio.timeout(1):
+            await asyncio.shield(cancelled)
+    if cancel_owner:
+        with pytest.raises(asyncio.CancelledError):
+            async with asyncio.timeout(1):
+                await asyncio.shield(waiter)
+    else:
+        release.set()
+        async with asyncio.timeout(1):
+            await asyncio.shield(owner)
+    assert api._login_future is None
+    api._async_login.assert_awaited_once()
 
 
 @pytest.fixture
@@ -195,6 +228,26 @@ async def test_async_list_devices_403_relogs_in(api, mock_session):
     assert len(login_posts) == 1
     assert login_posts[0][1]["form"] == "login"
     _assert_authenticated(api)
+
+
+def test_http_status_errors_drop_request_details():
+    from custom_components.tplink_deco.api import _raise_for_http_status
+
+    response = MagicMock()
+    request = MagicMock(real_url="https://example.test/;stok=private-session")
+    response.raise_for_status.side_effect = aiohttp.ClientResponseError(
+        request_info=request,
+        history=(),
+        status=403,
+        message="private-server-message",
+        headers={"Set-Cookie": "private-cookie"},
+    )
+    with pytest.raises(aiohttp.ClientResponseError) as caught:
+        _raise_for_http_status(response)
+    assert caught.value.status == 403
+    assert str(caught.value) == "HTTP 403"
+    assert "private-" not in repr(caught.value)
+    assert caught.value.__suppress_context__
 
 
 def _authenticate_outer(api):
@@ -445,6 +498,7 @@ async def test_authenticated_http_500_retains_auth_session(api, mock_session, ca
     assert api._stok == saved_stok
     assert api._cookie == saved_cookie
     assert api._seq is not None
-    assert "HTTP 500 (Internal Server Error)" in caplog.text
+    assert "List Clients server response error: HTTP 500" in caplog.text
+    assert "Internal Server Error" not in caplog.text
     assert saved_stok not in caplog.text
     assert ";stok=" not in caplog.text
