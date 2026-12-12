@@ -99,8 +99,10 @@ async def test_unload_cleans_up_after_platforms_unload():
     wireless = _coordinator("wireless", events)
     deco.api.async_logout = AsyncMock(side_effect=lambda: events.append("logout"))
 
-    async def unload_platform(_entry, _platform):
-        events.append("platform_unload")
+    async def unload_platforms(target, platforms):
+        assert target is entry
+        assert platforms == PLATFORMS
+        events.append("platforms_unload")
         return True
 
     hass = MagicMock()
@@ -114,13 +116,11 @@ async def test_unload_cleans_up_after_platforms_unload():
             }
         }
     }
-    hass.config_entries.async_forward_entry_unload = AsyncMock(
-        side_effect=unload_platform
-    )
+    hass.config_entries.async_unload_platforms = AsyncMock(side_effect=unload_platforms)
 
     assert await async_unload_entry(hass, entry) is True
     assert events == [
-        *(["platform_unload"] * len(PLATFORMS)),
+        "platforms_unload",
         "deco_shutdown",
         "clients_shutdown",
         "mobile_shutdown",
@@ -151,7 +151,7 @@ async def test_failed_platform_unload_keeps_runtime_and_session():
     }
     hass = MagicMock()
     hass.data = {DOMAIN: {entry.entry_id: entry_data}}
-    hass.config_entries.async_forward_entry_unload = AsyncMock(return_value=False)
+    hass.config_entries.async_unload_platforms = AsyncMock(return_value=False)
 
     assert await async_unload_entry(hass, entry) is False
     assert hass.data[DOMAIN][entry.entry_id] is entry_data

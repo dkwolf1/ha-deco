@@ -650,7 +650,7 @@ async def test_entries_forward_independently_and_unload_separately(send):
     apis = {}
     hass = MagicMock()
     hass.data = {DOMAIN: {}}
-    hass.config_entries.async_forward_entry_unload = AsyncMock(return_value=True)
+    hass.config_entries.async_unload_platforms = AsyncMock(return_value=True)
     entries = {}
     with (
         patch.object(syslog_forwarder, "Store", side_effect=store_for),

@@ -199,7 +199,7 @@ def _pin_change(before, after):
     return "pin_added" if after else "no_pin"
 
 
-def _get_scan_interval(data: dict[str:Any]) -> str:
+def _get_scan_interval(data: dict[str, Any]) -> str:
     scan_interval = data.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL)
     try:
         scan_interval = int(scan_interval)
@@ -212,14 +212,14 @@ def _get_scan_interval(data: dict[str:Any]) -> str:
     return str(scan_interval)
 
 
-def _normalize_intervals(data: dict[str:Any]) -> None:
+def _normalize_intervals(data: dict[str, Any]) -> None:
     if CONF_SCAN_INTERVAL in data:
         data[CONF_SCAN_INTERVAL] = int(data[CONF_SCAN_INTERVAL])
     if CONF_DEVICE_LIST_INTERVAL in data:
         data[CONF_DEVICE_LIST_INTERVAL] = int(data[CONF_DEVICE_LIST_INTERVAL])
 
 
-def _validate_intervals(data: dict[str:Any]) -> dict[str, str]:
+def _validate_intervals(data: dict[str, Any]) -> dict[str, str]:
     """Keep the disjoint interval constraint out of the serialized schema."""
     interval = data.get(CONF_DEVICE_LIST_INTERVAL)
     if interval is not None and interval != 0 and interval < 10:
@@ -227,7 +227,7 @@ def _validate_intervals(data: dict[str:Any]) -> dict[str, str]:
     return {}
 
 
-def _get_auth_schema(data: dict[str:Any]):
+def _get_auth_schema(data: dict[str, Any]):
     if data is None:
         data = {}
     return {
@@ -265,7 +265,7 @@ def _validate_tls_settings(data, original=None):
     return {}
 
 
-def _get_schema(data: dict[str:Any], *, wifi_options: bool = False):
+def _get_schema(data: dict[str, Any], *, wifi_options: bool = False):
     if data is None:
         data = {}
     auth = _get_auth_schema(data)
@@ -460,7 +460,7 @@ def _wifi_host(data) -> str | None:
         return None
 
 
-def _validate_syslog(data: dict[str:Any]) -> dict[str, str]:
+def _validate_syslog(data: dict[str, Any]) -> dict[str, str]:
     """Require a syslog host when forwarding is enabled."""
     if data.get(CONF_SYSLOG_ENABLED) and not data.get(CONF_SYSLOG_HOST):
         return {CONF_SYSLOG_HOST: "syslog_host_required"}
@@ -468,7 +468,7 @@ def _validate_syslog(data: dict[str:Any]) -> dict[str, str]:
 
 
 # We need to make sure the optional keys are set so that they get updated in update_listener async_update_entry() call
-def _ensure_user_input_optionals(data: dict[str:Any]) -> None:
+def _ensure_user_input_optionals(data: dict[str, Any]) -> None:
     for key in [
         CONF_CLIENT_PREFIX,
         CONF_CLIENT_POSTFIX,
@@ -480,7 +480,7 @@ def _ensure_user_input_optionals(data: dict[str:Any]) -> None:
             data[key] = ""
 
 
-async def _async_test_credentials(hass: HomeAssistant, data: dict[str:Any]):
+async def _async_test_credentials(hass: HomeAssistant, data: dict[str, Any]):
     """Return true if credentials is valid."""
     try:
         coordinators = await async_create_and_refresh_coordinators(

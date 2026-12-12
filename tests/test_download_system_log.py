@@ -7,6 +7,7 @@ from unittest.mock import AsyncMock
 from unittest.mock import MagicMock
 
 from homeassistant.config_entries import ConfigEntryState
+from homeassistant.core import Context
 from homeassistant.exceptions import ServiceValidationError
 import pytest
 import pytest_asyncio
@@ -25,7 +26,7 @@ class FakeServices:
         self.handlers = {}
 
     def async_register(
-        self, domain, service, handler, schema, supports_response, **kwargs
+        self, domain, service, handler, schema=None, supports_response=None, **kwargs
     ):
         self.handlers[(domain, service)] = (handler, schema)
 
@@ -35,15 +36,19 @@ class FakeServices:
     def has_service(self, domain, service):
         return (domain, service) in self.handlers
 
-    async def async_call(self, domain, service, data):
+    async def async_call(self, domain, service, data, context=None):
         handler, schema = self.handlers[(domain, service)]
-        return await handler(SimpleNamespace(data=schema(data)))
+        return await handler(
+            SimpleNamespace(
+                data=schema(data), context=context or Context(), service=service
+            )
+        )
 
 
 class FakeConfigEntries:
     def __init__(self, entries):
         self.entries = {entry.entry_id: entry for entry in entries}
-        self.async_forward_entry_unload = AsyncMock(return_value=True)
+        self.async_unload_platforms = AsyncMock(return_value=True)
 
     def async_entries(self, domain):
         return [entry for entry in self.entries.values() if entry.domain == domain]
@@ -96,6 +101,10 @@ async def hass(tmp_path):
         config=SimpleNamespace(path=lambda *parts: str(tmp_path.joinpath(*parts))),
         config_entries=FakeConfigEntries(entries),
         services=FakeServices(),
+        auth=SimpleNamespace(
+            async_get_user=AsyncMock(return_value=SimpleNamespace(is_admin=False))
+        ),
+        async_run_hass_job=lambda job, call: job.target(call),
         async_add_executor_job=_run_executor_job,
     )
     assert await async_setup(hass, {}) is True
@@ -114,6 +123,38 @@ async def _unload(hass, entry_id):
     entry = hass.config_entries.entries[entry_id]
     assert await async_unload_entry(hass, entry) is True
     entry.state = ConfigEntryState.NOT_LOADED
+
+
+@pytest.mark.asyncio
+async def test_polling_actions_stay_scoped_after_unload(hass):
+    domain = hass.data[DOMAIN]
+    first = domain["first"][COORDINATOR_DECOS_KEY]
+    second = domain["second"][COORDINATOR_DECOS_KEY]
+    first.paused = second.paused = False
+    second.async_request_refresh = AsyncMock()
+    with pytest.raises(ServiceValidationError, match="config_entry_id"):
+        await hass.services.async_call(DOMAIN, "pause_polling", {})
+    await hass.services.async_call(
+        DOMAIN, "pause_polling", {"config_entry_id": "second"}
+    )
+    assert second.paused and not first.paused
+    await _unload(hass, "first")
+    await hass.services.async_call(DOMAIN, "resume_polling", {})
+    assert not second.paused
+    second.async_request_refresh.assert_awaited_once()
+
+
+@pytest.mark.asyncio
+async def test_log_download_does_not_add_an_admin_requirement(hass):
+    result = await hass.services.async_call(
+        DOMAIN,
+        SERVICE_DOWNLOAD_SYSTEM_LOG,
+        {"config_entry_id": "first"},
+        context=Context(user_id="member"),
+    )
+    assert result["line_count"] == 1
+    _api(hass, "first").async_get_system_log.assert_awaited_once()
+    hass.auth.async_get_user.assert_not_awaited()
 
 
 @pytest.mark.asyncio

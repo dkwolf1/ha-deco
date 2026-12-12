@@ -5,11 +5,9 @@ For more details about this integration, please refer to
 https://github.com/dkwolf1/ha-deco
 """
 
-import asyncio
 from datetime import timedelta
 import logging
 from typing import Any
-from typing import cast
 
 from homeassistant.components.device_tracker.const import (
     DOMAIN as DEVICE_TRACKER_DOMAIN,
@@ -17,19 +15,15 @@ from homeassistant.components.device_tracker.const import (
 from homeassistant.components.device_tracker.const import CONF_CONSIDER_HOME
 from homeassistant.components.device_tracker.const import CONF_SCAN_INTERVAL
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import ATTR_DEVICE_ID
 from homeassistant.const import CONF_HOST
 from homeassistant.const import CONF_PASSWORD
 from homeassistant.const import CONF_USERNAME
 from homeassistant.core import HomeAssistant
-from homeassistant.core import ServiceCall
-from homeassistant.helpers import device_registry
 from homeassistant.helpers import entity_registry
 from homeassistant.helpers import restore_state
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 import homeassistant.helpers.config_validation as cv
 from homeassistant.helpers.device_registry import DeviceEntry
-import voluptuous as vol
 
 from .api import TplinkDecoApi
 from .api import normalize_name
@@ -67,9 +61,6 @@ from .const import DEVICE_TYPE_DECO
 from .const import DOMAIN
 from .const import MESH_HEALTH_KEY
 from .const import PLATFORMS
-from .const import SERVICE_PAUSE_POLLING
-from .const import SERVICE_REBOOT_DECO
-from .const import SERVICE_RESUME_POLLING
 from .const import SYSLOG_FORWARDER_KEY
 from .const import WIFI_OPTIMIZATION_KEY
 from .coordinator import TpLinkDeco
@@ -98,29 +89,21 @@ async def async_setup(hass: HomeAssistant, config: dict) -> bool:
 
 
 def _remove_discovered_decos_from_clients(
-    client_data: dict[str:TpLinkDecoClient], deco_data: TpLinkDecoData
+    client_data: dict[str, TpLinkDecoClient], deco_data: TpLinkDecoData
 ) -> None:
     """Remove provisional clients identified as Decos by the first refresh."""
     for deco_mac in deco_data.decos:
         client_data.pop(deco_mac, None)
 
 
-def deco_mac_from_identifiers(identifiers) -> str | None:
-    """Return the Deco MAC of a device from its registry identifiers."""
-    return next(
-        (identifier[1] for identifier in identifiers if identifier[0] == DOMAIN),
-        None,
-    )
-
-
 async def async_create_and_refresh_coordinators(
     hass: HomeAssistant,
-    config_data: dict[str:Any],
+    config_data: dict[str, Any],
     config_entry: ConfigEntry = None,
     consider_home_seconds=1,
     update_interval: timedelta = None,
     deco_data: TpLinkDecoData = None,
-    client_data: dict[str:TpLinkDecoClient] = None,
+    client_data: dict[str, TpLinkDecoClient] = None,
 ):
     host = config_data.get(CONF_HOST)
     username = config_data.get(CONF_USERNAME)
@@ -250,42 +233,6 @@ async def async_create_config_data(hass: HomeAssistant, config_entry: ConfigEntr
     )
 
 
-async def async_pause_polling(hass: HomeAssistant, config_entry: ConfigEntry) -> None:
-    """Pause Deco polling."""
-    coordinator_decos = hass.data[DOMAIN][config_entry.entry_id][COORDINATOR_DECOS_KEY]
-
-    if coordinator_decos.paused:
-        _LOGGER.info("TP-Link Deco polling is already paused")
-        return
-
-    coordinator_decos.paused = True
-    _LOGGER.info("TP-Link Deco polling paused")
-
-
-async def async_resume_polling(hass: HomeAssistant, config_entry: ConfigEntry) -> None:
-    """Resume Deco polling."""
-    coordinator_decos = hass.data[DOMAIN][config_entry.entry_id][COORDINATOR_DECOS_KEY]
-
-    if not coordinator_decos.paused:
-        _LOGGER.info("TP-Link Deco polling is already running")
-        return
-
-    coordinator_decos.paused = False
-    _LOGGER.info("TP-Link Deco polling resumed")
-    await coordinator_decos.async_request_refresh()
-    coordinator_wireless = hass.data[DOMAIN][config_entry.entry_id].get(
-        COORDINATOR_WIRELESS_KEY
-    )
-    if coordinator_wireless is not None:
-        coordinator_wireless.reset_retry()
-        await coordinator_wireless.async_request_refresh()
-    mobile_coordinator = hass.data[DOMAIN][config_entry.entry_id].get(
-        COORDINATOR_MOBILE_KEY
-    )
-    if mobile_coordinator is not None:
-        await mobile_coordinator.async_request_refresh()
-
-
 async def async_setup_entry(hass: HomeAssistant, config_entry: ConfigEntry):
     """Set up this integration using UI."""
     _LOGGER.debug("async_setup_entry: Config entry %s", config_entry.entry_id)
@@ -348,53 +295,6 @@ async def async_setup_entry(hass: HomeAssistant, config_entry: ConfigEntry):
     if syslog_forwarder is not None:
         data[SYSLOG_FORWARDER_KEY] = syslog_forwarder
 
-    async def async_reboot_deco(service: ServiceCall) -> None:
-        dr = device_registry.async_get(hass=hass)
-        device_ids = cast([str], service.data.get(ATTR_DEVICE_ID))
-        macs = []
-        for device_id in device_ids:
-            device = dr.async_get(device_id)
-            if device is None:
-                raise Exception(f"Device ID {device_id} is not a TP-Link Deco device")
-            mac = deco_mac_from_identifiers(device.identifiers)
-            if mac is None:
-                raise Exception(
-                    f"Device ID {device_id} does not have {DOMAIN} MAC identifier"
-                )
-            macs.append(mac)
-        await deco_coordinator.api.async_reboot_decos(macs)
-
-    hass.services.async_register(
-        DOMAIN,
-        SERVICE_REBOOT_DECO,
-        async_reboot_deco,
-        schema=vol.Schema(
-            {
-                vol.Required(ATTR_DEVICE_ID): vol.All(cv.ensure_list(str), [str]),
-            }
-        ),
-    )
-
-    async def handle_pause_polling(service: ServiceCall) -> None:
-        """Handle pause polling service."""
-        await async_pause_polling(hass, config_entry)
-
-    async def handle_resume_polling(service: ServiceCall) -> None:
-        """Handle resume polling service."""
-        await async_resume_polling(hass, config_entry)
-
-    hass.services.async_register(
-        DOMAIN,
-        SERVICE_PAUSE_POLLING,
-        handle_pause_polling,
-    )
-
-    hass.services.async_register(
-        DOMAIN,
-        SERVICE_RESUME_POLLING,
-        handle_resume_polling,
-    )
-
     config_entry.async_on_unload(config_entry.add_update_listener(update_listener))
 
     return True
@@ -419,14 +319,7 @@ async def async_unload_entry(hass: HomeAssistant, config_entry: ConfigEntry) -> 
     mobile_coordinator = data.get(COORDINATOR_MOBILE_KEY)
     wireless_coordinator = data.get(COORDINATOR_WIRELESS_KEY)
 
-    unloaded = all(
-        await asyncio.gather(
-            *[
-                hass.config_entries.async_forward_entry_unload(config_entry, platform)
-                for platform in PLATFORMS
-            ]
-        )
-    )
+    unloaded = await hass.config_entries.async_unload_platforms(config_entry, PLATFORMS)
 
     if not unloaded:
         return False
@@ -452,8 +345,6 @@ async def async_unload_entry(hass: HomeAssistant, config_entry: ConfigEntry) -> 
         await deco_coordinator.api.async_logout()
 
     hass.data[DOMAIN].pop(config_entry.entry_id, None)
-    hass.services.async_remove(DOMAIN, SERVICE_PAUSE_POLLING)
-    hass.services.async_remove(DOMAIN, SERVICE_RESUME_POLLING)
 
     return True
 

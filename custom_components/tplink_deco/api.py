@@ -52,6 +52,23 @@ _LOGGER: logging.Logger = logging.getLogger(__name__)
 LEGACY_ERROR_DECODING_PATTERN = re.compile(r"^<Error Decoding (.*)>$")
 
 
+class _DecoHttpStatusError(aiohttp.ClientResponseError):
+    """Keep the HTTP status without a session URL, headers, or reason text."""
+
+    def __init__(self, status: int) -> None:
+        super().__init__(request_info=None, history=(), status=status)
+
+    def __str__(self) -> str:
+        return f"HTTP {self.status}"
+
+
+def _raise_for_http_status(response: aiohttp.ClientResponse) -> None:
+    try:
+        response.raise_for_status()
+    except aiohttp.ClientResponseError as err:
+        raise _DecoHttpStatusError(err.status) from None
+
+
 def _decode_system_log(body: bytes) -> str:
     """Decode firmware-dependent snapshots without extracting files to disk."""
     if body.startswith(b"\x1f\x8b"):
@@ -445,7 +462,7 @@ class TplinkDecoApi:
                     data=form,
                     cookies=cookies,
                 )
-                response.raise_for_status()
+                _raise_for_http_status(response)
                 if response.content_type == "text/plain":
                     body = await response.read()
                     return await asyncio.to_thread(_decode_system_log, body)
@@ -734,22 +751,23 @@ class TplinkDecoApi:
 
     async def async_login(self):
         if self._login_future is not None:
-            await self._login_future
+            await asyncio.shield(self._login_future)
             return
 
         self._login_future = asyncio.get_running_loop().create_future()
         try:
             await self._async_login()
             self._login_future.set_result(True)
+        except asyncio.CancelledError:
+            self._login_future.cancel()
+            raise
         except Exception as err:
             self._login_future.set_exception(err)
-            raise err
+            raise
         finally:
-            # Await future to suppress future exception was never retrieved error
-            try:
-                await self._login_future
-            except Exception:
-                pass
+            # Retrieve the error even when no other request is waiting for login.
+            if self._login_future.done() and not self._login_future.cancelled():
+                self._login_future.exception()
             self._login_future = None
 
     async def _async_login(self):
@@ -892,7 +910,7 @@ class TplinkDecoApi:
         response = await self._async_outer_post({"code": 7, "asyn": 1})
         challenge_text = await response.text()
         if response.status != 401:
-            response.raise_for_status()
+            _raise_for_http_status(response)
         challenge = challenge_text.rstrip("\r\n").split("\r\n")
         if len(challenge) < 5:
             challenge = challenge_text.rstrip("\r\n").splitlines()
@@ -901,13 +919,13 @@ class TplinkDecoApi:
 
         response = await self._async_outer_post({"code": 16, "asyn": 0}, data="enable")
         enable_text = await response.text()
-        response.raise_for_status()
+        _raise_for_http_status(response)
         if not enable_text.startswith("00000"):
             raise UnexpectedApiException("Could not enable outer session encryption")
 
         response = await self._async_outer_post({"code": 16, "asyn": 0}, data="get")
         key_text = await response.text()
-        response.raise_for_status()
+        _raise_for_http_status(response)
         key_data = key_text.rstrip("\r\n").split("\r\n")
         if len(key_data) < 4:
             key_data = key_text.rstrip("\r\n").splitlines()
@@ -951,7 +969,7 @@ class TplinkDecoApi:
             data=f"set {encoded_aes_key}",
         )
         set_text = await response.text()
-        response.raise_for_status()
+        _raise_for_http_status(response)
         if not set_text.startswith("00000"):
             self._clear_outer_auth()
             raise UnexpectedApiException("Could not install outer session AES key")
@@ -995,7 +1013,7 @@ class TplinkDecoApi:
         self,
         context: str,
         url: str,
-        params: dict[str:Any],
+        params: dict[str, Any],
         data: Any,
     ) -> dict:
         authenticated_request = self._outer_id is not None or (
@@ -1030,7 +1048,7 @@ class TplinkDecoApi:
                     headers=headers,
                     cookies=request_cookies,  # Gebruik de cookies parameter
                 )
-                response.raise_for_status()
+                _raise_for_http_status(response)
 
                 # Some Deco firmwares 307-redirect every http:// request to
                 # https:// on the same host. aiohttp >= 3.14 (HA 2026.7+)
@@ -1118,10 +1136,9 @@ class TplinkDecoApi:
             is_client_list = params is not None and params.get("form") == "client_list"
             if err.status >= 500 and is_client_list:
                 _LOGGER.debug(
-                    "%s server response error: HTTP %s (%s)",
+                    "%s server response error: HTTP %s",
                     context,
                     err.status,
-                    err.message,
                 )
             else:
                 _LOGGER.error(

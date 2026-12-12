@@ -12,11 +12,13 @@ import aiohttp
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.const import ATTR_CONFIG_ENTRY_ID
+from homeassistant.const import ATTR_DEVICE_ID
 from homeassistant.core import HomeAssistant
 from homeassistant.core import ServiceCall
 from homeassistant.core import ServiceResponse
 from homeassistant.core import SupportsResponse
 from homeassistant.exceptions import ServiceValidationError
+from homeassistant.helpers import device_registry
 import homeassistant.helpers.config_validation as cv
 from homeassistant.helpers.service import async_register_admin_service
 from homeassistant.util import dt as dt_util
@@ -25,15 +27,21 @@ import voluptuous as vol
 from .const import CLIENT_BLOCK_CONTROLS_KEY
 from .const import COORDINATOR_CLIENTS_KEY
 from .const import COORDINATOR_DECOS_KEY
+from .const import COORDINATOR_MOBILE_KEY
+from .const import COORDINATOR_WIRELESS_KEY
 from .const import DOMAIN
 from .const import MESH_HEALTH_KEY
 from .const import SERVICE_CHECK_MESH_HEALTH
 from .const import SERVICE_DOWNLOAD_SYSTEM_LOG
 from .const import SERVICE_OPTIMIZE_WIFI
+from .const import SERVICE_PAUSE_POLLING
+from .const import SERVICE_REBOOT_DECO
 from .const import SERVICE_RENAME_CLIENT
+from .const import SERVICE_RESUME_POLLING
 from .const import SERVICE_SCAN_WIFI
 from .const import SERVICE_SET_CLIENT_BLOCKED
 from .const import WIFI_OPTIMIZATION_KEY
+from .device import deco_mac_from_identifiers
 from .exceptions import EmptyDataException
 from .exceptions import ForbiddenException
 from .exceptions import LoginForbiddenException
@@ -157,6 +165,55 @@ def _write_text(path: str, text: str) -> None:
 
 
 def async_setup_services(hass: HomeAssistant) -> None:
+    async def async_set_polling(call: ServiceCall) -> None:
+        entry = async_get_target_entry(hass, call.data.get(ATTR_CONFIG_ENTRY_ID))
+        data = hass.data[DOMAIN][entry.entry_id]
+        coordinator = data[COORDINATOR_DECOS_KEY]
+        paused = call.service == SERVICE_PAUSE_POLLING
+        if coordinator.paused == paused:
+            return
+        coordinator.paused = paused
+        if paused:
+            return
+        await coordinator.async_request_refresh()
+        if (wireless := data.get(COORDINATOR_WIRELESS_KEY)) is not None:
+            wireless.reset_retry()
+            await wireless.async_request_refresh()
+        if (mobile := data.get(COORDINATOR_MOBILE_KEY)) is not None:
+            await mobile.async_request_refresh()
+
+    async def async_reboot_deco(call: ServiceCall) -> None:
+        registry = device_registry.async_get(hass)
+        entries = {
+            entry.entry_id: data[COORDINATOR_DECOS_KEY]
+            for entry in hass.config_entries.async_entries(DOMAIN)
+            if entry.state is ConfigEntryState.LOADED
+            and (data := hass.data.get(DOMAIN, {}).get(entry.entry_id)) is not None
+        }
+        targets = set()
+        macs = []
+        for device_id in call.data[ATTR_DEVICE_ID]:
+            device = registry.async_get(device_id)
+            mac = deco_mac_from_identifiers(device.identifiers) if device else None
+            owners = (
+                {
+                    entry_id
+                    for entry_id in device.config_entries & entries.keys()
+                    if mac in entries[entry_id].data.decos
+                }
+                if mac
+                else set()
+            )
+            if len(owners) != 1:
+                raise ServiceValidationError(
+                    "Select known Deco nodes in one loaded mesh"
+                )
+            targets.update(owners)
+            macs.append(mac)
+        if len(targets) != 1:
+            raise ServiceValidationError("Select Deco nodes from the same mesh")
+        await entries[targets.pop()].api.async_reboot_decos(list(dict.fromkeys(macs)))
+
     async def async_check_mesh_health(call: ServiceCall) -> ServiceResponse:
         entry = async_get_target_entry(hass, call.data.get(ATTR_CONFIG_ENTRY_ID))
         return await hass.data[DOMAIN][entry.entry_id][MESH_HEALTH_KEY].async_check()
@@ -241,6 +298,25 @@ def async_setup_services(hass: HomeAssistant) -> None:
         _LOGGER.info("Saved %d Deco system log lines to %s", line_count, path)
         return {"path": path, "line_count": line_count}
 
+    for service in (SERVICE_PAUSE_POLLING, SERVICE_RESUME_POLLING):
+        hass.services.async_register(
+            DOMAIN,
+            service,
+            async_set_polling,
+            schema=vol.Schema({vol.Optional(ATTR_CONFIG_ENTRY_ID): cv.string}),
+        )
+    hass.services.async_register(
+        DOMAIN,
+        SERVICE_REBOOT_DECO,
+        async_reboot_deco,
+        schema=vol.Schema(
+            {
+                vol.Required(ATTR_DEVICE_ID): vol.All(
+                    cv.ensure_list, [cv.string], vol.Length(min=1)
+                )
+            }
+        ),
+    )
     hass.services.async_register(
         DOMAIN,
         SERVICE_CHECK_MESH_HEALTH,

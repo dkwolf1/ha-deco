@@ -8,6 +8,14 @@ from .const import DOMAIN
 from .coordinator import TpLinkDeco
 
 
+def deco_mac_from_identifiers(identifiers) -> str | None:
+    """Return the Deco MAC of a device from its registry identifiers."""
+    return next(
+        (identifier[1] for identifier in identifiers if identifier[0] == DOMAIN),
+        None,
+    )
+
+
 def deco_backhaul_type(deco: TpLinkDeco) -> str | None:
     """Return the reported connection type without inferring the backhaul."""
     value = deco.connection_type
