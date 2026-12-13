@@ -150,30 +150,9 @@ lists data parameters and runnable examples.
 
 ### Schedule Wi-Fi scans and optimization
 
-Enable the experimental Wi-Fi controls and **Allow Wi-Fi scans and
-optimization via automations** for the entry first. Start with a scan-only
-test. Optimization may briefly disconnect Wi-Fi. The manual optimization
-button still requires administrator confirmation. Some firmware does not
-report a completed scan and will not issue an optimization ID.
-
-```yaml
-sequence:
-  - action: tplink_deco.scan_wifi
-    data:
-      config_entry_id: YOUR_DECO_CONFIG_ENTRY_ID
-    response_variable: deco_scan
-  - condition: template
-    value_template: "{{ deco_scan.can_optimize }}"
-  - action: tplink_deco.optimize_wifi
-    data:
-      config_entry_id: YOUR_DECO_CONFIG_ENTRY_ID
-      scan_id: "{{ deco_scan.scan_id }}"
-```
-
-See the [automation guide](https://github.com/dkwolf1/ha-deco/wiki/Configuration#wifi-scan-and-optimization-automations).
-The [compatibility table](https://github.com/dkwolf1/ha-deco/wiki/Supported-Devices-and-Firmware#experimental-wi-fi-controls)
-documents the X50 tests and the community's XE75 and XE75 Pro manual
-optimization reports. Optional features are not guaranteed on all firmware.
+See the [Wi-Fi automation blueprint and YAML example](https://github.com/dkwolf1/ha-deco/wiki/Configuration#import-the-wi-fi-optimization-blueprint)
+for scheduled scans, optional optimization, and channel-change notifications.
+Optimization can briefly disconnect Wi-Fi.
 
 ### Check mesh health
 
