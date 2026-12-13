@@ -1,0 +1,145 @@
+blueprint:
+  name: TP-Link Deco - Scheduled Wi-Fi scan and optimization
+  description: >-
+    Scan a Deco mesh on selected days. By default this only scans. If enabled,
+    optimization applies a confirmed recommendation and may briefly disconnect
+    Wi-Fi. Requires ha-deco 4.4.0 or later, compatible firmware, and permission
+    for Wi-Fi scans and optimization via automations in the integration options.
+  domain: automation
+  source_url: https://github.com/dkwolf1/ha-deco/blob/main/blueprints/automation/scheduled_wifi_optimization.yaml
+  homeassistant:
+    min_version: "2025.12.0"
+  input:
+    deco_entry:
+      name: Deco mesh
+      selector:
+        config_entry:
+          integration: tplink_deco
+    scan_days:
+      name: Scan days
+      description: An empty selection disables scheduled scans.
+      default: [mon, thu]
+      selector:
+        select:
+          multiple: true
+          options:
+            - { label: Monday, value: mon }
+            - { label: Tuesday, value: tue }
+            - { label: Wednesday, value: wed }
+            - { label: Thursday, value: thu }
+            - { label: Friday, value: fri }
+            - { label: Saturday, value: sat }
+            - { label: Sunday, value: sun }
+    scan_time:
+      name: Scan time
+      default: "04:00:00"
+      selector:
+        time:
+    optimize_when_recommended:
+      name: Apply confirmed recommendations
+      description: Leave off for scan-only mode. Applying a recommendation may briefly interrupt Wi-Fi.
+      default: false
+      selector:
+        boolean:
+    channel_24:
+      name: 2.4 GHz channel sensor
+      description: Optional. Select the channel sensor for this Deco mesh, not the channel-width sensor.
+      default: ""
+      selector:
+        entity:
+          filter:
+            - integration: tplink_deco
+              domain: sensor
+    channel_5:
+      name: 5 GHz channel sensor
+      description: Optional. Select the channel sensor for this Deco mesh, not the channel-width sensor.
+      default: ""
+      selector:
+        entity:
+          filter:
+            - integration: tplink_deco
+              domain: sensor
+    notification_actions:
+      name: Notification actions
+      description: >-
+        Optional. Runs only after an acknowledged optimization and a measured
+        change. In your notification, use {{ deco_notification_title }} as the
+        title and {{ deco_notification_message }} as the message.
+      default: []
+      selector:
+        action:
+
+mode: single
+
+variables:
+  deco: !input deco_entry
+  selected_days: !input scan_days
+  optimize: !input optimize_when_recommended
+  channel_24: !input channel_24
+  channel_5: !input channel_5
+
+triggers:
+  - trigger: time
+    at: !input scan_time
+
+conditions:
+  - condition: template
+    value_template: "{{ ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'][now().weekday()] in selected_days }}"
+
+actions:
+  - variables:
+      measure_24: "{{ channel_24 != '' and config_entry_id(channel_24) == deco }}"
+      measure_5: "{{ channel_5 != '' and config_entry_id(channel_5) == deco }}"
+  - if:
+      - condition: template
+        value_template: "{{ optimize and (measure_24 or measure_5) }}"
+    then:
+      - action: homeassistant.update_entity
+        target:
+          entity_id: "{{ channel_24 if measure_24 else channel_5 }}"
+  - variables:
+      before: >-
+        {{ [states(channel_24) | int(-1) if measure_24 else -1,
+            state_attr(channel_24, 'channel_width_mhz') | int(-1) if measure_24 else -1,
+            states(channel_5) | int(-1) if measure_5 else -1,
+            state_attr(channel_5, 'channel_width_mhz') | int(-1) if measure_5 else -1] }}
+  - action: tplink_deco.scan_wifi
+    data:
+      config_entry_id: !input deco_entry
+    response_variable: scan
+  - condition: template
+    value_template: "{{ optimize and scan.get('can_optimize') == true and scan.get('scan_id') }}"
+  - action: tplink_deco.optimize_wifi
+    data:
+      config_entry_id: !input deco_entry
+      scan_id: "{{ scan.scan_id }}"
+    response_variable: result
+  - condition: template
+    value_template: >-
+      {{ result.get('outcome') == 'advice_cleared'
+         and result.get('acknowledged') == true }}
+  - variables:
+      after: >-
+        {{ [states(channel_24) | int(-1) if measure_24 else -1,
+            state_attr(channel_24, 'channel_width_mhz') | int(-1) if measure_24 else -1,
+            states(channel_5) | int(-1) if measure_5 else -1,
+            state_attr(channel_5, 'channel_width_mhz') | int(-1) if measure_5 else -1] }}
+  - condition: template
+    value_template: >-
+      {% set ns = namespace(changed=false) %}
+      {% for old, new in zip(before, after) %}
+        {% if old > 0 and new > 0 and old != new %}
+          {% set ns.changed = true %}
+        {% endif %}
+      {% endfor %}
+      {{ ns.changed }}
+  - variables:
+      deco_notification_title: Deco Wi-Fi optimized
+      deco_notification_message: |-
+        {% macro show(value) -%}
+          {{ value if value > 0 else 'unknown' }}
+        {%- endmacro %}
+        Deco advice: optimization recommended to optimal.
+        2.4 GHz: channel {{ show(before[0]) }} to {{ show(after[0]) }}, width {{ show(before[1]) }} to {{ show(after[1]) }} MHz.
+        5 GHz: channel {{ show(before[2]) }} to {{ show(after[2]) }}, width {{ show(before[3]) }} to {{ show(after[3]) }} MHz.
+  - sequence: !input notification_actions
