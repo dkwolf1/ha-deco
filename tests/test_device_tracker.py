@@ -10,6 +10,7 @@ from custom_components.tplink_deco import device_tracker
 from custom_components.tplink_deco.const import ATTR_CONNECTION_TYPE
 from custom_components.tplink_deco.const import ATTR_DECO_DEVICE
 from custom_components.tplink_deco.const import ATTR_DECO_MAC
+from custom_components.tplink_deco.const import ATTR_UPLINK_SOURCE
 from custom_components.tplink_deco.const import CONF_CLIENT_POSTFIX
 from custom_components.tplink_deco.const import CONF_CLIENT_PREFIX
 from custom_components.tplink_deco.const import CONF_DECO_POSTFIX
@@ -95,6 +96,44 @@ def test_explicit_uplink_takes_priority_and_works_on_ethernet():
     assert _topology(main, parent, child).uplinks == {child.mac: parent.mac}
     child.parent_device_id = None
     assert _topology(main, parent, child).uplinks == {}
+
+
+def test_manual_uplink_only_fills_unreported_wired_links_and_labels_source():
+    main = _node(1, "Main", role="master", device_id="main")
+    parent = _node(2, "Hallway", connection_type=["wired"], device_id="hall")
+    garage = _node(3, "Garage", parent_device_id="hall", connection_type=["band5"])
+    decos = {n.mac: n for n in (main, parent, garage)}
+    manual = {parent.mac: main.mac, garage.mac: main.mac}
+    coordinator = MagicMock(data=TpLinkDecoData(main, decos, manual))
+    hall_tracker = device_tracker.TplinkDecoDeviceTracker(coordinator, parent, "", "")
+    garage_tracker = device_tracker.TplinkDecoDeviceTracker(coordinator, garage, "", "")
+    assert hall_tracker.extra_state_attributes[ATTR_DECO_MAC] == main.mac
+    assert hall_tracker.extra_state_attributes[ATTR_UPLINK_SOURCE] == "manual"
+    assert garage_tracker.extra_state_attributes[ATTR_DECO_MAC] == parent.mac
+    assert garage_tracker.extra_state_attributes[ATTR_UPLINK_SOURCE] == "reported"
+
+    parent.parent_device_id = "main"
+    coordinator.data = TpLinkDecoData(main, decos, {parent.mac: garage.mac})
+    assert hall_tracker.extra_state_attributes[ATTR_UPLINK_SOURCE] == "reported"
+    assert hall_tracker.extra_state_attributes[ATTR_DECO_MAC] == main.mac
+
+    parent.parent_device_id = None
+    main.online = False
+    coordinator.data = TpLinkDecoData(main, decos, manual)
+    assert ATTR_DECO_MAC not in hall_tracker.extra_state_attributes
+    assert ATTR_UPLINK_SOURCE not in hall_tracker.extra_state_attributes
+
+
+def test_manual_uplink_does_not_create_cycles_or_attach_wireless_nodes():
+    first = _node(1, "First", device_id="first", connection_type=["lan"])
+    second = _node(2, "Second", parent_device_id="first", connection_type=["band5"])
+    wireless = _node(3, "Third", connection_type=["band5"])
+    decos = {n.mac: n for n in (first, second, wireless)}
+    data = TpLinkDecoData(
+        decos=decos, manual_uplinks={first.mac: second.mac, wireless.mac: first.mac}
+    )
+    assert data.uplinks == {second.mac: first.mac}
+    assert not data.manual_uplinks
 
 
 def test_exact_bssid_match_wins_over_unique_suffix_and_ambiguity_is_not_guessed():

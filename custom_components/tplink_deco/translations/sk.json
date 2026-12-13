@@ -131,6 +131,32 @@
           "timeout_seconds": "Timeout sekundy"
         }
       },
+      "setup_topology": {
+        "title": "Topológia siete mesh",
+        "menu_options": {
+          "setup_finish": "Dokončiť nastavenie",
+          "topology": "Nastaviť ethernetové pripojenie"
+        }
+      },
+      "topology": {
+        "title": "Topológia siete mesh",
+        "description": "Vyberte káblový satelit bez nahláseného pripojenia alebo upravte uložený výber.",
+        "data": {
+          "uplink_satellite": "Káblový satelit"
+        }
+      },
+      "topology_parent": {
+        "title": "Nastaviť ethernetové pripojenie",
+        "description": "Ethernetové pripojenie pre {satellite}\n\nNadradené Deco vyberte len vtedy, ak ho poznáte. Nahlásené pripojenie má prednosť. Pre automatické zisťovanie nechajte pole prázdne.",
+        "data": {
+          "uplink_parent": "Nadradené Deco",
+          "forget_uplink": "Odstrániť uložené pripojenie"
+        }
+      },
+      "topology_unavailable": {
+        "title": "Žiadne ethernetové pripojenie na nastavenie",
+        "description": "Podľa aktuálnych údajov žiadny káblový satelit nepotrebuje ručné nastavenie."
+      },
       "setup_finish": {
         "title": "Krok 3 z 3: Dokončiť",
         "description": "Deco odpovedalo. Voliteľné funkcie nájdete v nastaveniach."
@@ -174,6 +200,7 @@
       "reauth_successful": "Reauth bolo úspešné"
     },
     "error": {
+      "invalid_topology_uplink": "Vyberte platné pripojenie v tejto sieti, ktoré nevytvorí slučku.",
       "invalid_tls_fingerprint": "Zadajte 64 hexadecimálnych znakov s dvojbodkami alebo bez nich.",
       "tls_fingerprint_requires_https": "Použite priamu adresu https://.",
       "tls_fingerprint_requires_pin_mode": "Vypnite štandardné overovanie certifikátu, aby sa používal odtlačok.",
@@ -214,6 +241,7 @@
           "polling": "Aktualizácia a prítomnosť",
           "clients": "Klienti a názvy",
           "wifi": "Wi-Fi",
+          "topology": "Topológia siete mesh",
           "logs": "Denníky"
         }
       },
@@ -224,6 +252,25 @@
           "connection_https": "{https_action}",
           "connection_http": "{http_action}"
         }
+      },
+      "topology": {
+        "title": "Topológia siete mesh",
+        "description": "Vyberte káblový satelit bez nahláseného pripojenia alebo upravte uložený výber.",
+        "data": {
+          "uplink_satellite": "Káblový satelit"
+        }
+      },
+      "topology_parent": {
+        "title": "Nastaviť ethernetové pripojenie",
+        "description": "Ethernetové pripojenie pre {satellite}\n\nNadradené Deco vyberte len vtedy, ak ho poznáte. Nahlásené pripojenie má prednosť. Pre automatické zisťovanie nechajte pole prázdne.",
+        "data": {
+          "uplink_parent": "Nadradené Deco",
+          "forget_uplink": "Odstrániť uložené pripojenie"
+        }
+      },
+      "topology_unavailable": {
+        "title": "Žiadne ethernetové pripojenie na nastavenie",
+        "description": "Podľa aktuálnych údajov žiadny káblový satelit nepotrebuje ručné nastavenie."
       },
       "polling": {
         "title": "Aktualizácia a prítomnosť",
@@ -358,6 +405,7 @@
       "reauth_successful": "Opätovné overenie bolo úspešné"
     },
     "error": {
+      "invalid_topology_uplink": "Vyberte platné pripojenie v tejto sieti, ktoré nevytvorí slučku.",
       "invalid_tls_fingerprint": "Zadajte 64 hexadecimálnych znakov s dvojbodkami alebo bez nich.",
       "tls_fingerprint_requires_https": "Použite priamu adresu https://.",
       "tls_fingerprint_requires_pin_mode": "Vypnite štandardné overovanie certifikátu, aby sa používal odtlačok.",

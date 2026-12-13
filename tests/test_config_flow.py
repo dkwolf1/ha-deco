@@ -23,11 +23,15 @@ from custom_components.tplink_deco.const import CONF_DECO_POSTFIX
 from custom_components.tplink_deco.const import CONF_DECO_PREFIX
 from custom_components.tplink_deco.const import CONF_DEVICE_LIST_INTERVAL
 from custom_components.tplink_deco.const import CONF_ENABLE_NEW_CLIENT_TRACKERS
+from custom_components.tplink_deco.const import CONF_MANUAL_UPLINKS
 from custom_components.tplink_deco.const import CONF_SYSLOG_ENABLED
 from custom_components.tplink_deco.const import CONF_SYSLOG_HOST
 from custom_components.tplink_deco.const import CONF_TLS_FINGERPRINT
 from custom_components.tplink_deco.const import CONF_VERIFY_SSL
+from custom_components.tplink_deco.const import COORDINATOR_DECOS_KEY
 from custom_components.tplink_deco.const import DOMAIN
+from custom_components.tplink_deco.coordinator import TpLinkDeco
+from custom_components.tplink_deco.coordinator import TpLinkDecoData
 
 
 def _data(interval=30):
@@ -760,6 +764,7 @@ async def test_settings_menu_back_and_save_keep_unrelated_entry_values():
         "polling",
         "clients",
         "wifi",
+        "topology",
         "logs",
     ]
     await flow.async_step_logs({CONF_SYSLOG_ENABLED: True})
@@ -777,6 +782,85 @@ async def test_settings_menu_back_and_save_keep_unrelated_entry_values():
     assert saved[CONF_SYSLOG_HOST] == "192.0.2.10"
     assert saved[CONF_TLS_FINGERPRINT] == "ab" * 32
     assert saved[CONF_ENABLE_NEW_CLIENT_TRACKERS] is True
+
+
+def _topology_snapshot():
+    main = TpLinkDeco("main")
+    main.update(
+        {"role": "master", "group_status": "connected", "nickname": "living_room"}
+    )
+    hall = TpLinkDeco("hall")
+    hall.update(
+        {
+            "group_status": "connected",
+            "nickname": "hallway",
+            "connection_type": ["wired"],
+        }
+    )
+    return TpLinkDecoData(main, {"main": main, "hall": hall})
+
+
+@pytest.mark.asyncio
+async def test_setup_topology_offers_optional_wired_fallback():
+    flow, _ = _flow("user")
+
+    async def test_credentials(hass, data, *, topology_snapshot):
+        topology_snapshot.append(_topology_snapshot())
+        return {}
+
+    with patch.object(config_flow, "_async_test_credentials", test_credentials):
+        await flow.async_step_connection_http(_data())
+    menu = await flow.async_step_setup_polling({CONF_SCAN_INTERVAL: "30"})
+    assert menu["menu_options"] == ["setup_finish", "topology"]
+    await flow.async_step_setup_finish({})
+    assert CONF_MANUAL_UPLINKS not in flow.async_create_entry.call_args.kwargs["data"]
+    form = await flow.async_step_topology()
+    with pytest.raises(vol.Invalid):
+        form["data_schema"]({"uplink_satellite": "main"})
+    field = await flow.async_step_topology({"uplink_satellite": "hall"})
+    assert field["step_id"] == "topology_parent"
+    assert field["description_placeholders"] == {"satellite": "Hallway"}
+    assert field["data_schema"]({"uplink_parent": "main"}) == {"uplink_parent": "main"}
+    menu = await flow.async_step_topology_parent({"uplink_parent": "main"})
+    assert menu["step_id"] == "setup_topology"
+    await flow.async_step_setup_finish({})
+    saved = flow.async_create_entry.call_args.kwargs["data"]
+    assert saved[CONF_MANUAL_UPLINKS] == {"hall": "main"}
+
+
+@pytest.mark.asyncio
+async def test_options_topology_can_remove_fallback_without_touching_other_settings():
+    flow, entry = _flow("options")
+    entry.data[CONF_MANUAL_UPLINKS] = {"hall": "main"}
+    flow.hass.data = {
+        DOMAIN: {
+            entry.entry_id: {
+                COORDINATOR_DECOS_KEY: SimpleNamespace(data=_topology_snapshot())
+            }
+        }
+    }
+    await flow.async_step_init()
+    await flow.async_step_topology({"uplink_satellite": "hall"})
+    invalid = await flow.async_step_topology_parent({"uplink_parent": "other-mesh"})
+    assert invalid["errors"] == {"base": "invalid_topology_uplink"}
+    review = await flow.async_step_topology_parent(
+        {"uplink_parent": "main", "forget_uplink": True}
+    )
+    assert review["step_id"] == "review"
+    flow.hass.config_entries.async_update_entry.assert_not_called()
+    await flow.async_step_save_settings()
+    saved = flow.hass.config_entries.async_update_entry.call_args.kwargs["data"]
+    assert saved[CONF_MANUAL_UPLINKS] == {}
+    assert saved[CONF_HOST] == entry.data[CONF_HOST]
+
+
+@pytest.mark.asyncio
+async def test_options_topology_has_no_candidates_without_a_loaded_mesh():
+    flow, _ = _flow("options")
+    flow.hass.data = {}
+    result = await flow.async_step_topology()
+    assert result["step_id"] == "topology_unavailable"
+    assert (await flow.async_step_topology_unavailable({}))["step_id"] == "init"
 
 
 @pytest.mark.asyncio

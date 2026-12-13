@@ -131,6 +131,32 @@
           "timeout_seconds": "Timeout seconds"
         }
       },
+      "setup_topology": {
+        "title": "Mesh-topologi",
+        "menu_options": {
+          "setup_finish": "Fullfør oppsett",
+          "topology": "Angi Ethernet-forbindelse"
+        }
+      },
+      "topology": {
+        "title": "Mesh-topologi",
+        "description": "Velg en kablet satellitt uten rapportert forbindelse, eller endre et lagret valg.",
+        "data": {
+          "uplink_satellite": "Kablet satellitt"
+        }
+      },
+      "topology_parent": {
+        "title": "Angi Ethernet-forbindelse",
+        "description": "Ethernet-forbindelse for {satellite}\n\nVelg overordnet Deco bare hvis du kjenner den. Rapporterte forbindelser har alltid forrang. La feltet stå tomt for kun automatisk oppdagelse.",
+        "data": {
+          "uplink_parent": "Overordnet Deco",
+          "forget_uplink": "Fjern lagret forbindelse"
+        }
+      },
+      "topology_unavailable": {
+        "title": "Ingen Ethernet-forbindelse å konfigurere",
+        "description": "Ingen kablede satellitter trenger en manuell forbindelse i gjeldende data."
+      },
       "setup_finish": {
         "title": "Trinn 3 av 3: Fullfør",
         "description": "Deco svarte. Valgfrie funksjoner kan aktiveres i innstillingene."
@@ -171,6 +197,7 @@
       }
     },
     "error": {
+      "invalid_topology_uplink": "Velg en gyldig forbindelse i dette mesh-nettet som ikke danner en sløyfe.",
       "invalid_tls_fingerprint": "Skriv inn 64 heksadesimale tegn, med eller uten kolon.",
       "tls_fingerprint_requires_https": "Bruk den direkte https://-adressen.",
       "tls_fingerprint_requires_pin_mode": "Slå av vanlig sertifikatkontroll for å bruke fingeravtrykket.",
@@ -186,6 +213,7 @@
   },
   "options": {
     "error": {
+      "invalid_topology_uplink": "Velg en gyldig forbindelse i dette mesh-nettet som ikke danner en sløyfe.",
       "invalid_tls_fingerprint": "Skriv inn 64 heksadesimale tegn, med eller uten kolon.",
       "tls_fingerprint_requires_https": "Bruk den direkte https://-adressen.",
       "tls_fingerprint_requires_pin_mode": "Slå av vanlig sertifikatkontroll for å bruke fingeravtrykket.",
@@ -221,6 +249,7 @@
           "polling": "Oppdatering og tilstedeværelse",
           "clients": "Klienter og navn",
           "wifi": "Wi-Fi",
+          "topology": "Mesh-topologi",
           "logs": "Logger"
         }
       },
@@ -231,6 +260,25 @@
           "connection_https": "{https_action}",
           "connection_http": "{http_action}"
         }
+      },
+      "topology": {
+        "title": "Mesh-topologi",
+        "description": "Velg en kablet satellitt uten rapportert forbindelse, eller endre et lagret valg.",
+        "data": {
+          "uplink_satellite": "Kablet satellitt"
+        }
+      },
+      "topology_parent": {
+        "title": "Angi Ethernet-forbindelse",
+        "description": "Ethernet-forbindelse for {satellite}\n\nVelg overordnet Deco bare hvis du kjenner den. Rapporterte forbindelser har alltid forrang. La feltet stå tomt for kun automatisk oppdagelse.",
+        "data": {
+          "uplink_parent": "Overordnet Deco",
+          "forget_uplink": "Fjern lagret forbindelse"
+        }
+      },
+      "topology_unavailable": {
+        "title": "Ingen Ethernet-forbindelse å konfigurere",
+        "description": "Ingen kablede satellitter trenger en manuell forbindelse i gjeldende data."
       },
       "polling": {
         "title": "Oppdatering og tilstedeværelse",

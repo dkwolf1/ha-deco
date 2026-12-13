@@ -159,6 +159,32 @@
           "timeout_seconds": "Time-out (seconden)"
         }
       },
+      "setup_topology": {
+        "title": "Mesh-topologie",
+        "menu_options": {
+          "setup_finish": "Installatie afronden",
+          "topology": "Ethernet-uplink instellen"
+        }
+      },
+      "topology": {
+        "title": "Mesh-topologie",
+        "description": "Kies een bekabelde satelliet zonder gemelde uplink, of wijzig een opgeslagen keuze.",
+        "data": {
+          "uplink_satellite": "Bekabelde satelliet"
+        }
+      },
+      "topology_parent": {
+        "title": "Ethernet-uplink instellen",
+        "description": "Ethernet-uplink voor {satellite}\n\nKies de bovenliggende Deco alleen als je die kent. Een gemelde koppeling gaat altijd voor. Laat leeg voor alleen automatische detectie.",
+        "data": {
+          "uplink_parent": "Bovenliggende Deco",
+          "forget_uplink": "Opgeslagen uplink verwijderen"
+        }
+      },
+      "topology_unavailable": {
+        "title": "Geen Ethernet-uplink om in te stellen",
+        "description": "In de huidige gegevens heeft geen bekabelde satelliet een handmatige uplink nodig."
+      },
       "setup_finish": {
         "title": "Stap 3 van 3: Afronden",
         "description": "De Deco heeft geantwoord. Optionele bediening en logboeken doorsturen kun je later instellen."
@@ -199,6 +225,7 @@
       }
     },
     "error": {
+      "invalid_topology_uplink": "Kies een geldige bovenliggende Deco in deze mesh die geen lus veroorzaakt.",
       "invalid_tls_fingerprint": "Vul 64 hexadecimale tekens in, met of zonder dubbele punten.",
       "tls_fingerprint_requires_https": "Gebruik het directe https://-adres.",
       "tls_fingerprint_requires_pin_mode": "Zet standaard certificaatcontrole uit om de vingerafdruk te gebruiken.",
@@ -239,6 +266,7 @@
           "polling": "Polling en bereikbaarheid",
           "clients": "Clients en namen",
           "wifi": "Wifi",
+          "topology": "Mesh-topologie",
           "logs": "Logboeken"
         }
       },
@@ -249,6 +277,25 @@
           "connection_https": "{https_action}",
           "connection_http": "{http_action}"
         }
+      },
+      "topology": {
+        "title": "Mesh-topologie",
+        "description": "Kies een bekabelde satelliet zonder gemelde uplink, of wijzig een opgeslagen keuze.",
+        "data": {
+          "uplink_satellite": "Bekabelde satelliet"
+        }
+      },
+      "topology_parent": {
+        "title": "Ethernet-uplink instellen",
+        "description": "Ethernet-uplink voor {satellite}\n\nKies de bovenliggende Deco alleen als je die kent. Een gemelde koppeling gaat altijd voor. Laat leeg voor alleen automatische detectie.",
+        "data": {
+          "uplink_parent": "Bovenliggende Deco",
+          "forget_uplink": "Opgeslagen uplink verwijderen"
+        }
+      },
+      "topology_unavailable": {
+        "title": "Geen Ethernet-uplink om in te stellen",
+        "description": "In de huidige gegevens heeft geen bekabelde satelliet een handmatige uplink nodig."
       },
       "polling": {
         "title": "Polling en bereikbaarheid",
@@ -380,6 +427,7 @@
       }
     },
     "error": {
+      "invalid_topology_uplink": "Kies een geldige bovenliggende Deco in deze mesh die geen lus veroorzaakt.",
       "invalid_tls_fingerprint": "Vul 64 hexadecimale tekens in, met of zonder dubbele punten.",
       "tls_fingerprint_requires_https": "Gebruik het directe https://-adres.",
       "tls_fingerprint_requires_pin_mode": "Zet standaard certificaatcontrole uit om de vingerafdruk te gebruiken.",

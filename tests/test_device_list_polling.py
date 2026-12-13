@@ -1,9 +1,11 @@
+from types import SimpleNamespace
 from unittest.mock import AsyncMock
 from unittest.mock import MagicMock
 from unittest.mock import patch
 
 import pytest
 
+from custom_components.tplink_deco.const import CONF_MANUAL_UPLINKS
 from custom_components.tplink_deco.coordinator import TpLinkDecoData
 from custom_components.tplink_deco.coordinator import TplinkDecoUpdateCoordinator
 
@@ -15,10 +17,30 @@ def _coordinator(interval: int) -> TplinkDecoUpdateCoordinator:
     coordinator.api.async_get_performance = AsyncMock(return_value={})
     coordinator.data = TpLinkDecoData()
     coordinator.hass = MagicMock()
+    coordinator.config_entry = None
     coordinator.device_list_interval_seconds = interval
     coordinator._last_device_list_update = None
     coordinator._force_device_list_refresh = False
     return coordinator
+
+
+def test_device_list_applies_entry_local_wired_fallback():
+    coordinator = _coordinator(30)
+    coordinator.config_entry = SimpleNamespace(
+        data={CONF_MANUAL_UPLINKS: {"hall": "main"}}
+    )
+    with patch("custom_components.tplink_deco.coordinator.async_dispatcher_send"):
+        coordinator._process_device_list(
+            [
+                {"mac": "main", "group_status": "connected", "role": "master"},
+                {
+                    "mac": "hall",
+                    "group_status": "connected",
+                    "connection_type": "wired",
+                },
+            ]
+        )
+    assert coordinator.data.manual_uplinks == {"hall": "main"}
 
 
 @pytest.mark.asyncio

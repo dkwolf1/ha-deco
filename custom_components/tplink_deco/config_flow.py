@@ -36,6 +36,7 @@ from .const import CONF_EXPERIMENTAL_CLIENT_RENAME_CONTROLS
 from .const import CONF_EXPERIMENTAL_WIFI_OPTIMIZATION
 from .const import CONF_EXPOSE_WIFI_SSIDS
 from .const import CONF_LINK_CLIENT_DEVICES
+from .const import CONF_MANUAL_UPLINKS
 from .const import CONF_SYSLOG_ENABLED
 from .const import CONF_SYSLOG_HOST
 from .const import CONF_SYSLOG_INTERVAL
@@ -70,6 +71,8 @@ from .const import DOMAIN
 from .const import MIN_SYSLOG_INTERVAL
 from .const import SYSLOG_PROTOCOL_TCP
 from .const import SYSLOG_PROTOCOL_UDP
+from .coordinator import TpLinkDecoData
+from .coordinator import has_wired_backhaul
 from .exceptions import TimeoutException
 from .system_log import SystemLogLevel
 from .tls import DecoTlsPinError
@@ -480,13 +483,20 @@ def _ensure_user_input_optionals(data: dict[str, Any]) -> None:
             data[key] = ""
 
 
-async def _async_test_credentials(hass: HomeAssistant, data: dict[str, Any]):
+async def _async_test_credentials(
+    hass: HomeAssistant,
+    data: dict[str, Any],
+    *,
+    topology_snapshot: list[TpLinkDecoData] | None = None,
+):
     """Return true if credentials is valid."""
     try:
         coordinators = await async_create_and_refresh_coordinators(
             hass,
             data,
         )
+        if topology_snapshot is not None:
+            topology_snapshot.append(coordinators[COORDINATOR_DECOS_KEY].data)
         await asyncio.gather(
             coordinators[COORDINATOR_DECOS_KEY].async_shutdown(),
             coordinators[COORDINATOR_CLIENTS_KEY].async_shutdown(),
@@ -874,7 +884,129 @@ class _TlsEnrollment:
         )
 
 
-class TplinkDecoFlowHandler(_TlsEnrollment, config_entries.ConfigFlow, domain=DOMAIN):
+class _TopologyEnrollment:
+    """Edit one per-mesh Ethernet fallback at a time."""
+
+    def _topology_view(self) -> tuple[TpLinkDecoData, dict[str, str]]:
+        raise NotImplementedError
+
+    async def _async_topology_done(self, links: dict[str, str]):
+        raise NotImplementedError
+
+    async def _async_topology_back(self):
+        raise NotImplementedError
+
+    def _topology_candidates(self) -> dict[str, str]:
+        data, saved = self._topology_view()
+        if len(data.decos) < 2:
+            return {}
+        return {
+            mac: deco.name or mac
+            for mac, deco in data.decos.items()
+            if not deco.master
+            and (
+                mac in saved
+                or (
+                    deco.online
+                    and has_wired_backhaul(deco)
+                    and mac not in data.reported_uplinks
+                )
+            )
+        }
+
+    @staticmethod
+    def _topology_selector(labels: dict[str, str]):
+        return selector.SelectSelector(
+            selector.SelectSelectorConfig(
+                options=[
+                    {"value": mac, "label": name}
+                    for mac, name in sorted(
+                        labels.items(), key=lambda item: (item[1].casefold(), item[0])
+                    )
+                ],
+                mode=selector.SelectSelectorMode.DROPDOWN,
+            )
+        )
+
+    async def async_step_topology(self, user_input=None):
+        candidates = self._topology_candidates()
+        if not candidates:
+            if user_input is not None:
+                return await self._async_topology_back()
+            return self.async_show_form(
+                step_id="topology_unavailable", data_schema=vol.Schema({})
+            )
+        errors = {}
+        if user_input is not None:
+            mac = user_input.get("uplink_satellite")
+            if mac in candidates:
+                self._topology_satellite = mac
+                return await self.async_step_topology_parent()
+            errors["base"] = "invalid_topology_uplink"
+        return self.async_show_form(
+            step_id="topology",
+            data_schema=vol.Schema(
+                {vol.Required("uplink_satellite"): self._topology_selector(candidates)}
+            ),
+            errors=errors,
+            last_step=False,
+        )
+
+    async def async_step_topology_unavailable(self, user_input=None):
+        return await self._async_topology_back()
+
+    async def async_step_topology_parent(self, user_input=None):
+        data, saved = self._topology_view()
+        mac = getattr(self, "_topology_satellite", None)
+        candidates = self._topology_candidates()
+        if mac not in candidates:
+            return await self.async_step_topology()
+        peers = {
+            peer: deco.name or peer for peer, deco in data.decos.items() if peer != mac
+        }
+        errors = {}
+        if user_input is not None:
+            parent = user_input.get("uplink_parent")
+            links = dict(saved)
+            if user_input.get("forget_uplink") or parent is None:
+                links.pop(mac, None)
+                return await self._async_topology_done(links)
+            if parent in peers:
+                links[mac] = parent
+                trial = TpLinkDecoData(data.master_deco, data.decos, links)
+                if (
+                    mac in trial.reported_uplinks
+                    or mac in trial.manual_uplinks
+                    or not data.decos[mac].online
+                    or not data.decos[parent].online
+                    or not has_wired_backhaul(data.decos[mac])
+                ):
+                    return await self._async_topology_done(links)
+            errors["base"] = "invalid_topology_uplink"
+
+        previous = saved.get(mac)
+        fields = {
+            vol.Optional(
+                "uplink_parent",
+                description=(
+                    {"suggested_value": previous} if previous in peers else None
+                ),
+            ): self._topology_selector(peers)
+        }
+        if previous is not None:
+            fields[vol.Optional("forget_uplink", default=False)] = bool
+        return self.async_show_form(
+            step_id="topology_parent",
+            data_schema=vol.Schema(fields),
+            description_placeholders={"satellite": candidates[mac]},
+            errors=errors,
+            last_step=False,
+        )
+
+
+class TplinkDecoFlowHandler(
+    _TopologyEnrollment, _TlsEnrollment, config_entries.ConfigFlow, domain=DOMAIN
+):
     """Config flow for tplink_deco."""
 
     VERSION = 7
@@ -884,6 +1016,7 @@ class TplinkDecoFlowHandler(_TlsEnrollment, config_entries.ConfigFlow, domain=DO
         """Initialize."""
         self._errors = {}
         self._setup_data = None
+        self._setup_topology: list[TpLinkDecoData] = []
 
     async def async_step_user(self, user_input=None):
         """Choose the protocol before showing connection fields."""
@@ -893,6 +1026,7 @@ class TplinkDecoFlowHandler(_TlsEnrollment, config_entries.ConfigFlow, domain=DO
         self._errors = {}
         self._pending_tls_enrollment = None
         self._setup_data = None
+        self._setup_topology.clear()
         data = _submitted_fields(user_input, CONNECTION_FIELDS)
         if data.pop(FETCH_TLS_FINGERPRINT, False):
             result = await self._async_offer_tls_fingerprint(
@@ -910,6 +1044,7 @@ class TplinkDecoFlowHandler(_TlsEnrollment, config_entries.ConfigFlow, domain=DO
                     CONF_TIMEOUT_SECONDS: DEFAULT_TIMEOUT_SECONDS,
                     **data,
                 },
+                topology_snapshot=self._setup_topology,
             )
         if not self._errors:
             self._setup_data = data
@@ -925,7 +1060,7 @@ class TplinkDecoFlowHandler(_TlsEnrollment, config_entries.ConfigFlow, domain=DO
             self._setup_data.update(data)
             if user_input.get(SHOW_ADVANCED_POLLING):
                 return await self.async_step_setup_polling_advanced()
-            return await self.async_step_setup_finish()
+            return await self._async_topology_back()
         return self.async_show_form(
             step_id="setup_polling",
             description_placeholders=_wiki_placeholders("setup_polling"),
@@ -948,13 +1083,35 @@ class TplinkDecoFlowHandler(_TlsEnrollment, config_entries.ConfigFlow, domain=DO
             errors = _validate_intervals(values)
             if not errors:
                 self._setup_data.update(values)
-                return await self.async_step_setup_finish()
+                return await self._async_topology_back()
         return self.async_show_form(
             step_id="setup_polling_advanced",
             description_placeholders=_wiki_placeholders("setup_polling_advanced"),
             data_schema=_section_schema(self._setup_data | values, POLLING_DETAILS),
             errors=errors,
             last_step=False,
+        )
+
+    def _topology_view(self):
+        snapshot = self._setup_topology
+        return (
+            snapshot[-1] if snapshot else TpLinkDecoData(),
+            (self._setup_data or {}).get(CONF_MANUAL_UPLINKS, {}),
+        )
+
+    async def _async_topology_done(self, links):
+        self._setup_data[CONF_MANUAL_UPLINKS] = links
+        return await self._async_topology_back()
+
+    async def _async_topology_back(self):
+        if self._topology_candidates():
+            return await self.async_step_setup_topology()
+        return await self.async_step_setup_finish()
+
+    async def async_step_setup_topology(self, user_input=None):
+        return self.async_show_menu(
+            step_id="setup_topology",
+            menu_options=["setup_finish", "topology"],
         )
 
     async def async_step_setup_finish(self, user_input=None):
@@ -1008,7 +1165,9 @@ class TplinkDecoFlowHandler(_TlsEnrollment, config_entries.ConfigFlow, domain=DO
         return TplinkDecoOptionsFlowHandler(config_entry)
 
 
-class TplinkDecoOptionsFlowHandler(_TlsEnrollment, config_entries.OptionsFlow):
+class TplinkDecoOptionsFlowHandler(
+    _TopologyEnrollment, _TlsEnrollment, config_entries.OptionsFlow
+):
     """Config flow options handler for tplink_deco."""
 
     def __init__(self, config_entry: ConfigEntry):
@@ -1078,10 +1237,15 @@ class TplinkDecoOptionsFlowHandler(_TlsEnrollment, config_entries.OptionsFlow):
             *CONNECTION_SETTINGS,
             *WIFI_FIELDS,
             CONF_WIFI_OPTIMIZATION_FINGERPRINT,
+            CONF_MANUAL_UPLINKS,
         }
         if protected.intersection(fields) and current.get(
             CONF_HOST
         ) != self._original_data.get(CONF_HOST):
+            return await self.async_step_init()
+        if CONF_MANUAL_UPLINKS in fields and current.get(
+            CONF_MANUAL_UPLINKS
+        ) != self._original_data.get(CONF_MANUAL_UPLINKS):
             return await self.async_step_init()
         self._pending_section = None
         data = {
@@ -1111,8 +1275,30 @@ class TplinkDecoOptionsFlowHandler(_TlsEnrollment, config_entries.OptionsFlow):
         self._pending_section = None
         return self.async_show_menu(
             step_id="init",
-            menu_options=["connection", "polling", "clients", "wifi", "logs"],
+            menu_options=[
+                "connection",
+                "polling",
+                "clients",
+                "wifi",
+                "topology",
+                "logs",
+            ],
         )
+
+    def _topology_view(self):
+        entry_data = self.hass.data.get(DOMAIN, {}).get(self.config_entry.entry_id, {})
+        coordinator = entry_data.get(COORDINATOR_DECOS_KEY)
+        return (
+            coordinator.data if coordinator is not None else TpLinkDecoData(),
+            self.data.get(CONF_MANUAL_UPLINKS, {}),
+        )
+
+    async def _async_topology_done(self, links):
+        self.data[CONF_MANUAL_UPLINKS] = links
+        return await self._async_review_options((CONF_MANUAL_UPLINKS,))
+
+    async def _async_topology_back(self):
+        return await self.async_step_init()
 
     async def async_step_wifi_fingerprint(self, user_input=None):
         """Require explicit trust before storing the discovered key."""
