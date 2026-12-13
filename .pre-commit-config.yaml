@@ -4,6 +4,12 @@ repos:
     hooks:
       - id: check-added-large-files
       - id: check-yaml
+        exclude: ^blueprints/automation/
+      - id: check-yaml
+        name: Check Home Assistant blueprint YAML syntax
+        files: ^blueprints/automation/.*\.ya?ml$
+        # Parse the syntax without trying to construct Home Assistant's !input tags.
+        args: [--unsafe]
       - id: end-of-file-fixer
       - id: trailing-whitespace
   - repo: local
