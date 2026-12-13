@@ -72,6 +72,9 @@
     }
   },
   "exceptions": {
+    "reservation_access_point": {
+      "message": "Deco er i aksesspunktmodus og tildeler ikke IP-adresser. Opprett reservasjonen på hovedruteren."
+    },
     "reboot_press_again": {
       "message": "Ingen omstart er sendt. Trykk på samme knapp igjen innen {seconds} sekunder for å starte {count} tilkoblede Deco-noder på nytt. Nettverket kan bli kortvarig frakoblet."
     },

@@ -72,6 +72,9 @@
     }
   },
   "exceptions": {
+    "reservation_access_point": {
+      "message": "O Deco está no modo ponto de acesso e não atribui endereços IP. Crie a reserva no roteador principal."
+    },
     "reboot_press_again": {
       "message": "Nenhuma reinicialização foi enviada. Pressione o mesmo botão novamente em até {seconds} segundos para reiniciar {count} nó(s) Deco on-line. A rede pode cair brevemente."
     },

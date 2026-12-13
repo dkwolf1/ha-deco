@@ -72,6 +72,9 @@
     }
   },
   "exceptions": {
+    "reservation_access_point": {
+      "message": "Votre Deco est en mode point d’accès et n’attribue pas d’adresses IP. Créez la réservation sur votre routeur principal."
+    },
     "reboot_press_again": {
       "message": "Aucun redémarrage envoyé. Appuyez de nouveau sur le même bouton dans les {seconds} secondes pour redémarrer {count} nœud(s) Deco en ligne. Le réseau peut être brièvement interrompu."
     },

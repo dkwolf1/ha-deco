@@ -72,6 +72,9 @@
     }
   },
   "exceptions": {
+    "reservation_access_point": {
+      "message": "Deco är i åtkomstpunktsläge och delar inte ut IP-adresser. Skapa reservationen på huvudroutern."
+    },
     "reboot_press_again": {
       "message": "Ingen omstart har skickats. Tryck på samma knapp igen inom {seconds} sekunder för att starta om {count} anslutna Deco-noder. Nätverket kan kopplas från kortvarigt."
     },

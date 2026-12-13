@@ -111,12 +111,18 @@ registry. Main Wi-Fi status, the reboot buttons, and the optional Guest and IoT
 switches are disabled by default. See the
 [entity reference](https://github.com/dkwolf1/ha-deco/wiki/Entities-and-Actions).
 
-**DHCP address reservations (v4.7.0-beta.1)** is a read-only diagnostic sensor on the main
+**DHCP address reservations (v4.7.0 prerelease)** is a read-only diagnostic sensor on the main
 Deco. Its state is the number of reservations; its attributes list each
 reservation's MAC address, IP address and known client name, plus the maximum
 the Deco allows. The table is not recorded in history. The sensor is only
 created when the firmware answers the reservation request, and client trackers
 pick up a changed reservation on their next poll.
+
+In **v4.7.0-beta.2**, administrators can test **Reserve current client IP**
+(`tplink_deco.reserve_current_ip`) from **Developer Tools > Actions**. It adds
+one reservation for a connected client's current IPv4 address without replacing
+an existing reservation. The Deco must be in router mode and provide DHCP.
+In access point mode, configure the reservation on the main router instead.
 
 For dashboards, the separate [TP-Link Deco Lovelace card](https://github.com/dkwolf1/ha-tplink-card)
 shows topology, connected clients, throughput, Wi-Fi and API diagnostics.

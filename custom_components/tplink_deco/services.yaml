@@ -109,6 +109,19 @@ rename_client:
       required: true
       selector:
         text:
+reserve_current_ip:
+  name: Reserve current client IP (test)
+  description: Reserve one online client's current IPv4 address. Requires an administrator and a Deco in router mode acting as the DHCP server. Does not replace existing reservations.
+  fields:
+    entity_id:
+      name: Client tracker
+      description: Choose the TP-Link Deco tracker of a connected client, not a Deco node.
+      required: true
+      selector:
+        entity:
+          filter:
+            - integration: tplink_deco
+              domain: device_tracker
 check_mesh_health:
   name: Check Deco mesh health
   description: Test ICMP reachability and latency from Home Assistant to the known nodes in one Deco mesh.

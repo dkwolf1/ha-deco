@@ -72,6 +72,9 @@
     }
   },
   "exceptions": {
+    "reservation_access_point": {
+      "message": "Deco je v režime prístupového bodu a neprideľuje IP adresy. Vytvorte rezerváciu na hlavnom smerovači."
+    },
     "reboot_press_again": {
       "message": "Reštart sa ešte neodoslal. Do {seconds} sekúnd stlačte rovnaké tlačidlo znova, aby ste reštartovali {count} online uzlov Deco. Sieť môže krátko vypadnúť."
     },

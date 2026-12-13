@@ -82,6 +82,9 @@
     }
   },
   "exceptions": {
+    "reservation_access_point": {
+      "message": "Je Deco staat in accesspointmodus en deelt geen IP-adressen uit. Maak de reservering op je hoofdrouter."
+    },
     "wifi_automation_disabled": {
       "message": "Schakel wifi-optimalisatie en wifi-automatiseringen in de opties van deze Deco in voordat je deze actie gebruikt."
     },

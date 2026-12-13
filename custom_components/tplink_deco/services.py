@@ -13,17 +13,23 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.const import ATTR_CONFIG_ENTRY_ID
 from homeassistant.const import ATTR_DEVICE_ID
+from homeassistant.const import ATTR_ENTITY_ID
 from homeassistant.core import HomeAssistant
 from homeassistant.core import ServiceCall
 from homeassistant.core import ServiceResponse
 from homeassistant.core import SupportsResponse
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers import device_registry
+from homeassistant.helpers import entity_registry
 import homeassistant.helpers.config_validation as cv
 from homeassistant.helpers.service import async_register_admin_service
 from homeassistant.util import dt as dt_util
 import voluptuous as vol
 
+from .api import ReservationAccessPointError
+from .api import ReservationPreconditionError
+from .api import normalize_mac
+from .const import ATTR_RESERVED_IP
 from .const import CLIENT_BLOCK_CONTROLS_KEY
 from .const import COORDINATOR_CLIENTS_KEY
 from .const import COORDINATOR_DECOS_KEY
@@ -51,6 +57,7 @@ from .exceptions import TimeoutException
 from .exceptions import TransientConnectionException
 from .exceptions import UnexpectedApiException
 from .exceptions import UnsupportedFirmwareException
+from .reservations import RESERVATIONS_UPDATE_INTERVAL
 from .system_log import SystemLogLevel
 
 ATTR_FILENAME = "filename"
@@ -59,6 +66,7 @@ ATTR_MAC = "mac"
 ATTR_NAME = "name"
 ATTR_BLOCKED = "blocked"
 ATTR_SCAN_ID = "scan_id"
+SERVICE_RESERVE_CURRENT_IP = "reserve_current_ip"
 SYSTEM_LOG_DIR = "tplink_deco_logs"
 
 _LOGGER: logging.Logger = logging.getLogger(__name__)
@@ -288,6 +296,40 @@ def async_setup_services(hass: HomeAssistant) -> None:
             ) from None
         return {ATTR_NAME: name, "changed": changed}
 
+    async def async_reserve_current_ip(call: ServiceCall) -> ServiceResponse:
+        tracker = entity_registry.async_get(hass).async_get(call.data[ATTR_ENTITY_ID])
+        if (
+            tracker is None
+            or tracker.domain != "device_tracker"
+            or tracker.platform != DOMAIN
+            or tracker.config_entry_id is None
+            or (mac := normalize_mac(tracker.unique_id)) is None
+        ):
+            raise ServiceValidationError("Select a TP-Link Deco client tracker")
+        entry = async_get_target_entry(hass, tracker.config_entry_id)
+        data = hass.data[DOMAIN][entry.entry_id]
+        clients = data[COORDINATOR_CLIENTS_KEY].data or {}
+        if not any(normalize_mac(client_mac) == mac for client_mac in clients):
+            raise ServiceValidationError("Select a client, not a Deco node")
+        try:
+            ip, changed, table = await data[
+                COORDINATOR_DECOS_KEY
+            ].api.async_reserve_current_ip(mac)
+        except ReservationAccessPointError:
+            raise ServiceValidationError(
+                translation_domain=DOMAIN, translation_key="reservation_access_point"
+            ) from None
+        except (ReservationPreconditionError, UnsupportedFirmwareException) as err:
+            raise ServiceValidationError(str(err)) from None
+        except CLIENT_ACTION_ERRORS:
+            raise ServiceValidationError(
+                "Deco did not verify the reservation. Check the Deco app before retrying."
+            ) from None
+        reservations = data[COORDINATOR_RESERVATIONS_KEY]
+        reservations.update_interval = RESERVATIONS_UPDATE_INTERVAL
+        reservations.async_set_updated_data(table)
+        return {ATTR_RESERVED_IP: ip, "changed": changed}
+
     async def async_download_system_log(call: ServiceCall) -> ServiceResponse:
         entry = async_get_target_entry(hass, call.data.get(ATTR_CONFIG_ENTRY_ID))
         filename = _system_log_filename(call.data.get(ATTR_FILENAME))
@@ -348,6 +390,14 @@ def async_setup_services(hass: HomeAssistant) -> None:
         SERVICE_SET_CLIENT_BLOCKED,
         async_set_client_blocked,
         schema=SET_CLIENT_BLOCKED_SCHEMA,
+        supports_response=SupportsResponse.OPTIONAL,
+    )
+    async_register_admin_service(
+        hass,
+        DOMAIN,
+        SERVICE_RESERVE_CURRENT_IP,
+        async_reserve_current_ip,
+        schema=vol.Schema({vol.Required(ATTR_ENTITY_ID): cv.entity_id}),
         supports_response=SupportsResponse.OPTIONAL,
     )
     for service, fields in (

@@ -82,6 +82,9 @@
     }
   },
   "exceptions": {
+    "reservation_access_point": {
+      "message": "Your Deco is in access point mode and does not assign IP addresses. Make the reservation on your main router."
+    },
     "wifi_automation_disabled": {
       "message": "Enable Wi-Fi optimization and Wi-Fi automations in this Deco entry's options before using this action."
     },

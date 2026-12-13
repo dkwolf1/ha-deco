@@ -7,10 +7,13 @@ from unittest.mock import MagicMock
 from unittest.mock import patch
 
 from homeassistant.exceptions import ConfigEntryAuthFailed
+from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers.update_coordinator import UpdateFailed
 import pytest
 
 from custom_components.tplink_deco import sensor
+from custom_components.tplink_deco.api import ReservationAccessPointError
+from custom_components.tplink_deco.api import ReservationPreconditionError
 from custom_components.tplink_deco.api import TplinkDecoApi
 from custom_components.tplink_deco.api import normalize_mac
 from custom_components.tplink_deco.const import COORDINATOR_CLIENTS_KEY
@@ -33,6 +36,7 @@ from custom_components.tplink_deco.reservations import (
 )
 from custom_components.tplink_deco.reservations import RESERVATIONS_UPDATE_INTERVAL
 from custom_components.tplink_deco.sensor import TplinkAddressReservationsSensor
+from custom_components.tplink_deco.services import SERVICE_RESERVE_CURRENT_IP
 from custom_components.tplink_deco.services import async_setup_services
 
 TABLE = {
@@ -42,6 +46,8 @@ TABLE = {
     ],
     "max_count": 200,
 }
+TEST_MAC = "02:00:00:00:00:01"
+TEST_IP = "192.168.68.10"
 
 
 def _api(response: dict) -> TplinkDecoApi:
@@ -100,6 +106,157 @@ async def test_list_address_reservations_parses_and_normalizes():
     )
     api._encode_payload.assert_called_once_with({"operation": "getlist"})
     api._check_authenticated_data_error_code.assert_called_once()
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("before", "online", "after", "result", "writes"),
+    [
+        ([], True, True, True, 1),
+        ([{"mac": TEST_MAC, "ip": TEST_IP}], True, True, False, 0),
+        ([{"mac": TEST_MAC, "ip": "192.168.68.99"}], True, True, ValueError, 0),
+        ([{"mac": "02:00:00:00:00:02", "ip": TEST_IP}], True, True, ValueError, 0),
+        ([{"mac": "bad", "ip": TEST_IP}], True, True, UnexpectedApiException, 0),
+        ([], False, True, ValueError, 0),
+        ([], True, False, UnexpectedApiException, 1),
+    ],
+)
+async def test_reserve_current_ip_validates_and_reads_back(
+    before, online, after, result, writes
+):
+    api = _api({"result": {"sysmode": "Router"}})
+    written = False
+
+    async def request(context, form, payload):
+        nonlocal written
+        assert api._operation_lock.locked()
+        if form == "client_list":
+            return {
+                "result": {
+                    "client_list": [{"mac": TEST_MAC, "ip": TEST_IP, "online": online}]
+                }
+            }
+        assert form == "addr_reservation"
+        if payload["operation"] == "add":
+            assert not written
+            assert payload["params"] == {
+                "reservation_list": [{"mac": TEST_MAC.replace(":", "-"), "ip": TEST_IP}]
+            }
+            written = True
+            return {"error_code": 0}
+        assert payload["operation"] == "getlist"
+        rows = [{"mac": TEST_MAC, "ip": TEST_IP}] if written and after else before
+        return {"result": {"reservation_list": rows}}
+
+    api._async_client_request = AsyncMock(side_effect=request)
+    if isinstance(result, type):
+        with pytest.raises(result):
+            await api.async_reserve_current_ip(TEST_MAC)
+    else:
+        ip, changed, table = await api.async_reserve_current_ip(TEST_MAC)
+        assert (ip, changed) == (TEST_IP, result)
+        assert table["reservations"] == [{"mac": TEST_MAC, "ip": TEST_IP}]
+    assert written == bool(writes)
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("mode", "error"),
+    [
+        ("AP", ReservationAccessPointError),
+        ("Mobile_AP", ReservationAccessPointError),
+        ("unknown", ReservationPreconditionError),
+        (None, ReservationPreconditionError),
+    ],
+)
+async def test_reserve_current_ip_requires_router_mode(mode, error):
+    api = _api({"result": {"sysmode": mode}})
+    with pytest.raises(error):
+        await api.async_reserve_current_ip(TEST_MAC)
+    api._async_post.assert_awaited_once_with(
+        "Read Deco operating mode",
+        "http://192.168.1.1/cgi-bin/luci/;stok=None/admin/device",
+        params={"form": "mode"},
+        data="payload",
+    )
+    api._encode_payload.assert_called_once_with({"operation": "read"})
+
+
+@pytest.mark.asyncio
+async def test_reserve_current_ip_stops_when_mode_read_fails():
+    api = _api({})
+    api._async_post.side_effect = UnexpectedApiException()
+    with pytest.raises(ReservationPreconditionError, match="No reservation was sent"):
+        await api.async_reserve_current_ip(TEST_MAC)
+    assert api._async_post.await_count == 1
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("client_known", "access_point"), [(True, False), (False, False), (True, True)]
+)
+async def test_reserve_action_uses_only_the_trackers_entry(client_known, access_point):
+    tracker = SimpleNamespace(
+        domain="device_tracker",
+        platform=DOMAIN,
+        config_entry_id="mesh-a",
+        unique_id=TEST_MAC,
+    )
+    api = SimpleNamespace(
+        async_reserve_current_ip=AsyncMock(return_value=(TEST_IP, True, TABLE))
+    )
+    if access_point:
+        api.async_reserve_current_ip.side_effect = ReservationAccessPointError()
+    reservations = MagicMock()
+    hass = MagicMock(
+        data={
+            DOMAIN: {
+                "mesh-a": {
+                    COORDINATOR_DECOS_KEY: SimpleNamespace(api=api),
+                    COORDINATOR_CLIENTS_KEY: SimpleNamespace(
+                        data={TEST_MAC: object()} if client_known else {}
+                    ),
+                    COORDINATOR_RESERVATIONS_KEY: reservations,
+                }
+            }
+        }
+    )
+    registry = MagicMock()
+    registry.async_get.return_value = tracker
+    with (
+        patch(
+            "custom_components.tplink_deco.services.entity_registry.async_get",
+            return_value=registry,
+        ),
+        patch(
+            "custom_components.tplink_deco.services.async_get_target_entry",
+            return_value=SimpleNamespace(entry_id="mesh-a"),
+        ) as target,
+        patch(
+            "custom_components.tplink_deco.services.async_register_admin_service"
+        ) as register,
+    ):
+        async_setup_services(hass)
+        action = next(
+            call.args[3]
+            for call in register.call_args_list
+            if call.args[2] == SERVICE_RESERVE_CURRENT_IP
+        )
+        call = SimpleNamespace(data={"entity_id": "device_tracker.test"})
+        if access_point:
+            with pytest.raises(ServiceValidationError) as err:
+                await action(call)
+            assert err.value.translation_key == "reservation_access_point"
+            reservations.async_set_updated_data.assert_not_called()
+        elif client_known:
+            assert await action(call) == {"reserved_ip": TEST_IP, "changed": True}
+            api.async_reserve_current_ip.assert_awaited_once_with(TEST_MAC)
+            reservations.async_set_updated_data.assert_called_once_with(TABLE)
+        else:
+            with pytest.raises(ServiceValidationError):
+                await action(call)
+            api.async_reserve_current_ip.assert_not_awaited()
+        target.assert_called_once_with(hass, "mesh-a")
 
 
 @pytest.mark.asyncio
