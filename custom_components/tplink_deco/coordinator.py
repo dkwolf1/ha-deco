@@ -22,6 +22,7 @@ from homeassistant.util import dt as dt_util
 
 from .api import TplinkDecoApi
 from .api import normalize_name
+from .const import CONF_MANUAL_UPLINKS
 from .const import DOMAIN
 from .const import SIGNAL_CLIENT_ADDED
 from .const import SIGNAL_DECO_ADDED
@@ -192,6 +193,17 @@ def _normalized_bssid(value: object) -> str | None:
     return mac
 
 
+def has_wired_backhaul(deco: TpLinkDeco) -> bool:
+    """Return whether the current connection includes Ethernet."""
+    connection_types = deco.connection_type
+    if not isinstance(connection_types, list):
+        connection_types = [connection_types]
+    return any(
+        isinstance(value, str) and value.strip().lower() in {"wired", "ethernet", "lan"}
+        for value in connection_types
+    )
+
+
 def _find_uplink(deco: TpLinkDeco, connected: list[TpLinkDeco]) -> str | None:
     if deco.parent_device_id is not None:
         parents = [
@@ -200,13 +212,7 @@ def _find_uplink(deco: TpLinkDeco, connected: list[TpLinkDeco]) -> str | None:
         if parents:
             return parents[0] if len(parents) == 1 and parents[0] != deco.mac else None
 
-    connection_types = deco.connection_type
-    if not isinstance(connection_types, list):
-        connection_types = [connection_types]
-    if any(
-        isinstance(value, str) and value.strip().lower() in {"wired", "ethernet"}
-        for value in connection_types
-    ):
+    if has_wired_backhaul(deco):
         return None
 
     exact = set()
@@ -237,7 +243,12 @@ def _resolve_deco_uplinks(decos: dict[str, TpLinkDeco]) -> dict[str, str]:
         for deco in connected
         if not deco.master and (uplink := _find_uplink(deco, connected)) is not None
     }
-    # Conflicting snapshots must not produce loops in topology consumers.
+    cyclic_nodes = _cyclic_uplinks(uplinks)
+    return {mac: uplink for mac, uplink in uplinks.items() if mac not in cyclic_nodes}
+
+
+def _cyclic_uplinks(uplinks: dict[str, str]) -> set[str]:
+    """Find the nodes whose outgoing edges are part of a cycle."""
     cyclic_nodes = set()
     for node in uplinks:
         path = []
@@ -246,7 +257,7 @@ def _resolve_deco_uplinks(decos: dict[str, TpLinkDeco]) -> dict[str, str]:
             node = uplinks[node]
         if node in path:
             cyclic_nodes.update(path[path.index(node) :])
-    return {mac: uplink for mac, uplink in uplinks.items() if mac not in cyclic_nodes}
+    return cyclic_nodes
 
 
 def _client_sighting_rank(data: dict[str, Any]) -> tuple[int, int]:
@@ -327,10 +338,28 @@ class TpLinkDecoData:
         self,
         master_deco: TpLinkDeco = None,
         decos: dict[str, TpLinkDeco] = None,
+        manual_uplinks: dict[str, str] | None = None,
     ) -> None:
         self.master_deco = master_deco
         self.decos = {} if decos is None else decos
-        self.uplinks = _resolve_deco_uplinks(self.decos)
+        self.reported_uplinks = _resolve_deco_uplinks(self.decos)
+        online = {mac for mac, deco in self.decos.items() if deco.online}
+        candidates = {
+            mac: parent
+            for mac, parent in (manual_uplinks or {}).items()
+            if mac in online
+            and parent in online
+            and mac != parent
+            and mac not in self.reported_uplinks
+            and not self.decos[mac].master
+            and has_wired_backhaul(self.decos[mac])
+        }
+        # A manual edge must never suppress a reported edge, even in a mixed cycle.
+        cyclic = _cyclic_uplinks(self.reported_uplinks | candidates)
+        self.manual_uplinks = {
+            mac: parent for mac, parent in candidates.items() if mac not in cyclic
+        }
+        self.uplinks = self.reported_uplinks | self.manual_uplinks
 
 
 class TplinkDecoUpdateCoordinator(DataUpdateCoordinator):
@@ -499,7 +528,12 @@ class TplinkDecoUpdateCoordinator(DataUpdateCoordinator):
                 old_deco.internet_online = False
                 decos[mac] = old_deco
 
-        self.data = TpLinkDecoData(master_deco, decos)
+        manual_uplinks = (
+            self.config_entry.data.get(CONF_MANUAL_UPLINKS)
+            if self.config_entry is not None
+            else None
+        )
+        self.data = TpLinkDecoData(master_deco, decos, manual_uplinks)
 
         if deco_added:
             async_dispatcher_send(self.hass, SIGNAL_DECO_ADDED)

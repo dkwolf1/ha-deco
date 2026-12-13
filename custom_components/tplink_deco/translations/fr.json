@@ -131,6 +131,32 @@
           "timeout_seconds": "Timeout seconds"
         }
       },
+      "setup_topology": {
+        "title": "Topologie du réseau",
+        "menu_options": {
+          "setup_finish": "Terminer l’installation",
+          "topology": "Configurer la liaison Ethernet"
+        }
+      },
+      "topology": {
+        "title": "Topologie du réseau",
+        "description": "Choisissez un satellite câblé sans liaison signalée ou modifiez un choix enregistré.",
+        "data": {
+          "uplink_satellite": "Satellite câblé"
+        }
+      },
+      "topology_parent": {
+        "title": "Configurer la liaison Ethernet",
+        "description": "Liaison Ethernet de {satellite}\n\nChoisissez le Deco en amont uniquement si vous le connaissez. Une liaison signalée reste prioritaire. Laissez vide pour la détection automatique uniquement.",
+        "data": {
+          "uplink_parent": "Deco en amont",
+          "forget_uplink": "Supprimer la liaison enregistrée"
+        }
+      },
+      "topology_unavailable": {
+        "title": "Aucune liaison Ethernet à configurer",
+        "description": "Aucun satellite câblé ne nécessite de liaison manuelle dans les données actuelles."
+      },
       "setup_finish": {
         "title": "Étape 3 sur 3 : Terminer",
         "description": "La connexion au Deco a réussi. Les fonctions facultatives sont disponibles dans les options."
@@ -171,6 +197,7 @@
       }
     },
     "error": {
+      "invalid_topology_uplink": "Choisissez une liaison valide dans ce réseau, sans créer de boucle.",
       "invalid_tls_fingerprint": "Saisissez 64 caractères hexadécimaux, avec ou sans deux-points.",
       "tls_fingerprint_requires_https": "Utilisez l’adresse https:// directe.",
       "tls_fingerprint_requires_pin_mode": "Désactivez la vérification standard pour utiliser l’empreinte.",
@@ -186,6 +213,7 @@
   },
   "options": {
     "error": {
+      "invalid_topology_uplink": "Choisissez une liaison valide dans ce réseau, sans créer de boucle.",
       "invalid_tls_fingerprint": "Saisissez 64 caractères hexadécimaux, avec ou sans deux-points.",
       "tls_fingerprint_requires_https": "Utilisez l’adresse https:// directe.",
       "tls_fingerprint_requires_pin_mode": "Désactivez la vérification standard pour utiliser l’empreinte.",
@@ -221,6 +249,7 @@
           "polling": "Interrogation et présence",
           "clients": "Clients et noms",
           "wifi": "Wi-Fi",
+          "topology": "Topologie du réseau",
           "logs": "Journaux"
         }
       },
@@ -231,6 +260,25 @@
           "connection_https": "{https_action}",
           "connection_http": "{http_action}"
         }
+      },
+      "topology": {
+        "title": "Topologie du réseau",
+        "description": "Choisissez un satellite câblé sans liaison signalée ou modifiez un choix enregistré.",
+        "data": {
+          "uplink_satellite": "Satellite câblé"
+        }
+      },
+      "topology_parent": {
+        "title": "Configurer la liaison Ethernet",
+        "description": "Liaison Ethernet de {satellite}\n\nChoisissez le Deco en amont uniquement si vous le connaissez. Une liaison signalée reste prioritaire. Laissez vide pour la détection automatique uniquement.",
+        "data": {
+          "uplink_parent": "Deco en amont",
+          "forget_uplink": "Supprimer la liaison enregistrée"
+        }
+      },
+      "topology_unavailable": {
+        "title": "Aucune liaison Ethernet à configurer",
+        "description": "Aucun satellite câblé ne nécessite de liaison manuelle dans les données actuelles."
       },
       "polling": {
         "title": "Interrogation et présence",

@@ -131,6 +131,32 @@
           "timeout_seconds": "Timeout sekunder"
         }
       },
+      "setup_topology": {
+        "title": "Mesh-topologi",
+        "menu_options": {
+          "setup_finish": "Slutför installationen",
+          "topology": "Ange Ethernet-anslutning"
+        }
+      },
+      "topology": {
+        "title": "Mesh-topologi",
+        "description": "Välj en kabelansluten satellit utan rapporterad anslutning eller ändra ett sparat val.",
+        "data": {
+          "uplink_satellite": "Kabelansluten satellit"
+        }
+      },
+      "topology_parent": {
+        "title": "Ange Ethernet-anslutning",
+        "description": "Ethernet-anslutning för {satellite}\n\nVälj den överordnade Deco-enheten bara om du vet vilken det är. En rapporterad anslutning har företräde. Lämna tomt för enbart automatisk identifiering.",
+        "data": {
+          "uplink_parent": "Överordnad Deco",
+          "forget_uplink": "Ta bort sparad anslutning"
+        }
+      },
+      "topology_unavailable": {
+        "title": "Ingen Ethernet-anslutning att konfigurera",
+        "description": "Ingen kabelansluten satellit behöver ett manuellt val enligt aktuella data."
+      },
       "setup_finish": {
         "title": "Steg 3 av 3: Slutför",
         "description": "Deco svarade. Valfria funktioner kan ställas in senare."
@@ -174,6 +200,7 @@
       "reauth_successful": "återautentisering lyckades"
     },
     "error": {
+      "invalid_topology_uplink": "Välj en giltig anslutning i detta mesh-nät som inte skapar en slinga.",
       "invalid_tls_fingerprint": "Ange 64 hexadecimala tecken, med eller utan kolon.",
       "tls_fingerprint_requires_https": "Använd den direkta https://-adressen.",
       "tls_fingerprint_requires_pin_mode": "Stäng av vanlig certifikatverifiering för att använda fingeravtrycket.",
@@ -214,6 +241,7 @@
           "polling": "Uppdatering och närvaro",
           "clients": "Klienter och namn",
           "wifi": "Wi-Fi",
+          "topology": "Mesh-topologi",
           "logs": "Loggar"
         }
       },
@@ -224,6 +252,25 @@
           "connection_https": "{https_action}",
           "connection_http": "{http_action}"
         }
+      },
+      "topology": {
+        "title": "Mesh-topologi",
+        "description": "Välj en kabelansluten satellit utan rapporterad anslutning eller ändra ett sparat val.",
+        "data": {
+          "uplink_satellite": "Kabelansluten satellit"
+        }
+      },
+      "topology_parent": {
+        "title": "Ange Ethernet-anslutning",
+        "description": "Ethernet-anslutning för {satellite}\n\nVälj den överordnade Deco-enheten bara om du vet vilken det är. En rapporterad anslutning har företräde. Lämna tomt för enbart automatisk identifiering.",
+        "data": {
+          "uplink_parent": "Överordnad Deco",
+          "forget_uplink": "Ta bort sparad anslutning"
+        }
+      },
+      "topology_unavailable": {
+        "title": "Ingen Ethernet-anslutning att konfigurera",
+        "description": "Ingen kabelansluten satellit behöver ett manuellt val enligt aktuella data."
       },
       "polling": {
         "title": "Uppdatering och närvaro",
@@ -355,6 +402,7 @@
       }
     },
     "error": {
+      "invalid_topology_uplink": "Välj en giltig anslutning i detta mesh-nät som inte skapar en slinga.",
       "invalid_tls_fingerprint": "Ange 64 hexadecimala tecken, med eller utan kolon.",
       "tls_fingerprint_requires_https": "Använd den direkta https://-adressen.",
       "tls_fingerprint_requires_pin_mode": "Stäng av vanlig certifikatverifiering för att använda fingeravtrycket.",

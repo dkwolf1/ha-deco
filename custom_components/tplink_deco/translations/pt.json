@@ -131,6 +131,32 @@
           "timeout_seconds": "Timeout seconds"
         }
       },
+      "setup_topology": {
+        "title": "Topologia da rede mesh",
+        "menu_options": {
+          "setup_finish": "Concluir configuração",
+          "topology": "Definir ligação Ethernet"
+        }
+      },
+      "topology": {
+        "title": "Topologia da rede mesh",
+        "description": "Selecione um satélite por cabo sem ligação comunicada ou edite uma escolha guardada.",
+        "data": {
+          "uplink_satellite": "Satélite por cabo"
+        }
+      },
+      "topology_parent": {
+        "title": "Definir ligação Ethernet",
+        "description": "Ligação Ethernet de {satellite}\n\nSelecione o Deco a montante apenas se souber qual é. Uma ligação comunicada tem prioridade. Deixe em branco para usar apenas a deteção automática.",
+        "data": {
+          "uplink_parent": "Deco a montante",
+          "forget_uplink": "Remover ligação guardada"
+        }
+      },
+      "topology_unavailable": {
+        "title": "Nenhuma ligação Ethernet para configurar",
+        "description": "Nos dados atuais, nenhum satélite por cabo precisa de uma ligação manual."
+      },
       "setup_finish": {
         "title": "Passo 3 de 3: Concluir",
         "description": "O Deco respondeu. As funções opcionais estão disponíveis nas definições."
@@ -171,6 +197,7 @@
       }
     },
     "error": {
+      "invalid_topology_uplink": "Selecione uma ligação válida nesta rede mesh que não crie um ciclo.",
       "invalid_tls_fingerprint": "Introduza 64 caracteres hexadecimais, com ou sem dois pontos.",
       "tls_fingerprint_requires_https": "Use o endereço https:// direto.",
       "tls_fingerprint_requires_pin_mode": "Desative a verificação padrão de certificados para usar a impressão digital.",
@@ -210,6 +237,7 @@
           "polling": "Atualização e presença",
           "clients": "Clientes e nomes",
           "wifi": "Wi-Fi",
+          "topology": "Topologia da rede mesh",
           "logs": "Registos"
         }
       },
@@ -220,6 +248,25 @@
           "connection_https": "{https_action}",
           "connection_http": "{http_action}"
         }
+      },
+      "topology": {
+        "title": "Topologia da rede mesh",
+        "description": "Selecione um satélite por cabo sem ligação comunicada ou edite uma escolha guardada.",
+        "data": {
+          "uplink_satellite": "Satélite por cabo"
+        }
+      },
+      "topology_parent": {
+        "title": "Definir ligação Ethernet",
+        "description": "Ligação Ethernet de {satellite}\n\nSelecione o Deco a montante apenas se souber qual é. Uma ligação comunicada tem prioridade. Deixe em branco para usar apenas a deteção automática.",
+        "data": {
+          "uplink_parent": "Deco a montante",
+          "forget_uplink": "Remover ligação guardada"
+        }
+      },
+      "topology_unavailable": {
+        "title": "Nenhuma ligação Ethernet para configurar",
+        "description": "Nos dados atuais, nenhum satélite por cabo precisa de uma ligação manual."
       },
       "polling": {
         "title": "Atualização e presença",
@@ -351,6 +398,7 @@
       }
     },
     "error": {
+      "invalid_topology_uplink": "Selecione uma ligação válida nesta rede mesh que não crie um ciclo.",
       "invalid_tls_fingerprint": "Introduza 64 caracteres hexadecimais, com ou sem dois pontos.",
       "tls_fingerprint_requires_https": "Use o endereço https:// direto.",
       "tls_fingerprint_requires_pin_mode": "Desative a verificação padrão de certificados para usar a impressão digital.",

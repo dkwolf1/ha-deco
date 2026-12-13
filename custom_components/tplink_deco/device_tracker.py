@@ -30,6 +30,7 @@ from .const import ATTR_INTERNET_ONLINE
 from .const import ATTR_MASTER
 from .const import ATTR_SIGNAL_BAND2_4
 from .const import ATTR_SIGNAL_BAND5
+from .const import ATTR_UPLINK_SOURCE
 from .const import ATTR_UP_KILOBYTES_PER_S
 from .const import CONF_CLIENT_POSTFIX
 from .const import CONF_CLIENT_PREFIX
@@ -298,6 +299,9 @@ class TplinkDecoDeviceTracker(CoordinatorEntity, RestoreEntity, ScannerEntity):
         if (uplink_mac := data.uplinks.get(self._deco.mac)) is not None:
             attributes[ATTR_DECO_DEVICE] = data.decos[uplink_mac].name
             attributes[ATTR_DECO_MAC] = uplink_mac
+            attributes[ATTR_UPLINK_SOURCE] = (
+                "manual" if self._deco.mac in data.manual_uplinks else "reported"
+            )
 
         return attributes
 

@@ -113,6 +113,14 @@ switches are disabled by default. See the
 For dashboards, the separate [TP-Link Deco Lovelace card](https://github.com/dkwolf1/ha-tplink-card)
 shows topology, connected clients, throughput, Wi-Fi and API diagnostics.
 
+Since **v4.6.3**, use **Mesh topology** during setup or in the integration
+options to choose an upstream Deco for a wired satellite whose uplink is not
+reported. Reported links always take priority. Leave the setting empty if the
+upstream Deco is unknown, for example when both nodes connect to a shared switch
+and there is no clear upstream node. This changes only the displayed topology.
+The existing Lovelace card can draw the link without a card update. See the
+[Mesh topology guide](https://github.com/dkwolf1/ha-deco/wiki/Configuration#mesh-topology).
+
 <a name="notify-on-new-entities"></a>
 
 See the [new tracker notification example](https://github.com/dkwolf1/ha-deco/wiki/Entities-and-Actions#notify-when-a-client-tracker-is-created)

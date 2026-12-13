@@ -159,6 +159,32 @@
           "timeout_seconds": "Timeout seconds"
         }
       },
+      "setup_topology": {
+        "title": "Mesh topology",
+        "menu_options": {
+          "setup_finish": "Finish setup",
+          "topology": "Set Ethernet uplink"
+        }
+      },
+      "topology": {
+        "title": "Mesh topology",
+        "description": "Choose a wired satellite without a reported uplink, or edit a saved choice.",
+        "data": {
+          "uplink_satellite": "Wired satellite"
+        }
+      },
+      "topology_parent": {
+        "title": "Set Ethernet uplink",
+        "description": "Ethernet uplink for {satellite}\n\nChoose the upstream Deco only if you know it. A reported link always takes priority. Leave blank for automatic detection only.",
+        "data": {
+          "uplink_parent": "Upstream Deco",
+          "forget_uplink": "Remove saved uplink"
+        }
+      },
+      "topology_unavailable": {
+        "title": "No Ethernet fallback to configure",
+        "description": "No wired satellite needs a manual uplink in the current data."
+      },
       "setup_finish": {
         "title": "Step 3 of 3: Finish",
         "description": "The Deco responded. Optional controls and log forwarding can be configured later in the integration options."
@@ -199,6 +225,7 @@
       }
     },
     "error": {
+      "invalid_topology_uplink": "Choose a valid uplink in this mesh that does not create a loop.",
       "invalid_tls_fingerprint": "Enter 64 hexadecimal characters, with or without colons.",
       "tls_fingerprint_requires_https": "Use a direct https:// address.",
       "tls_fingerprint_requires_pin_mode": "Turn off standard certificate verification to use the fingerprint instead.",
@@ -244,6 +271,7 @@
           "polling": "Polling and presence",
           "clients": "Clients and device names",
           "wifi": "Wi-Fi",
+          "topology": "Mesh topology",
           "logs": "Logs"
         }
       },
@@ -254,6 +282,25 @@
           "connection_https": "{https_action}",
           "connection_http": "{http_action}"
         }
+      },
+      "topology": {
+        "title": "Mesh topology",
+        "description": "Choose a wired satellite without a reported uplink, or edit a saved choice.",
+        "data": {
+          "uplink_satellite": "Wired satellite"
+        }
+      },
+      "topology_parent": {
+        "title": "Set Ethernet uplink",
+        "description": "Ethernet uplink for {satellite}\n\nChoose the upstream Deco only if you know it. A reported link always takes priority. Leave blank for automatic detection only.",
+        "data": {
+          "uplink_parent": "Upstream Deco",
+          "forget_uplink": "Remove saved uplink"
+        }
+      },
+      "topology_unavailable": {
+        "title": "No Ethernet fallback to configure",
+        "description": "No wired satellite needs a manual uplink in the current data."
       },
       "polling": {
         "title": "Polling and presence",
@@ -388,6 +435,7 @@
       "reauth_successful": "[%key:common::config_flow::abort::reauth_successful%]"
     },
     "error": {
+      "invalid_topology_uplink": "Choose a valid uplink in this mesh that does not create a loop.",
       "invalid_tls_fingerprint": "Enter 64 hexadecimal characters, with or without colons.",
       "tls_fingerprint_requires_https": "Use a direct https:// address.",
       "tls_fingerprint_requires_pin_mode": "Turn off standard certificate verification to use the fingerprint instead.",

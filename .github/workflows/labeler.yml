@@ -5,18 +5,37 @@ on:
     branches:
       - main
       - master
+  pull_request:
+    paths:
+      - .github/workflows/labeler.yml
+      - .github/labels.yml
 
 jobs:
+  labeler-dry-run:
+    name: Labeler dry run
+    if: github.event_name == 'pull_request'
+    permissions:
+      contents: read
+      issues: read
+    runs-on: ubuntu-latest
+    steps:
+      - name: Preview label changes
+        uses: crazy-max/ghaction-github-labeler@v7.0.0
+        with:
+          files: .github/labels.yml
+          dry-run: true
+          skip-delete: true
+
   labeler:
     name: Labeler
+    if: github.event_name == 'push'
     permissions:
+      contents: read
       issues: write
     runs-on: ubuntu-latest
     steps:
-      - name: Check out the repository
-        uses: actions/checkout@v7
-
       - name: Run Labeler
-        uses: crazy-max/ghaction-github-labeler@v5.3.0
+        uses: crazy-max/ghaction-github-labeler@v7.0.0
         with:
+          files: .github/labels.yml
           skip-delete: true
