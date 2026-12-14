@@ -8,11 +8,14 @@ from homeassistant.components.button import ButtonEntity
 from homeassistant.components.sensor import SensorDeviceClass
 from homeassistant.components.sensor import SensorEntity
 from homeassistant.const import EntityCategory
+from homeassistant.const import STATE_UNAVAILABLE
+from homeassistant.const import STATE_UNKNOWN
 from homeassistant.core import ServiceResponse
 from homeassistant.core import callback
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.entity import DeviceInfo
+from homeassistant.helpers.restore_state import RestoreEntity
 from homeassistant.util import dt as dt_util
 from icmplib import ICMPLibError
 from icmplib import async_ping
@@ -24,6 +27,7 @@ from .device import deco_backhaul_type
 
 PING_COUNT = 5
 MAX_CONCURRENT_PROBES = 4
+RESTORED_RESULT_KEYS = ("status", "nodes_total", "nodes_responding", "nodes")
 BACKHAUL_LABELS = {
     "wired": "LAN",
     "ethernet": "LAN",
@@ -102,6 +106,22 @@ class DecoMeshHealth:
         master = self.coordinator.data.master_deco
         return create_device_info(master, master, self.coordinator)
 
+    def restore(self, checked_at: datetime, attributes: dict) -> None:
+        """Restore the last completed check after a restart or reload."""
+        if self.checked_at is not None:
+            return
+        if checked_at.tzinfo is None:
+            checked_at = checked_at.replace(tzinfo=dt_util.UTC)
+        self.checked_at = checked_at
+        self.result = {
+            "checked_at": checked_at.isoformat(),
+            **{
+                key: attributes[key]
+                for key in RESTORED_RESULT_KEYS
+                if key in attributes
+            },
+        }
+
     async def async_check(self) -> ServiceResponse:
         """Check the current snapshot without refreshing or changing the router."""
         if self.running:
@@ -173,7 +193,7 @@ class DecoMeshHealthButton(ButtonEntity):
         await self.health.async_check()
 
 
-class DecoMeshHealthSensor(SensorEntity):
+class DecoMeshHealthSensor(RestoreEntity, SensorEntity):
     """Show when this mesh was last checked, with node results as attributes."""
 
     _attr_has_entity_name = True
@@ -206,9 +226,24 @@ class DecoMeshHealthSensor(SensorEntity):
 
     async def async_added_to_hass(self) -> None:
         await super().async_added_to_hass()
+        await self._async_restore_last_check()
         self.async_on_remove(
             async_dispatcher_connect(self.hass, self.health.signal, self._async_changed)
         )
+
+    async def _async_restore_last_check(self) -> None:
+        """Keep showing the last check, which only runs when requested."""
+        if self.health.checked_at is not None:
+            return
+        last_state = await self.async_get_last_state()
+        if last_state is None or last_state.state in (
+            STATE_UNKNOWN,
+            STATE_UNAVAILABLE,
+        ):
+            return
+        if (checked_at := dt_util.parse_datetime(last_state.state)) is None:
+            return
+        self.health.restore(checked_at, last_state.attributes)
 
     @callback
     def _async_changed(self) -> None:
