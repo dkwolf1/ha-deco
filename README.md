@@ -159,7 +159,9 @@ Optimization can briefly disconnect Wi-Fi.
 On the main Deco's device page, press **Check mesh health**. Home Assistant
 sends five ICMP requests to each known Deco address. The **Last mesh check**
 diagnostic shows when it ran; open its attributes for the reply counts and
-per-node results. The `tplink_deco.check_mesh_health` action returns the same
+per-node results. Home Assistant remembers the last check across restarts and
+reloads, so the sensor stays `unknown` only until the first check on a new
+install. The `tplink_deco.check_mesh_health` action returns the same
 report. Set `config_entry_id` when more than one Deco entry is loaded.
 
 The result includes the last connection types reported by each Deco: **LAN**

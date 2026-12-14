@@ -6,6 +6,7 @@ from unittest.mock import AsyncMock
 from unittest.mock import Mock
 
 from homeassistant.config_entries import ConfigEntryState
+from homeassistant.core import State
 from homeassistant.exceptions import ServiceValidationError
 import pytest
 
@@ -162,3 +163,87 @@ async def test_mesh_action_requires_explicit_target_with_multiple_entries():
     }
     first.assert_awaited_once()
     second.assert_not_awaited()
+
+
+RESTORED_ATTRIBUTES = {
+    "status": "completed",
+    "nodes_total": 2,
+    "nodes_responding": 2,
+    "nodes": [{"mac": "00:11:22:33:44:01", "status": "replied"}],
+    "device_class": "timestamp",
+    "friendly_name": "Deco Last mesh check",
+}
+
+
+async def _restored_sensor(state):
+    health = _health(_deco(1, "192.0.2.1", master=True))
+    sensor = mesh_health.DecoMeshHealthSensor(health)
+    sensor.async_get_last_state = AsyncMock(return_value=state)
+    await sensor._async_restore_last_check()
+    return health, sensor
+
+
+@pytest.mark.asyncio
+async def test_last_mesh_check_is_restored_after_restart():
+    health, sensor = await _restored_sensor(
+        State(
+            "sensor.deco_last_mesh_check",
+            "2026-12-13T14:42:21+00:00",
+            RESTORED_ATTRIBUTES,
+        )
+    )
+
+    assert sensor.native_value.isoformat() == "2026-12-13T14:42:21+00:00"
+    assert health.result["checked_at"] == "2026-12-13T14:42:21+00:00"
+    assert sensor.extra_state_attributes == {
+        "status": "completed",
+        "nodes_total": 2,
+        "nodes_responding": 2,
+        "nodes": [{"mac": "00:11:22:33:44:01", "status": "replied"}],
+    }
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "state",
+    [
+        None,
+        State("sensor.deco_last_mesh_check", "unknown"),
+        State("sensor.deco_last_mesh_check", "unavailable"),
+        State("sensor.deco_last_mesh_check", "not a timestamp"),
+    ],
+)
+async def test_last_mesh_check_stays_unknown_without_a_usable_old_state(state):
+    health, sensor = await _restored_sensor(state)
+
+    assert sensor.native_value is None
+    assert sensor.extra_state_attributes is None
+    assert health.result is None
+
+
+@pytest.mark.asyncio
+async def test_restore_does_not_replace_a_check_from_this_session(monkeypatch):
+    health = _health(_deco(1, "192.0.2.1", master=True))
+    monkeypatch.setattr(
+        mesh_health,
+        "async_ping",
+        AsyncMock(
+            return_value=SimpleNamespace(packets_sent=5, packets_received=5, avg_rtt=1)
+        ),
+    )
+    monkeypatch.setattr(mesh_health, "async_dispatcher_send", Mock())
+    await health.async_check()
+    checked_at = health.checked_at
+    sensor = mesh_health.DecoMeshHealthSensor(health)
+    sensor.async_get_last_state = AsyncMock(
+        return_value=State(
+            "sensor.deco_last_mesh_check",
+            "2026-12-13T14:42:21+00:00",
+            RESTORED_ATTRIBUTES,
+        )
+    )
+
+    await sensor._async_restore_last_check()
+
+    assert health.checked_at == checked_at
+    sensor.async_get_last_state.assert_not_awaited()
