@@ -9,6 +9,17 @@
       }
     },
     "sensor": {
+      "operating_mode": {
+        "name": "Bedrijfsmodus",
+        "state": {
+          "router": "Router",
+          "access_point": "Accesspoint",
+          "unknown": "Onbekend"
+        }
+      },
+      "address_reservations": {
+        "name": "DHCP-adresreserveringen"
+      },
       "mesh_health_last_check": {
         "name": "Laatste meshcontrole"
       },
@@ -78,7 +89,52 @@
       }
     }
   },
+  "services": {
+    "reserve_current_ip": {
+      "name": "Huidig IP-adres van client reserveren (experimenteel)",
+      "description": "Vereist een Deco in routermodus die zelf DHCP verzorgt. Bestaande reserveringen worden niet vervangen. Een DHCP-reservering toevoegen kan wifi tijdelijk onderbreken.",
+      "fields": {
+        "entity_id": {
+          "name": "Clienttracker",
+          "description": "Kies een verbonden client, geen Deco-node."
+        }
+      }
+    }
+  },
   "exceptions": {
+    "reservation_client_required": {
+      "message": "Kies een TP-Link Deco-clienttracker, geen Deco-node."
+    },
+    "reservation_client_offline": {
+      "message": "Kies een client die volgens de Deco online is."
+    },
+    "reservation_ipv4_required": {
+      "message": "De client heeft geen bruikbaar IPv4-adres."
+    },
+    "reservation_existing_client": {
+      "message": "Deze client heeft al een andere reservering. Die is niet gewijzigd."
+    },
+    "reservation_address_taken": {
+      "message": "Dit IPv4-adres is al voor een andere client gereserveerd."
+    },
+    "reservation_table_full": {
+      "message": "De reserveringstabel van de Deco is vol."
+    },
+    "reservation_mode_unknown": {
+      "message": "De routermodus kon niet worden bevestigd. Er is geen reservering verstuurd."
+    },
+    "reservation_unsupported": {
+      "message": "Deze Deco-firmware ondersteunt het aanmaken van reserveringen niet."
+    },
+    "reservation_not_verified": {
+      "message": "De Deco heeft de reservering niet bevestigd. Controleer de Deco-app voordat je het opnieuw probeert."
+    },
+    "reservation_writes_disabled": {
+      "message": "Schakel eerst het experimenteel aanmaken van DHCP-reserveringen in bij de Deco-opties."
+    },
+    "reservation_access_point": {
+      "message": "Je Deco staat in accesspointmodus en deelt geen IP-adressen uit. Maak de reservering op je hoofdrouter."
+    },
     "wifi_automation_disabled": {
       "message": "Schakel wifi-optimalisatie en wifi-automatiseringen in de opties van deze Deco in voordat je deze actie gebruikt."
     },
@@ -309,9 +365,13 @@
         }
       },
       "clients": {
+        "data_description": {
+          "experimental_dhcp_reservations": "Een DHCP-reservering toevoegen kan wifi tijdelijk onderbreken."
+        },
         "title": "Clients en namen",
         "description": "Nieuwe clienttrackers inschakelen verandert niets aan al bestaande trackers.\n\n[Meer uitleg in de Wiki]({wiki_url})",
         "data": {
+          "experimental_dhcp_reservations": "DHCP-reserveringen aanmaken toestaan (experimenteel)",
           "enable_new_client_trackers": "Trackers voor nieuwe clients inschakelen",
           "link_client_devices": "Koppel clienttrackers via het MAC-adres aan apparaten",
           "experimental_client_block_controls": "Toon experimentele clientblokkering",

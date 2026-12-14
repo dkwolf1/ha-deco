@@ -33,6 +33,7 @@ from .const import CONF_DEVICE_LIST_INTERVAL
 from .const import CONF_ENABLE_NEW_CLIENT_TRACKERS
 from .const import CONF_EXPERIMENTAL_CLIENT_BLOCK_CONTROLS
 from .const import CONF_EXPERIMENTAL_CLIENT_RENAME_CONTROLS
+from .const import CONF_EXPERIMENTAL_DHCP_RESERVATIONS
 from .const import CONF_EXPERIMENTAL_WIFI_OPTIMIZATION
 from .const import CONF_EXPOSE_WIFI_SSIDS
 from .const import CONF_LINK_CLIENT_DEVICES
@@ -129,6 +130,7 @@ CLIENT_FIELDS = (
     CONF_LINK_CLIENT_DEVICES,
     CONF_EXPERIMENTAL_CLIENT_BLOCK_CONTROLS,
     CONF_EXPERIMENTAL_CLIENT_RENAME_CONTROLS,
+    CONF_EXPERIMENTAL_DHCP_RESERVATIONS,
     *CLIENT_NAMES,
 )
 WIFI_FIELDS = (CONF_EXPOSE_WIFI_SSIDS, CONF_EXPERIMENTAL_WIFI_OPTIMIZATION)
@@ -347,6 +349,10 @@ def _get_schema(data: dict[str, Any], *, wifi_options: bool = False):
             vol.Required(
                 CONF_EXPERIMENTAL_CLIENT_RENAME_CONTROLS,
                 default=data.get(CONF_EXPERIMENTAL_CLIENT_RENAME_CONTROLS, False),
+            ): bool,
+            vol.Required(
+                CONF_EXPERIMENTAL_DHCP_RESERVATIONS,
+                default=data.get(CONF_EXPERIMENTAL_DHCP_RESERVATIONS, False),
             ): bool,
             vol.Required(
                 CONF_EXPOSE_WIFI_SSIDS,
