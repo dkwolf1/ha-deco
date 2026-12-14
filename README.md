@@ -129,7 +129,9 @@ Optimization can briefly disconnect Wi-Fi.
 
 **Check mesh health** reports ping replies and response times from Home
 Assistant to each Deco. It does not measure internet speed or Wi-Fi
-interference. See the [mesh check guide](https://github.com/dkwolf1/ha-deco/wiki/Entities-and-Actions#mesh-health-check).
+interference. The last result is restored after a restart or integration
+reload; no new check runs automatically.
+See the [mesh check guide](https://github.com/dkwolf1/ha-deco/wiki/Entities-and-Actions#mesh-health-check).
 
 ## Troubleshooting
 
