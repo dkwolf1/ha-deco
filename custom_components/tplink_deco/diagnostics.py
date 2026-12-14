@@ -17,6 +17,7 @@ from .const import CONF_WIFI_OPTIMIZATION_FINGERPRINT
 from .const import COORDINATOR_CLIENTS_KEY
 from .const import COORDINATOR_DECOS_KEY
 from .const import COORDINATOR_MOBILE_KEY
+from .const import COORDINATOR_RESERVATIONS_KEY
 from .const import COORDINATOR_WIRELESS_KEY
 from .const import DOMAIN
 from .coordinator import TpLinkDeco
@@ -107,6 +108,22 @@ def _client_diagnostics(
     }
 
 
+def _reservations_diagnostics(coordinator) -> dict[str, Any]:
+    """Return reservation coordinator health without MACs or addresses."""
+    data = coordinator.data
+    return {
+        "last_update_success": coordinator.last_update_success,
+        "supported": data is not None,
+        "update_interval_seconds": (
+            coordinator.update_interval.total_seconds()
+            if coordinator.update_interval is not None
+            else None
+        ),
+        "count": len(data["reservations"]) if data is not None else None,
+        "max_count": data["max_count"] if data is not None else None,
+    }
+
+
 async def async_get_config_entry_diagnostics(
     hass: HomeAssistant, config_entry: ConfigEntry
 ) -> dict[str, Any]:
@@ -117,6 +134,7 @@ async def async_get_config_entry_diagnostics(
         COORDINATOR_CLIENTS_KEY
     ]
     mobile_coordinator = data.get(COORDINATOR_MOBILE_KEY)
+    reservations_coordinator = data.get(COORDINATOR_RESERVATIONS_KEY)
     wireless_coordinator: TplinkDecoWirelessUpdateCoordinator = data[
         COORDINATOR_WIRELESS_KEY
     ]
@@ -180,6 +198,11 @@ async def async_get_config_entry_diagnostics(
                 ),
             }
             if mobile_coordinator is not None
+            else None
+        ),
+        "address_reservations_coordinator": (
+            _reservations_diagnostics(reservations_coordinator)
+            if reservations_coordinator is not None
             else None
         ),
     }

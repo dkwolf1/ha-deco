@@ -109,6 +109,15 @@ rename_client:
       required: true
       selector:
         text:
+reserve_current_ip:
+  fields:
+    entity_id:
+      required: true
+      selector:
+        entity:
+          filter:
+            - integration: tplink_deco
+              domain: device_tracker
 check_mesh_health:
   name: Check Deco mesh health
   description: Test ICMP reachability and latency from Home Assistant to the known nodes in one Deco mesh.

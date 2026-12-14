@@ -10,6 +10,7 @@ from custom_components.tplink_deco import device_tracker
 from custom_components.tplink_deco.const import ATTR_CONNECTION_TYPE
 from custom_components.tplink_deco.const import ATTR_DECO_DEVICE
 from custom_components.tplink_deco.const import ATTR_DECO_MAC
+from custom_components.tplink_deco.const import ATTR_RESERVED_IP
 from custom_components.tplink_deco.const import ATTR_UPLINK_SOURCE
 from custom_components.tplink_deco.const import CONF_CLIENT_POSTFIX
 from custom_components.tplink_deco.const import CONF_CLIENT_PREFIX
@@ -18,10 +19,14 @@ from custom_components.tplink_deco.const import CONF_DECO_PREFIX
 from custom_components.tplink_deco.const import CONF_ENABLE_NEW_CLIENT_TRACKERS
 from custom_components.tplink_deco.const import COORDINATOR_CLIENTS_KEY
 from custom_components.tplink_deco.const import COORDINATOR_DECOS_KEY
+from custom_components.tplink_deco.const import COORDINATOR_RESERVATIONS_KEY
 from custom_components.tplink_deco.const import DOMAIN
 from custom_components.tplink_deco.coordinator import TpLinkDeco
 from custom_components.tplink_deco.coordinator import TpLinkDecoClient
 from custom_components.tplink_deco.coordinator import TpLinkDecoData
+from custom_components.tplink_deco.reservations import (
+    TplinkDecoReservationsUpdateCoordinator,
+)
 
 
 def _node(number, name, **fields):
@@ -203,6 +208,7 @@ async def test_tracker_default_applies_to_initial_and_later_discovery(
                 entry.entry_id: {
                     COORDINATOR_CLIENTS_KEY: clients,
                     COORDINATOR_DECOS_KEY: decos,
+                    COORDINATOR_RESERVATIONS_KEY: MagicMock(data=None),
                 }
             }
         }
@@ -227,3 +233,52 @@ async def test_tracker_default_applies_to_initial_and_later_discovery(
     (discovered,) = add_entities.call_args.args[0]
     assert discovered.unique_id == second.mac
     assert discovered.entity_registry_enabled_default is expected
+
+
+@pytest.mark.parametrize(
+    ("reservations", "expected"),
+    [
+        (
+            {"reservations": [{"mac": "02:00:00:00:01:01", "ip": "10.0.0.5"}]},
+            "10.0.0.5",
+        ),
+        ({"reservations": [{"mac": "02:00:00:00:01:02", "ip": "10.0.0.6"}]}, None),
+    ],
+)
+def test_client_tracker_reports_reserved_ip(reservations, expected):
+    main = _node(1, "Main", role="master")
+    client = TpLinkDecoClient("02-00-00-00-01-01")
+    client.deco_mac = main.mac
+    coordinator_reservations = object.__new__(TplinkDecoReservationsUpdateCoordinator)
+    coordinator_reservations.data = reservations
+    tracker = device_tracker.TplinkDecoClientDeviceTracker(
+        MagicMock(data=_topology(main)),
+        MagicMock(),
+        client,
+        "",
+        "",
+        False,
+        enabled_by_default=True,
+        coordinator_reservations=coordinator_reservations,
+    )
+
+    assert tracker.extra_state_attributes[ATTR_RESERVED_IP] == expected
+
+
+@pytest.mark.parametrize("coordinator_reservations", [None, MagicMock(data=None)])
+def test_client_tracker_omits_reserved_ip_without_table(coordinator_reservations):
+    main = _node(1, "Main", role="master")
+    client = TpLinkDecoClient("02:00:00:00:01:01")
+    client.deco_mac = main.mac
+    tracker = device_tracker.TplinkDecoClientDeviceTracker(
+        MagicMock(data=_topology(main)),
+        MagicMock(),
+        client,
+        "",
+        "",
+        False,
+        enabled_by_default=True,
+        coordinator_reservations=coordinator_reservations,
+    )
+
+    assert ATTR_RESERVED_IP not in tracker.extra_state_attributes

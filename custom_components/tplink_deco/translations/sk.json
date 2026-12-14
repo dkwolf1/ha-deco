@@ -9,6 +9,17 @@
       }
     },
     "sensor": {
+      "operating_mode": {
+        "name": "Prevádzkový režim",
+        "state": {
+          "router": "Smerovač",
+          "access_point": "Prístupový bod",
+          "unknown": "Neznámy"
+        }
+      },
+      "address_reservations": {
+        "name": "Rezervácie adries DHCP"
+      },
       "mesh_health_last_check": {
         "name": "Posledná kontrola siete mesh"
       },
@@ -68,7 +79,52 @@
       }
     }
   },
+  "services": {
+    "reserve_current_ip": {
+      "name": "Rezervovať aktuálnu IP adresu klienta (experimentálne)",
+      "description": "Vyžaduje Deco v režime smerovača, ktoré poskytuje DHCP. Existujúce rezervácie sa nenahrádzajú. Pridanie rezervácie DHCP môže na krátky čas prerušiť Wi-Fi.",
+      "fields": {
+        "entity_id": {
+          "name": "Sledovanie klienta",
+          "description": "Vyberte pripojeného klienta, nie uzol Deco."
+        }
+      }
+    }
+  },
   "exceptions": {
+    "reservation_client_required": {
+      "message": "Vyberte sledovanie klienta TP-Link Deco, nie uzol Deco."
+    },
+    "reservation_client_offline": {
+      "message": "Vyberte klienta, ktorého Deco hlási ako online."
+    },
+    "reservation_ipv4_required": {
+      "message": "Klient nemá použiteľnú adresu IPv4."
+    },
+    "reservation_existing_client": {
+      "message": "Klient už má inú rezerváciu. Nebola zmenená."
+    },
+    "reservation_address_taken": {
+      "message": "Táto adresa IPv4 je už rezervovaná pre iného klienta."
+    },
+    "reservation_table_full": {
+      "message": "Tabuľka rezervácií Deco je plná."
+    },
+    "reservation_mode_unknown": {
+      "message": "Režim smerovača sa nepodarilo overiť. Žiadna rezervácia sa neodoslala."
+    },
+    "reservation_unsupported": {
+      "message": "Tento firmvér Deco nepodporuje vytváranie rezervácií."
+    },
+    "reservation_not_verified": {
+      "message": "Deco nepotvrdilo rezerváciu. Pred ďalším pokusom skontrolujte aplikáciu Deco."
+    },
+    "reservation_writes_disabled": {
+      "message": "Najprv povoľte experimentálne vytváranie rezervácií DHCP v nastaveniach Deco."
+    },
+    "reservation_access_point": {
+      "message": "Deco je v režime prístupového bodu a neprideľuje IP adresy. Vytvorte rezerváciu na hlavnom smerovači."
+    },
     "reboot_press_again": {
       "message": "Reštart sa ešte neodoslal. Do {seconds} sekúnd stlačte rovnaké tlačidlo znova, aby ste reštartovali {count} online uzlov Deco. Sieť môže krátko vypadnúť."
     },
@@ -284,9 +340,13 @@
         }
       },
       "clients": {
+        "data_description": {
+          "experimental_dhcp_reservations": "Pridanie rezervácie DHCP môže na krátky čas prerušiť Wi-Fi."
+        },
         "title": "Klienti a názvy",
         "description": "Toto nastavenie platí len pre nové sledovače klientov.\n\n[Viac vo wiki]({wiki_url})",
         "data": {
+          "experimental_dhcp_reservations": "Povoliť vytváranie rezervácií DHCP (experimentálne)",
           "enable_new_client_trackers": "Enable trackers for new clients",
           "link_client_devices": "Prepojte sledovacie nástroje klientov so zariadeniami pomocou MAC adresy",
           "experimental_client_block_controls": "Zobraziť experimentálne ovládanie blokovania klientov",

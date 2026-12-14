@@ -9,6 +9,17 @@
       }
     },
     "sensor": {
+      "operating_mode": {
+        "name": "Mode de fonctionnement",
+        "state": {
+          "router": "Routeur",
+          "access_point": "Point d’accès",
+          "unknown": "Inconnu"
+        }
+      },
+      "address_reservations": {
+        "name": "Réservations d’adresses DHCP"
+      },
       "mesh_health_last_check": {
         "name": "Dernière vérification du réseau mesh"
       },
@@ -68,7 +79,52 @@
       }
     }
   },
+  "services": {
+    "reserve_current_ip": {
+      "name": "Réserver l’adresse IP actuelle du client (expérimental)",
+      "description": "Nécessite un Deco en mode routeur qui fournit le DHCP. Les réservations existantes ne sont pas remplacées. L’ajout d’une réservation DHCP peut brièvement interrompre le Wi-Fi.",
+      "fields": {
+        "entity_id": {
+          "name": "Suivi du client",
+          "description": "Sélectionnez un client connecté, pas un nœud Deco."
+        }
+      }
+    }
+  },
   "exceptions": {
+    "reservation_client_required": {
+      "message": "Sélectionnez un suivi de client TP-Link Deco, pas un nœud Deco."
+    },
+    "reservation_client_offline": {
+      "message": "Sélectionnez un client signalé en ligne par le Deco."
+    },
+    "reservation_ipv4_required": {
+      "message": "Le client n’a pas d’adresse IPv4 utilisable."
+    },
+    "reservation_existing_client": {
+      "message": "Ce client a déjà une autre réservation. Elle n’a pas été modifiée."
+    },
+    "reservation_address_taken": {
+      "message": "Cette adresse IPv4 est déjà réservée à un autre client."
+    },
+    "reservation_table_full": {
+      "message": "La table des réservations du Deco est pleine."
+    },
+    "reservation_mode_unknown": {
+      "message": "Le mode routeur du Deco n’a pas pu être vérifié. Aucune réservation n’a été envoyée."
+    },
+    "reservation_unsupported": {
+      "message": "Ce micrologiciel Deco ne permet pas de créer des réservations."
+    },
+    "reservation_not_verified": {
+      "message": "Le Deco n’a pas confirmé la réservation. Consultez l’application Deco avant de réessayer."
+    },
+    "reservation_writes_disabled": {
+      "message": "Activez d’abord la création expérimentale de réservations DHCP dans les options Deco."
+    },
+    "reservation_access_point": {
+      "message": "Votre Deco est en mode point d’accès et n’attribue pas d’adresses IP. Créez la réservation sur votre routeur principal."
+    },
     "reboot_press_again": {
       "message": "Aucun redémarrage envoyé. Appuyez de nouveau sur le même bouton dans les {seconds} secondes pour redémarrer {count} nœud(s) Deco en ligne. Le réseau peut être brièvement interrompu."
     },
@@ -292,9 +348,13 @@
         }
       },
       "clients": {
+        "data_description": {
+          "experimental_dhcp_reservations": "L’ajout d’une réservation DHCP peut brièvement interrompre le Wi-Fi."
+        },
         "title": "Clients et noms",
         "description": "Ce réglage ne s’applique qu’aux nouveaux trackers.\n\n[En savoir plus dans le wiki]({wiki_url})",
         "data": {
+          "experimental_dhcp_reservations": "Autoriser la création de réservations DHCP (expérimental)",
           "enable_new_client_trackers": "Enable trackers for new clients",
           "link_client_devices": "Link client trackers to devices by MAC address",
           "experimental_client_block_controls": "Afficher les commandes expérimentales de blocage des clients",

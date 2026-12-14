@@ -23,6 +23,7 @@ from custom_components.tplink_deco.const import CONF_DECO_POSTFIX
 from custom_components.tplink_deco.const import CONF_DECO_PREFIX
 from custom_components.tplink_deco.const import CONF_DEVICE_LIST_INTERVAL
 from custom_components.tplink_deco.const import CONF_ENABLE_NEW_CLIENT_TRACKERS
+from custom_components.tplink_deco.const import CONF_EXPERIMENTAL_DHCP_RESERVATIONS
 from custom_components.tplink_deco.const import CONF_MANUAL_UPLINKS
 from custom_components.tplink_deco.const import CONF_SYSLOG_ENABLED
 from custom_components.tplink_deco.const import CONF_SYSLOG_HOST
@@ -798,6 +799,20 @@ def _topology_snapshot():
         }
     )
     return TpLinkDecoData(main, {"main": main, "hall": hall})
+
+
+@pytest.mark.asyncio
+async def test_experimental_dhcp_writes_are_off_until_saved():
+    flow, entry = _flow("options")
+    form = await flow.async_step_clients()
+    schema = form["data_schema"]
+    assert schema({})[CONF_EXPERIMENTAL_DHCP_RESERVATIONS] is False
+    await flow.async_step_clients(schema({CONF_EXPERIMENTAL_DHCP_RESERVATIONS: True}))
+    flow.hass.config_entries.async_update_entry.assert_not_called()
+    await flow.async_step_save_settings()
+    saved = flow.hass.config_entries.async_update_entry.call_args.kwargs["data"]
+    assert saved[CONF_EXPERIMENTAL_DHCP_RESERVATIONS] is True
+    assert saved[CONF_HOST] == entry.data[CONF_HOST]
 
 
 @pytest.mark.asyncio

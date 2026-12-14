@@ -9,6 +9,17 @@
       }
     },
     "sensor": {
+      "operating_mode": {
+        "name": "Driftsmodus",
+        "state": {
+          "router": "Ruter",
+          "access_point": "Aksesspunkt",
+          "unknown": "Ukjent"
+        }
+      },
+      "address_reservations": {
+        "name": "DHCP-adressereservasjoner"
+      },
       "mesh_health_last_check": {
         "name": "Siste mesh-kontroll"
       },
@@ -68,7 +79,52 @@
       }
     }
   },
+  "services": {
+    "reserve_current_ip": {
+      "name": "Reserver klientens nåværende IP-adresse (eksperimentelt)",
+      "description": "Krever en Deco i rutermodus som leverer DHCP. Eksisterende reservasjoner erstattes ikke. En ny DHCP-reservasjon kan avbryte Wi-Fi kortvarig.",
+      "fields": {
+        "entity_id": {
+          "name": "Klientsporing",
+          "description": "Velg en tilkoblet klient, ikke en Deco-node."
+        }
+      }
+    }
+  },
   "exceptions": {
+    "reservation_client_required": {
+      "message": "Velg en TP-Link Deco-klientsporing, ikke en Deco-node."
+    },
+    "reservation_client_offline": {
+      "message": "Velg en klient som Deco rapporterer som tilkoblet."
+    },
+    "reservation_ipv4_required": {
+      "message": "Klienten har ingen brukbar IPv4-adresse."
+    },
+    "reservation_existing_client": {
+      "message": "Klienten har allerede en annen reservasjon. Den ble ikke endret."
+    },
+    "reservation_address_taken": {
+      "message": "Denne IPv4-adressen er allerede reservert for en annen klient."
+    },
+    "reservation_table_full": {
+      "message": "Reservasjonstabellen til Deco er full."
+    },
+    "reservation_mode_unknown": {
+      "message": "Rutermodus kunne ikke bekreftes. Ingen reservasjon ble sendt."
+    },
+    "reservation_unsupported": {
+      "message": "Denne Deco-fastvaren støtter ikke oppretting av reservasjoner."
+    },
+    "reservation_not_verified": {
+      "message": "Deco bekreftet ikke reservasjonen. Sjekk Deco-appen før du prøver igjen."
+    },
+    "reservation_writes_disabled": {
+      "message": "Aktiver først eksperimentell oppretting av DHCP-reservasjoner i Deco-innstillingene."
+    },
+    "reservation_access_point": {
+      "message": "Deco er i aksesspunktmodus og tildeler ikke IP-adresser. Opprett reservasjonen på hovedruteren."
+    },
     "reboot_press_again": {
       "message": "Ingen omstart er sendt. Trykk på samme knapp igjen innen {seconds} sekunder for å starte {count} tilkoblede Deco-noder på nytt. Nettverket kan bli kortvarig frakoblet."
     },
@@ -292,9 +348,13 @@
         }
       },
       "clients": {
+        "data_description": {
+          "experimental_dhcp_reservations": "En ny DHCP-reservasjon kan avbryte Wi-Fi kortvarig."
+        },
         "title": "Klienter og navn",
         "description": "Dette gjelder kun nye klientsporere.\n\n[Les mer i wikien]({wiki_url})",
         "data": {
+          "experimental_dhcp_reservations": "Tillat oppretting av DHCP-reservasjoner (eksperimentelt)",
           "enable_new_client_trackers": "Enable trackers for new clients",
           "link_client_devices": "Link client trackers to devices by MAC address",
           "experimental_client_block_controls": "Vis eksperimentelle kontroller for klientblokkering",

@@ -23,12 +23,18 @@ from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.entity import DeviceInfo
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
+from .api import normalize_mac
 from .const import COORDINATOR_CLIENTS_KEY
 from .const import COORDINATOR_DECOS_KEY
 from .const import COORDINATOR_MOBILE_KEY
+from .const import COORDINATOR_MODE_KEY
+from .const import COORDINATOR_RESERVATIONS_KEY
 from .const import COORDINATOR_WIRELESS_KEY
 from .const import DOMAIN
 from .const import MESH_HEALTH_KEY
+from .const import OPERATING_MODE_ACCESS_POINT
+from .const import OPERATING_MODE_ROUTER
+from .const import OPERATING_MODE_UNKNOWN
 from .const import SIGNAL_DECO_ADDED
 from .const import WIFI_OPTIMIZATION_KEY
 from .coordinator import TpLinkDeco
@@ -38,6 +44,8 @@ from .device import create_device_info
 from .device import deco_backhaul_type
 from .mesh_health import DecoMeshHealthSensor
 from .mobile import TplinkDecoMobileDataUpdateCoordinator
+from .operating_mode import TplinkDecoModeUpdateCoordinator
+from .reservations import TplinkDecoReservationsUpdateCoordinator
 from .wifi_optimization import DecoWifiAdviceSensor
 from .wireless import TplinkDecoWirelessUpdateCoordinator
 from .wireless import WIRELESS_CHANNEL_BANDS
@@ -230,6 +238,8 @@ async def async_setup_entry(
     coordinator_decos = data[COORDINATOR_DECOS_KEY]
     coordinator_clients = data[COORDINATOR_CLIENTS_KEY]
     coordinator_mobile = data[COORDINATOR_MOBILE_KEY]
+    coordinator_mode = data.get(COORDINATOR_MODE_KEY)
+    coordinator_reservations = data[COORDINATOR_RESERVATIONS_KEY]
     coordinator_wireless = data.get(COORDINATOR_WIRELESS_KEY)
     registry = er.async_get(hass)
 
@@ -277,6 +287,24 @@ async def async_setup_entry(
     client_count_tracked_decos = set()
     totals_added: set[str] = set()
     health_added = False
+    tracked_mode_decos = set()
+
+    @callback
+    def add_mode_sensor():
+        master = coordinator_decos.data.master_deco
+        if (
+            coordinator_mode is None
+            or master is None
+            or master.mac in tracked_mode_decos
+        ):
+            return
+        tracked_mode_decos.add(master.mac)
+        async_add_entities(
+            [TplinkDecoOperatingModeSensor(coordinator_mode, coordinator_decos, master)]
+        )
+
+    if coordinator_mode is not None:
+        entry.async_on_unload(coordinator_mode.async_add_listener(add_mode_sensor))
 
     @callback
     def add_master_sensors():
@@ -285,6 +313,7 @@ async def async_setup_entry(
         master = coordinator_decos.data.master_deco
         if master is None:
             return
+        add_mode_sensor()
 
         if not health_added:
             async_add_entities(
@@ -401,6 +430,37 @@ async def async_setup_entry(
     )
     add_mobile_data_usage_sensor()
 
+    reservations_sensor_added = False
+
+    @callback
+    def add_address_reservations_sensor() -> None:
+        """Add the reservation sensor once the table has been read."""
+        nonlocal reservations_sensor_added
+        master_deco = coordinator_decos.data.master_deco
+        if (
+            reservations_sensor_added
+            or coordinator_reservations.data is None
+            or master_deco is None
+        ):
+            return
+
+        async_add_entities(
+            [
+                TplinkAddressReservationsSensor(
+                    coordinator_decos,
+                    coordinator_clients,
+                    coordinator_reservations,
+                    master_deco.mac,
+                )
+            ]
+        )
+        reservations_sensor_added = True
+
+    entry.async_on_unload(
+        coordinator_reservations.async_add_listener(add_address_reservations_sensor)
+    )
+    add_address_reservations_sensor()
+
     tracked_channels = set()
 
     @callback
@@ -443,6 +503,46 @@ async def async_setup_entry(
         async_add_entities([DecoWifiAdviceSensor(wifi, entry.entry_id)])
     if (health := data.get(MESH_HEALTH_KEY)) is not None:
         async_add_entities([DecoMeshHealthSensor(health)])
+
+
+class TplinkDecoOperatingModeSensor(CoordinatorEntity, SensorEntity):
+    """Expose the operating mode on the mesh's primary node."""
+
+    _attr_has_entity_name = True
+    _attr_translation_key = "operating_mode"
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
+    _attr_device_class = SensorDeviceClass.ENUM
+    _attr_options = [
+        OPERATING_MODE_ROUTER,
+        OPERATING_MODE_ACCESS_POINT,
+        OPERATING_MODE_UNKNOWN,
+    ]
+
+    def __init__(
+        self,
+        coordinator: TplinkDecoModeUpdateCoordinator,
+        decos: TplinkDecoUpdateCoordinator,
+        master: TpLinkDeco,
+    ) -> None:
+        super().__init__(coordinator)
+        self._decos = decos
+        self._master_mac = master.mac
+        self._attr_unique_id = f"{master.mac}_operating_mode"
+        self._attr_device_info = create_device_info(master, master, decos)
+
+    @property
+    def available(self) -> bool:
+        master = self._decos.data.master_deco
+        return (
+            super().available and master is not None and master.mac == self._master_mac
+        )
+
+    @property
+    def native_value(self) -> str:
+        reading = self.coordinator.data
+        if reading is None or reading[0] != self._master_mac:
+            return OPERATING_MODE_UNKNOWN
+        return reading[1]
 
 
 class TplinkDecoWirelessChannelSensor(CoordinatorEntity, SensorEntity):
@@ -585,6 +685,65 @@ class TplinkMobileDataUsageSensor(CoordinatorEntity, SensorEntity):
     def native_value(self) -> int | None:
         """Return the monthly usage in KiB."""
         return self.coordinator.data
+
+
+class TplinkAddressReservationsSensor(CoordinatorEntity, SensorEntity):
+    """DHCP address reservations: count as state, table as attributes."""
+
+    _attr_has_entity_name = True
+    _attr_translation_key = "address_reservations"
+    _attr_icon = "mdi:ip-network"
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
+    _attr_state_class = SensorStateClass.MEASUREMENT
+    _unrecorded_attributes = frozenset({"reservations"})
+
+    def __init__(
+        self,
+        coordinator_decos: TplinkDecoUpdateCoordinator,
+        coordinator_clients: TplinkDecoClientUpdateCoordinator,
+        coordinator_reservations: TplinkDecoReservationsUpdateCoordinator,
+        master_deco_mac: str,
+    ) -> None:
+        """Initialize the sensor."""
+        super().__init__(coordinator_reservations)
+        self._coordinator_decos = coordinator_decos
+        self._coordinator_clients = coordinator_clients
+        self._master_deco_mac = master_deco_mac
+        self._attr_unique_id = f"{master_deco_mac}_address_reservations"
+
+    @property
+    def device_info(self) -> DeviceInfo:
+        """Attach the sensor to the master Deco."""
+        master_deco = self._coordinator_decos.data.decos[self._master_deco_mac]
+        return create_device_info(master_deco, master_deco, self._coordinator_decos)
+
+    @property
+    def available(self) -> bool:
+        """Return whether the reservation table is known."""
+        return super().available and self.coordinator.data is not None
+
+    @property
+    def native_value(self) -> int | None:
+        """Return the number of reservations."""
+        if self.coordinator.data is None:
+            return None
+        return len(self.coordinator.data["reservations"])
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        """Return the reservation table with names the Deco knows."""
+        data = self.coordinator.data or {}
+        names = {
+            normalize_mac(mac): client.name
+            for mac, client in (self._coordinator_clients.data or {}).items()
+        }
+        return {
+            "max_count": data.get("max_count"),
+            "reservations": [
+                {**entry, "name": names.get(entry["mac"])}
+                for entry in data.get("reservations", [])
+            ],
+        }
 
 
 class TplinkDecoClientCountSensor(CoordinatorEntity, SensorEntity):
