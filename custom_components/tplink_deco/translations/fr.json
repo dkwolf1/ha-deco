@@ -23,6 +23,12 @@
       "mesh_health_last_check": {
         "name": "Dernière vérification du réseau mesh"
       },
+      "satellite_cpu_usage": {
+        "name": "Utilisation du processeur (satellite)"
+      },
+      "satellite_mem_usage": {
+        "name": "Utilisation de la mémoire (satellite)"
+      },
       "wifi_channel": {
         "name": "Canal Wi-Fi {band}"
       },
@@ -283,6 +289,7 @@
   },
   "options": {
     "error": {
+      "satellite_performance_selection": "Choisissez entre un et huit satellites.",
       "invalid_topology_uplink": "Choisissez une liaison valide dans ce réseau, sans créer de boucle.",
       "invalid_tls_fingerprint": "Saisissez 64 caractères hexadécimaux, avec ou sans deux-points.",
       "tls_fingerprint_requires_https": "Utilisez l’adresse https:// directe.",
@@ -298,6 +305,47 @@
       "connection_requires_https": "Saisissez une adresse https://."
     },
     "step": {
+      "satellite_performance": {
+        "title": "Performances des satellites (expérimental)",
+        "menu_options": {
+          "satellite_performance_fetch": "Récupérer les empreintes HTTPS",
+          "satellite_performance_manual": "Saisir manuellement ou désactiver",
+          "back_to_settings": "Retour aux paramètres"
+        }
+      },
+      "satellite_performance_fetch": {
+        "title": "Récupérer les certificats des satellites",
+        "description": "Choisissez jusqu’à huit satellites. Home Assistant récupère leurs certificats sans se connecter.",
+        "data": {
+          "performance_satellites": "Satellites"
+        }
+      },
+      "satellite_performance_trust": {
+        "title": "Vérifier les certificats des satellites",
+        "description": "Comparez chaque empreinte SHA-256 avec une valeur vérifiée indépendamment. La récupération ne prouve pas l’identité du satellite. Si deux empreintes sont affichées, la première est celle enregistrée.\n\n{satellites}",
+        "data": {
+          "trust_tls_fingerprint": "Faire confiance aux empreintes affichées"
+        }
+      },
+      "satellite_performance_manual": {
+        "title": "Choisir un satellite",
+        "description": "Choisissez un satellite pour activer ou désactiver ses capteurs.",
+        "data": {
+          "performance_satellite": "Satellite"
+        }
+      },
+      "satellite_performance_pin": {
+        "title": "Certificat HTTPS de {satellite} ({host})",
+        "description": "Saisissez l’empreinte HTTPS SHA-256 vérifiée de ce satellite, pas celle du Deco principal ni celle de SSH.",
+        "data": {
+          "satellite_tls_fingerprint": "Empreinte HTTPS vérifiée",
+          "remove_satellite_performance": "Désactiver et supprimer l’empreinte enregistrée"
+        }
+      },
+      "satellite_performance_unavailable": {
+        "title": "Aucun satellite à configurer",
+        "description": "Attendez qu’un satellite disposant de sa propre adresse LAN apparaisse."
+      },
       "wifi_fingerprint": {
         "title": "Faire confiance au Deco principal",
         "description": "Home Assistant a récupéré la clé SSH publique de `{host}` sans se connecter. SHA-256 : `{fingerprint}`. Confirmez uniquement sur un réseau de confiance et comparez avec une empreinte vérifiée si vous en avez une.",
@@ -320,6 +368,7 @@
           "clients": "Clients et noms",
           "wifi": "Wi-Fi",
           "topology": "Topologie du réseau",
+          "satellite_performance": "Performances des satellites (expérimental)",
           "logs": "Journaux"
         }
       },

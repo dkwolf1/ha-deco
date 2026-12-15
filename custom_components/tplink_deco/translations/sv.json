@@ -23,6 +23,12 @@
       "mesh_health_last_check": {
         "name": "Senaste mesh-kontroll"
       },
+      "satellite_cpu_usage": {
+        "name": "CPU-användning (satellit)"
+      },
+      "satellite_mem_usage": {
+        "name": "Minnesanvändning (satellit)"
+      },
       "wifi_channel": {
         "name": "Wi-Fi-kanal {band}"
       },
@@ -290,6 +296,47 @@
   },
   "options": {
     "step": {
+      "satellite_performance": {
+        "title": "Satellitprestanda (experimentellt)",
+        "menu_options": {
+          "satellite_performance_fetch": "Hämta HTTPS-fingeravtryck",
+          "satellite_performance_manual": "Ange manuellt eller inaktivera",
+          "back_to_settings": "Tillbaka till inställningar"
+        }
+      },
+      "satellite_performance_fetch": {
+        "title": "Hämta satelliternas certifikat",
+        "description": "Välj upp till åtta satelliter. Home Assistant hämtar certifikaten utan att logga in.",
+        "data": {
+          "performance_satellites": "Satelliter"
+        }
+      },
+      "satellite_performance_trust": {
+        "title": "Verifiera satelliternas certifikat",
+        "description": "Jämför varje SHA-256-fingeravtryck med ett oberoende verifierat värde. Hämtningen bekräftar inte identiteten. Om två visas står det sparade först.\n\n{satellites}",
+        "data": {
+          "trust_tls_fingerprint": "Lita på alla visade HTTPS-fingeravtryck"
+        }
+      },
+      "satellite_performance_manual": {
+        "title": "Välj en satellit",
+        "description": "Välj en satellit för att aktivera eller inaktivera dess sensorer.",
+        "data": {
+          "performance_satellite": "Satellit"
+        }
+      },
+      "satellite_performance_pin": {
+        "title": "HTTPS-certifikat för {satellite} ({host})",
+        "description": "Ange satellitens verifierade SHA-256-fingeravtryck för HTTPS, inte huvudenhetens fingeravtryck eller SSH-fingeravtrycket.",
+        "data": {
+          "satellite_tls_fingerprint": "Verifierat HTTPS-fingeravtryck",
+          "remove_satellite_performance": "Inaktivera och ta bort sparat fingeravtryck"
+        }
+      },
+      "satellite_performance_unavailable": {
+        "title": "Ingen satellit att konfigurera",
+        "description": "Vänta tills en satellit med egen LAN-adress visas."
+      },
       "wifi_fingerprint": {
         "title": "Lita på din huvud-Deco",
         "description": "Home Assistant hämtade den offentliga SSH-nyckeln för `{host}` utan att logga in. SHA-256: `{fingerprint}`. Bekräfta bara på ett betrott nätverk och jämför med ett verifierat fingeravtryck om du har ett.",
@@ -312,6 +359,7 @@
           "clients": "Klienter och namn",
           "wifi": "Wi-Fi",
           "topology": "Mesh-topologi",
+          "satellite_performance": "Satellitprestanda (experimentellt)",
           "logs": "Loggar"
         }
       },
@@ -485,6 +533,7 @@
       "tls_pin_mismatch": "Deco-certifikatet matchar inte fingeravtrycket. Kontrollera det innan du ändrar fingeravtrycket.",
       "tls_enrollment_conflict": "Välj att antingen hämta ett fingeravtryck eller ta bort det sparade.",
       "tls_pin_redirect": "Servern omdirigerade begäran. Använd den slutliga HTTPS-adressen.",
+      "satellite_performance_selection": "Välj mellan en och åtta satelliter.",
       "tls_pin_handshake": "TLS-förhandlingen misslyckades. Kontrollera HTTPS-adressen och porten.",
       "invalid_auth": "Ogiltig autentisering",
       "invalid_host": "Kunde inte ansluta till värd.",

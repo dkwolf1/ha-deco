@@ -35,6 +35,7 @@ from .const import MESH_HEALTH_KEY
 from .const import OPERATING_MODE_ACCESS_POINT
 from .const import OPERATING_MODE_ROUTER
 from .const import OPERATING_MODE_UNKNOWN
+from .const import SATELLITE_PERFORMANCE_KEY
 from .const import SIGNAL_DECO_ADDED
 from .const import WIFI_OPTIMIZATION_KEY
 from .coordinator import TpLinkDeco
@@ -46,6 +47,7 @@ from .mesh_health import DecoMeshHealthSensor
 from .mobile import TplinkDecoMobileDataUpdateCoordinator
 from .operating_mode import TplinkDecoModeUpdateCoordinator
 from .reservations import TplinkDecoReservationsUpdateCoordinator
+from .satellite_performance import satellite_performance_sensors
 from .wifi_optimization import DecoWifiAdviceSensor
 from .wireless import TplinkDecoWirelessUpdateCoordinator
 from .wireless import WIRELESS_CHANNEL_BANDS
@@ -242,6 +244,8 @@ async def async_setup_entry(
     coordinator_reservations = data[COORDINATOR_RESERVATIONS_KEY]
     coordinator_wireless = data.get(COORDINATOR_WIRELESS_KEY)
     registry = er.async_get(hass)
+    for coordinator in data.get(SATELLITE_PERFORMANCE_KEY, {}).values():
+        async_add_entities(satellite_performance_sensors(coordinator))
 
     def add_sensors_for_deco(
         deco: TpLinkDeco | None,

@@ -38,6 +38,7 @@ from .const import CONF_EXPERIMENTAL_WIFI_OPTIMIZATION
 from .const import CONF_EXPOSE_WIFI_SSIDS
 from .const import CONF_LINK_CLIENT_DEVICES
 from .const import CONF_MANUAL_UPLINKS
+from .const import CONF_SATELLITE_PERFORMANCE
 from .const import CONF_SYSLOG_ENABLED
 from .const import CONF_SYSLOG_HOST
 from .const import CONF_SYSLOG_INTERVAL
@@ -75,6 +76,7 @@ from .const import SYSLOG_PROTOCOL_UDP
 from .coordinator import TpLinkDecoData
 from .coordinator import has_wired_backhaul
 from .exceptions import TimeoutException
+from .satellite_performance import satellite_host
 from .system_log import SystemLogLevel
 from .tls import DecoTlsPinError
 from .tls import is_https_origin
@@ -921,7 +923,7 @@ class _TopologyEnrollment:
         }
 
     @staticmethod
-    def _topology_selector(labels: dict[str, str]):
+    def _topology_selector(labels: dict[str, str], *, multiple=False):
         return selector.SelectSelector(
             selector.SelectSelectorConfig(
                 options=[
@@ -931,6 +933,7 @@ class _TopologyEnrollment:
                     )
                 ],
                 mode=selector.SelectSelectorMode.DROPDOWN,
+                multiple=multiple,
             )
         )
 
@@ -1244,14 +1247,16 @@ class TplinkDecoOptionsFlowHandler(
             *WIFI_FIELDS,
             CONF_WIFI_OPTIMIZATION_FINGERPRINT,
             CONF_MANUAL_UPLINKS,
+            CONF_SATELLITE_PERFORMANCE,
         }
         if protected.intersection(fields) and current.get(
             CONF_HOST
         ) != self._original_data.get(CONF_HOST):
             return await self.async_step_init()
-        if CONF_MANUAL_UPLINKS in fields and current.get(
-            CONF_MANUAL_UPLINKS
-        ) != self._original_data.get(CONF_MANUAL_UPLINKS):
+        if any(
+            key in fields and current.get(key) != self._original_data.get(key)
+            for key in (CONF_MANUAL_UPLINKS, CONF_SATELLITE_PERFORMANCE)
+        ):
             return await self.async_step_init()
         self._pending_section = None
         data = {
@@ -1279,6 +1284,7 @@ class TplinkDecoOptionsFlowHandler(
         self._pending_tls_enrollment = None
         self._pending_fingerprint = None
         self._pending_section = None
+        self._pending_satellite_pins = {}
         return self.async_show_menu(
             step_id="init",
             menu_options=[
@@ -1287,6 +1293,7 @@ class TplinkDecoOptionsFlowHandler(
                 "clients",
                 "wifi",
                 "topology",
+                "satellite_performance",
                 "logs",
             ],
         )
@@ -1305,6 +1312,179 @@ class TplinkDecoOptionsFlowHandler(
 
     async def _async_topology_back(self):
         return await self.async_step_init()
+
+    async def async_step_satellite_performance(self, user_input=None):
+        return self.async_show_menu(
+            step_id="satellite_performance",
+            menu_options=[
+                "satellite_performance_fetch",
+                "satellite_performance_manual",
+                "back_to_settings",
+            ],
+        )
+
+    def _satellite_performance_candidates(self):
+        mesh, _ = self._topology_view()
+        pins = self.data.get(CONF_SATELLITE_PERFORMANCE, {})
+        candidates = {
+            mac: deco.name or mac
+            for mac, deco in mesh.decos.items()
+            if not deco.master
+            and (mac in pins or satellite_host(mesh, mac, self.data[CONF_HOST]))
+        }
+        for mac in pins:
+            if mac not in candidates:
+                deco = mesh.decos.get(mac)
+                candidates[mac] = (deco.name or mac) if deco else mac
+        return mesh, candidates
+
+    async def async_step_satellite_performance_fetch(self, user_input=None):
+        mesh, candidates = self._satellite_performance_candidates()
+        hosts = {
+            mac: host
+            for mac in candidates
+            if (host := satellite_host(mesh, mac, self.data[CONF_HOST]))
+        }
+        if not hosts:
+            return await self.async_step_satellite_performance_unavailable()
+        errors = {}
+        if user_input is not None:
+            selection = user_input.get("performance_satellites", [])
+            if (
+                not selection
+                or len(selection) > 8
+                or not set(selection) <= hosts.keys()
+            ):
+                errors["performance_satellites"] = "satellite_performance_selection"
+            else:
+                selection = list(dict.fromkeys(selection))
+                try:
+                    fingerprints = await asyncio.gather(
+                        *(
+                            self.hass.async_add_executor_job(
+                                read_https_fingerprint, hosts[mac]
+                            )
+                            for mac in selection
+                        ),
+                        return_exceptions=True,
+                    )
+                    self._pending_satellite_pins = {
+                        mac: (hosts[mac], normalize_tls_fingerprint(pin))
+                        for mac, pin in zip(selection, fingerprints, strict=True)
+                        if isinstance(pin, str)
+                    }
+                except ValueError:
+                    self._pending_satellite_pins = {}
+                if len(self._pending_satellite_pins) == len(selection):
+                    return await self.async_step_satellite_performance_trust()
+                self._pending_satellite_pins = {}
+                errors["base"] = "tls_pin_handshake"
+        return self.async_show_form(
+            step_id="satellite_performance_fetch",
+            data_schema=vol.Schema(
+                {
+                    vol.Required("performance_satellites"): self._topology_selector(
+                        {mac: candidates[mac] for mac in hosts}, multiple=True
+                    )
+                }
+            ),
+            errors=errors,
+        )
+
+    async def async_step_satellite_performance_trust(self, user_input=None):
+        mesh, candidates = self._satellite_performance_candidates()
+        pending = self._pending_satellite_pins
+        if not pending or any(
+            satellite_host(mesh, mac, self.data[CONF_HOST]) != host
+            for mac, (host, _) in pending.items()
+        ):
+            self._pending_satellite_pins = {}
+            return await self.async_step_satellite_performance_fetch()
+        saved = self.data.get(CONF_SATELLITE_PERFORMANCE, {})
+        if user_input and user_input.get(TRUST_TLS_FINGERPRINT) is True:
+            self.data[CONF_SATELLITE_PERFORMANCE] = saved | {
+                mac: pin for mac, (_, pin) in pending.items()
+            }
+            self._pending_satellite_pins = {}
+            return await self._async_review_options((CONF_SATELLITE_PERFORMANCE,))
+        rows = []
+        for mac, (host, pin) in pending.items():
+            previous = saved.get(mac)
+            compare = f"`{previous}` -> " if previous and previous != pin else ""
+            rows.append(f"- {candidates[mac]} ({host}): {compare}`{pin}`")
+        return self.async_show_form(
+            step_id="satellite_performance_trust",
+            data_schema=vol.Schema(
+                {vol.Required(TRUST_TLS_FINGERPRINT, default=False): bool}
+            ),
+            description_placeholders={"satellites": "\n".join(rows)},
+            errors=(
+                {TRUST_TLS_FINGERPRINT: "tls_fingerprint_not_confirmed"}
+                if user_input is not None
+                else {}
+            ),
+        )
+
+    async def async_step_satellite_performance_manual(self, user_input=None):
+        _, candidates = self._satellite_performance_candidates()
+        if not candidates:
+            return await self.async_step_satellite_performance_unavailable()
+        if user_input and user_input.get("performance_satellite") in candidates:
+            self._performance_satellite = user_input["performance_satellite"]
+            return await self.async_step_satellite_performance_pin()
+        return self.async_show_form(
+            step_id="satellite_performance_manual",
+            data_schema=vol.Schema(
+                {
+                    vol.Required("performance_satellite"): self._topology_selector(
+                        candidates
+                    )
+                }
+            ),
+        )
+
+    async def async_step_satellite_performance_unavailable(self, user_input=None):
+        if user_input is not None:
+            return await self.async_step_init()
+        return self.async_show_form(
+            step_id="satellite_performance_unavailable", data_schema=vol.Schema({})
+        )
+
+    async def async_step_satellite_performance_pin(self, user_input=None):
+        mesh, _ = self._topology_view()
+        mac = self._performance_satellite
+        deco = mesh.decos.get(mac)
+        pins = dict(self.data.get(CONF_SATELLITE_PERFORMANCE, {}))
+        errors = {}
+        pin_field = "satellite_tls_fingerprint"
+        host = satellite_host(mesh, mac, self.data[CONF_HOST])
+        if user_input is not None:
+            if user_input.get("remove_satellite_performance"):
+                pins.pop(mac, None)
+            elif host is None:
+                return await self.async_step_satellite_performance_unavailable()
+            else:
+                try:
+                    pins[mac] = normalize_tls_fingerprint(user_input.get(pin_field, ""))
+                except ValueError:
+                    errors[pin_field] = "invalid_tls_fingerprint"
+            if not errors:
+                self.data[CONF_SATELLITE_PERFORMANCE] = pins
+                return await self._async_review_options((CONF_SATELLITE_PERFORMANCE,))
+        return self.async_show_form(
+            step_id="satellite_performance_pin",
+            description_placeholders={
+                "satellite": (deco.name or mac) if deco else mac,
+                "host": host or "-",
+            },
+            data_schema=vol.Schema(
+                {
+                    vol.Optional(pin_field): str,
+                    vol.Optional("remove_satellite_performance", default=False): bool,
+                }
+            ),
+            errors=errors,
+        )
 
     async def async_step_wifi_fingerprint(self, user_input=None):
         """Require explicit trust before storing the discovered key."""

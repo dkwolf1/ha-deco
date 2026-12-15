@@ -23,6 +23,12 @@
       "mesh_health_last_check": {
         "name": "Posledná kontrola siete mesh"
       },
+      "satellite_cpu_usage": {
+        "name": "Využitie procesora (satelit)"
+      },
+      "satellite_mem_usage": {
+        "name": "Využitie pamäte (satelit)"
+      },
       "wifi_channel": {
         "name": "Kanál Wi-Fi {band}"
       },
@@ -290,6 +296,47 @@
   },
   "options": {
     "step": {
+      "satellite_performance": {
+        "title": "Výkon satelitov (experimentálne)",
+        "menu_options": {
+          "satellite_performance_fetch": "Získať odtlačky HTTPS",
+          "satellite_performance_manual": "Zadať ručne alebo vypnúť",
+          "back_to_settings": "Späť na nastavenia"
+        }
+      },
+      "satellite_performance_fetch": {
+        "title": "Získať certifikáty satelitov",
+        "description": "Vyberte najviac osem satelitov. Home Assistant získa certifikáty bez prihlásenia.",
+        "data": {
+          "performance_satellites": "Satelity"
+        }
+      },
+      "satellite_performance_trust": {
+        "title": "Overiť certifikáty satelitov",
+        "description": "Každý odtlačok SHA-256 porovnajte s nezávisle overenou hodnotou. Získanie certifikátu nepotvrdzuje identitu. Ak sú uvedené dva odtlačky, uložený je prvý.\n\n{satellites}",
+        "data": {
+          "trust_tls_fingerprint": "Dôverovať zobrazeným odtlačkom HTTPS"
+        }
+      },
+      "satellite_performance_manual": {
+        "title": "Vyberte satelit",
+        "description": "Vyberte satelit, ktorého senzory chcete zapnúť alebo vypnúť.",
+        "data": {
+          "performance_satellite": "Satelit"
+        }
+      },
+      "satellite_performance_pin": {
+        "title": "Certifikát HTTPS pre {satellite} ({host})",
+        "description": "Zadajte overený odtlačok SHA-256 certifikátu HTTPS tohto satelitu, nie odtlačok hlavného Deco ani SSH.",
+        "data": {
+          "satellite_tls_fingerprint": "Overený odtlačok HTTPS",
+          "remove_satellite_performance": "Vypnúť a odstrániť uložený odtlačok"
+        }
+      },
+      "satellite_performance_unavailable": {
+        "title": "Žiadny satelit na konfiguráciu",
+        "description": "Počkajte, kým sa zobrazí satelit s vlastnou adresou LAN."
+      },
       "wifi_fingerprint": {
         "title": "Dôverovať hlavnému zariadeniu Deco",
         "description": "Home Assistant načítal verejný kľúč SSH zariadenia `{host}` bez prihlásenia. SHA-256: `{fingerprint}`. Potvrďte ho iba v dôveryhodnej sieti a porovnajte ho s overeným odtlačkom, ak ho máte.",
@@ -312,6 +359,7 @@
           "clients": "Klienti a názvy",
           "wifi": "Wi-Fi",
           "topology": "Topológia siete mesh",
+          "satellite_performance": "Výkon satelitov (experimentálne)",
           "logs": "Denníky"
         }
       },
@@ -488,6 +536,7 @@
       "tls_pin_mismatch": "Certifikát Deco sa nezhoduje s odtlačkom. Pred zmenou ho overte.",
       "tls_enrollment_conflict": "Vyberte buď získanie odtlačku, alebo odstránenie uloženého odtlačku.",
       "tls_pin_redirect": "Server požiadavku presmeroval. Použite konečnú adresu HTTPS.",
+      "satellite_performance_selection": "Vyberte jeden až osem satelitov.",
       "tls_pin_handshake": "Vyjednávanie TLS zlyhalo. Skontrolujte adresu a port HTTPS.",
       "invalid_auth": "Neplatné overenie",
       "invalid_host": "Nedá sa pripojiť k hostiteľovi.",

@@ -10,6 +10,7 @@ from homeassistant.const import CONF_PASSWORD
 from homeassistant.const import CONF_USERNAME
 from homeassistant.core import HomeAssistant
 
+from .const import CONF_SATELLITE_PERFORMANCE
 from .const import CONF_SYSLOG_HOST
 from .const import CONF_TLS_FINGERPRINT
 from .const import CONF_WIFI_OPTIMIZATION_EMAIL
@@ -29,6 +30,7 @@ from .wireless import TplinkDecoWirelessUpdateCoordinator
 TO_REDACT = {
     CONF_HOST,
     CONF_PASSWORD,
+    CONF_SATELLITE_PERFORMANCE,
     CONF_SYSLOG_HOST,
     CONF_TLS_FINGERPRINT,
     CONF_USERNAME,

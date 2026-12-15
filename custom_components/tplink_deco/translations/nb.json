@@ -23,6 +23,12 @@
       "mesh_health_last_check": {
         "name": "Siste mesh-kontroll"
       },
+      "satellite_cpu_usage": {
+        "name": "CPU-bruk (satellitt)"
+      },
+      "satellite_mem_usage": {
+        "name": "Minnebruk (satellitt)"
+      },
       "wifi_channel": {
         "name": "Wi-Fi-kanal {band}"
       },
@@ -283,6 +289,7 @@
   },
   "options": {
     "error": {
+      "satellite_performance_selection": "Velg mellom én og åtte satellitter.",
       "invalid_topology_uplink": "Velg en gyldig forbindelse i dette mesh-nettet som ikke danner en sløyfe.",
       "invalid_tls_fingerprint": "Skriv inn 64 heksadesimale tegn, med eller uten kolon.",
       "tls_fingerprint_requires_https": "Bruk den direkte https://-adressen.",
@@ -298,6 +305,47 @@
       "connection_requires_https": "Skriv inn en https://-adresse."
     },
     "step": {
+      "satellite_performance": {
+        "title": "Satellittytelse (eksperimentelt)",
+        "menu_options": {
+          "satellite_performance_fetch": "Hent HTTPS-fingeravtrykk",
+          "satellite_performance_manual": "Angi manuelt eller deaktiver",
+          "back_to_settings": "Tilbake til innstillinger"
+        }
+      },
+      "satellite_performance_fetch": {
+        "title": "Hent satellittsertifikater",
+        "description": "Velg opptil åtte satellitter. Home Assistant henter sertifikatene uten å logge inn.",
+        "data": {
+          "performance_satellites": "Satellitter"
+        }
+      },
+      "satellite_performance_trust": {
+        "title": "Kontroller satellittsertifikatene",
+        "description": "Sammenlign hvert SHA-256-fingeravtrykk med en uavhengig bekreftet verdi. Henting alene bekrefter ikke identiteten. Hvis to vises, står det lagrede først.\n\n{satellites}",
+        "data": {
+          "trust_tls_fingerprint": "Stol på alle viste HTTPS-fingeravtrykk"
+        }
+      },
+      "satellite_performance_manual": {
+        "title": "Velg en satellitt",
+        "description": "Velg en satellitt for å slå sensorene av eller på.",
+        "data": {
+          "performance_satellite": "Satellitt"
+        }
+      },
+      "satellite_performance_pin": {
+        "title": "HTTPS-sertifikat for {satellite} ({host})",
+        "description": "Skriv inn satellittens bekreftede SHA-256-fingeravtrykk for HTTPS, ikke det for hoved-Decoen eller SSH.",
+        "data": {
+          "satellite_tls_fingerprint": "Bekreftet HTTPS-fingeravtrykk",
+          "remove_satellite_performance": "Deaktiver og fjern lagret fingeravtrykk"
+        }
+      },
+      "satellite_performance_unavailable": {
+        "title": "Ingen satellitt å konfigurere",
+        "description": "Vent til en satellitt med egen LAN-adresse vises."
+      },
       "wifi_fingerprint": {
         "title": "Stol på hoved-Deco",
         "description": "Home Assistant hentet den offentlige SSH-nøkkelen til `{host}` uten å logge inn. SHA-256: `{fingerprint}`. Bekreft bare på et nettverk du stoler på, og sammenlign med et verifisert fingeravtrykk hvis du har det.",
@@ -320,6 +368,7 @@
           "clients": "Klienter og navn",
           "wifi": "Wi-Fi",
           "topology": "Mesh-topologi",
+          "satellite_performance": "Satellittytelse (eksperimentelt)",
           "logs": "Logger"
         }
       },

@@ -63,6 +63,7 @@ from .const import DEVICE_TYPE_DECO
 from .const import DOMAIN
 from .const import MESH_HEALTH_KEY
 from .const import PLATFORMS
+from .const import SATELLITE_PERFORMANCE_KEY
 from .const import SYSLOG_FORWARDER_KEY
 from .const import WIFI_OPTIMIZATION_KEY
 from .coordinator import TpLinkDeco
@@ -74,6 +75,7 @@ from .mesh_health import DecoMeshHealth
 from .mobile import TplinkDecoMobileDataUpdateCoordinator
 from .operating_mode import TplinkDecoModeUpdateCoordinator
 from .reservations import TplinkDecoReservationsUpdateCoordinator
+from .satellite_performance import create_satellite_coordinators
 from .services import async_setup_services
 from .syslog_forwarder import async_remove_syslog_store
 from .syslog_forwarder import async_setup_syslog_forwarder
@@ -264,6 +266,11 @@ async def async_setup_entry(hass: HomeAssistant, config_entry: ConfigEntry):
     reservations_coordinator = data[COORDINATOR_RESERVATIONS_KEY]
     wireless_coordinator = data[COORDINATOR_WIRELESS_KEY]
     data[MESH_HEALTH_KEY] = DecoMeshHealth(deco_coordinator)
+    satellite_coordinators = create_satellite_coordinators(
+        hass, config_entry, deco_coordinator
+    )
+    if satellite_coordinators:
+        data[SATELLITE_PERFORMANCE_KEY] = satellite_coordinators
 
     controls = await async_setup_client_block_controls(hass, config_entry, data)
     if controls is not None:
@@ -289,6 +296,13 @@ async def async_setup_entry(hass: HomeAssistant, config_entry: ConfigEntry):
         )
 
     await hass.config_entries.async_forward_entry_setups(config_entry, PLATFORMS)
+
+    for coordinator in satellite_coordinators.values():
+        config_entry.async_create_background_task(
+            hass,
+            coordinator.async_refresh(),
+            name="tplink_deco initial satellite performance refresh",
+        )
 
     config_entry.async_create_background_task(
         hass,
@@ -363,6 +377,7 @@ async def async_unload_entry(hass: HomeAssistant, config_entry: ConfigEntry) -> 
         reservations_coordinator,
         data.get(COORDINATOR_MODE_KEY),
         wireless_coordinator,
+        *data.get(SATELLITE_PERFORMANCE_KEY, {}).values(),
     ):
         if coordinator is not None:
             await coordinator.async_shutdown()

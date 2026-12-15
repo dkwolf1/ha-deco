@@ -1,12 +1,5 @@
 # TP-Link Deco for Home Assistant
 
-> **Beta testers wanted: DHCP reservation removal.** Try [v4.8.0-beta.1](https://github.com/dkwolf1/ha-deco/releases/tag/v4.8.0-beta.1)
-> on a Deco in router mode that provides DHCP. Use one temporary reservation
-> for a non-critical client; removal can briefly interrupt Wi-Fi. Please report
-> your model, firmware, and whether the reservation disappeared from both
-> Home Assistant and the Deco app in [#51](https://github.com/dkwolf1/ha-deco/pull/51).
-> No IP addresses or MAC addresses needed.
-
 [![Latest release](https://img.shields.io/github/v/release/dkwolf1/ha-deco)](https://github.com/dkwolf1/ha-deco/releases/latest)
 [![Documentation](https://img.shields.io/badge/docs-Wiki-blue)](https://github.com/dkwolf1/ha-deco/wiki)
 [![Home Assistant 2025.12+](https://img.shields.io/badge/Home%20Assistant-2025.12%2B-blue)](https://www.home-assistant.io/)
@@ -92,20 +85,20 @@ In **v4.7.0**, supported Deco meshes can expose a DHCP reservations table,
 `reserved_ip` on client trackers, and the main Deco's **Operating mode**.
 Reading does not require the experimental write option.
 
-Creating a reservation is **experimental and off by default**. The action
-reserves a connected client's current IPv4 address without replacing an
-existing reservation. It requires the Deco to be in router mode and serve
-DHCP. In access point mode, configure the reservation on the main router
-instead. **Adding a reservation may briefly interrupt Wi-Fi.**
-
-Creating reservations was tested on an X55 with XE75 satellites in router mode. Other
-models and firmware may behave differently. See the
+Adding a client's current IPv4 address and, since **v4.8.0**, removing a
+reservation are **experimental and off by default**. Both require a
+supported Deco in router mode that provides DHCP. Removing a reservation
+requires explicit confirmation. **Adding or removing a reservation may
+briefly interrupt Wi-Fi.** See the
 [DHCP reservations guide](https://github.com/dkwolf1/ha-deco/wiki/Configuration#dhcp-reservations).
 
-The beta also adds **Remove DHCP reservation (experimental)**.
-It requires the same opt-in, plus confirmation for the selected client.
-Removing a reservation may briefly interrupt Wi-Fi. The client can keep
-its current IP until it renews its DHCP lease.
+### Satellite CPU and memory
+
+Since **v4.8.0**, supported satellites can expose their own CPU and memory
+sensors. Enable them per node in **Satellite performance (experimental)**.
+Home Assistant can retrieve the HTTPS fingerprints without signing in;
+verify them before confirming. Tested on X50 and M4R satellites. See the
+[satellite performance guide](https://github.com/dkwolf1/ha-deco/wiki/Configuration#satellite-performance).
 
 ## Entities
 

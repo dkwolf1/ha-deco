@@ -23,6 +23,12 @@
       "mesh_health_last_check": {
         "name": "Última verificação da rede mesh"
       },
+      "satellite_cpu_usage": {
+        "name": "Utilização da CPU (satélite)"
+      },
+      "satellite_mem_usage": {
+        "name": "Utilização da memória (satélite)"
+      },
       "wifi_channel": {
         "name": "Canal Wi-Fi {band}"
       },
@@ -286,6 +292,47 @@
   },
   "options": {
     "step": {
+      "satellite_performance": {
+        "title": "Desempenho dos satélites (experimental)",
+        "menu_options": {
+          "satellite_performance_fetch": "Obter impressões digitais HTTPS",
+          "satellite_performance_manual": "Introduzir manualmente ou desativar",
+          "back_to_settings": "Voltar às opções"
+        }
+      },
+      "satellite_performance_fetch": {
+        "title": "Obter certificados dos satélites",
+        "description": "Selecione até oito satélites. O Home Assistant obtém os certificados sem iniciar sessão.",
+        "data": {
+          "performance_satellites": "Satélites"
+        }
+      },
+      "satellite_performance_trust": {
+        "title": "Verificar certificados dos satélites",
+        "description": "Compare cada impressão digital SHA-256 com um valor verificado de forma independente. A obtenção não comprova a identidade. Se forem apresentadas duas, a primeira é a que está guardada.\n\n{satellites}",
+        "data": {
+          "trust_tls_fingerprint": "Confiar nas impressões digitais apresentadas"
+        }
+      },
+      "satellite_performance_manual": {
+        "title": "Escolher um satélite",
+        "description": "Escolha um satélite para ativar ou desativar os seus sensores.",
+        "data": {
+          "performance_satellite": "Satélite"
+        }
+      },
+      "satellite_performance_pin": {
+        "title": "Certificado HTTPS de {satellite} ({host})",
+        "description": "Introduza a impressão digital SHA-256 HTTPS verificada deste satélite, não a do Deco principal nem a de SSH.",
+        "data": {
+          "satellite_tls_fingerprint": "Impressão digital HTTPS verificada",
+          "remove_satellite_performance": "Desativar e remover a impressão digital guardada"
+        }
+      },
+      "satellite_performance_unavailable": {
+        "title": "Nenhum satélite para configurar",
+        "description": "Aguarde que apareça um satélite com endereço LAN próprio."
+      },
       "wifi_fingerprint": {
         "title": "Confiar no Deco principal",
         "description": "O Home Assistant obteve a chave SSH pública de `{host}` sem iniciar sessão. SHA-256: `{fingerprint}`. Confirme apenas numa rede de confiança e compare com uma impressão digital verificada, se a tiver.",
@@ -308,6 +355,7 @@
           "clients": "Clientes e nomes",
           "wifi": "Wi-Fi",
           "topology": "Topologia da rede mesh",
+          "satellite_performance": "Desempenho dos satélites (experimental)",
           "logs": "Registos"
         }
       },
@@ -481,6 +529,7 @@
       "tls_pin_mismatch": "O certificado Deco não corresponde à impressão digital. Verifique-o antes de a alterar.",
       "tls_enrollment_conflict": "Escolha obter uma impressão digital ou remover a que está guardada.",
       "tls_pin_redirect": "O servidor redirecionou o pedido. Use o endereço HTTPS final.",
+      "satellite_performance_selection": "Selecione entre um e oito satélites.",
       "tls_pin_handshake": "A negociação TLS falhou. Verifique o endereço e a porta HTTPS.",
       "invalid_auth": "Autenticação inválida",
       "timeout_connect": "Tempo limite estabelecendo conexão",
