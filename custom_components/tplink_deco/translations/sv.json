@@ -80,6 +80,20 @@
     }
   },
   "services": {
+    "remove_dhcp_reservation": {
+      "name": "Ta bort DHCP-reservation (experimentellt)",
+      "description": "Kräver en Deco i routerläge som tillhandahåller DHCP. Borttagning kan tillfälligt avbryta Wi-Fi.",
+      "fields": {
+        "entity_id": {
+          "name": "Klientspårare",
+          "description": "Välj klienten vars reservation du vill ta bort."
+        },
+        "confirm": {
+          "name": "Bekräfta borttagning",
+          "description": "Jag vill ta bort den här reservationen."
+        }
+      }
+    },
     "reserve_current_ip": {
       "name": "Reservera klientens nuvarande IP-adress (experimentellt)",
       "description": "Kräver en Deco i routerläge som tillhandahåller DHCP. Befintliga reservationer ersätts inte. En ny DHCP-reservation kan tillfälligt avbryta Wi-Fi.",
@@ -111,19 +125,19 @@
       "message": "Decos reservationstabell är full."
     },
     "reservation_mode_unknown": {
-      "message": "Routerläget kunde inte verifieras. Ingen reservation skickades."
+      "message": "Det gick inte att verifiera routerläget. Ingen ändring skickades."
     },
     "reservation_unsupported": {
-      "message": "Den här Deco-firmwareversionen stöder inte att reservationer skapas."
+      "message": "Den här Deco-firmwareversionen stöder inte ändringar av DHCP-reservationer."
     },
     "reservation_not_verified": {
-      "message": "Deco bekräftade inte reservationen. Kontrollera Deco-appen innan du försöker igen."
+      "message": "Deco bekräftade inte ändringen. Kontrollera Deco-appen innan du försöker igen."
     },
     "reservation_writes_disabled": {
-      "message": "Aktivera först experimentell hantering av DHCP-reservationer i Deco-inställningarna."
+      "message": "Aktivera först experimentella ändringar av DHCP-reservationer i Deco-inställningarna."
     },
     "reservation_access_point": {
-      "message": "Deco är i åtkomstpunktsläge och delar inte ut IP-adresser. Skapa reservationen på huvudroutern."
+      "message": "Deco är i accesspunktläge. Hantera DHCP-reservationer i huvudroutern."
     },
     "reboot_press_again": {
       "message": "Ingen omstart har skickats. Tryck på samma knapp igen inom {seconds} sekunder för att starta om {count} anslutna Deco-noder. Nätverket kan kopplas från kortvarigt."
@@ -341,12 +355,12 @@
       },
       "clients": {
         "data_description": {
-          "experimental_dhcp_reservations": "En ny DHCP-reservation kan tillfälligt avbryta Wi-Fi."
+          "experimental_dhcp_reservations": "Att lägga till eller ta bort en reservation kan tillfälligt avbryta Wi-Fi."
         },
         "title": "Klienter och namn",
         "description": "Det här gäller bara nya klientspårare.\n\n[Läs mer i wikin]({wiki_url})",
         "data": {
-          "experimental_dhcp_reservations": "Tillåt att DHCP-reservationer skapas (experimentellt)",
+          "experimental_dhcp_reservations": "Tillåt ändringar i DHCP-reservationer (experimentellt)",
           "enable_new_client_trackers": "Enable trackers for new clients",
           "link_client_devices": "Link client trackers to devices by MAC address",
           "experimental_client_block_controls": "Visa experimentella reglage för klientblockering",

@@ -80,6 +80,20 @@
     }
   },
   "services": {
+    "remove_dhcp_reservation": {
+      "name": "Remover reserva DHCP (experimental)",
+      "description": "Requer um Deco no modo roteador que forneça DHCP. A remoção pode interromper brevemente o Wi-Fi.",
+      "fields": {
+        "entity_id": {
+          "name": "Rastreador do cliente",
+          "description": "Selecione o cliente cuja reserva deseja remover."
+        },
+        "confirm": {
+          "name": "Confirmar remoção",
+          "description": "Quero remover esta reserva."
+        }
+      }
+    },
     "reserve_current_ip": {
       "name": "Reservar o IP atual do cliente (experimental)",
       "description": "Requer um Deco em modo roteador que forneça DHCP. As reservas existentes não são substituídas. Adicionar uma reserva DHCP pode interromper brevemente o Wi-Fi.",
@@ -111,19 +125,19 @@
       "message": "A tabela de reservas do Deco está cheia."
     },
     "reservation_mode_unknown": {
-      "message": "Não foi possível confirmar o modo roteador. Nenhuma reserva foi enviada."
+      "message": "Não foi possível verificar o modo roteador. Nenhuma alteração foi enviada."
     },
     "reservation_unsupported": {
-      "message": "Este firmware do Deco não permite criar reservas."
+      "message": "Este firmware Deco não oferece suporte a alterações nas reservas DHCP."
     },
     "reservation_not_verified": {
-      "message": "O Deco não confirmou a reserva. Verifique o aplicativo Deco antes de tentar novamente."
+      "message": "O Deco não confirmou a alteração. Verifique o aplicativo Deco antes de tentar novamente."
     },
     "reservation_writes_disabled": {
-      "message": "Ative primeiro a criação experimental de reservas DHCP nas opções do Deco."
+      "message": "Ative primeiro as alterações experimentais nas reservas DHCP nas opções do Deco."
     },
     "reservation_access_point": {
-      "message": "O Deco está no modo ponto de acesso e não atribui endereços IP. Crie a reserva no roteador principal."
+      "message": "O Deco está em modo ponto de acesso. Gerencie as reservas DHCP no roteador principal."
     },
     "reboot_press_again": {
       "message": "Nenhuma reinicialização foi enviada. Pressione o mesmo botão novamente em até {seconds} segundos para reiniciar {count} nó(s) Deco on-line. A rede pode cair brevemente."
@@ -337,12 +351,12 @@
       },
       "clients": {
         "data_description": {
-          "experimental_dhcp_reservations": "Adicionar uma reserva DHCP pode interromper brevemente o Wi-Fi."
+          "experimental_dhcp_reservations": "Adicionar ou remover uma reserva pode interromper brevemente o Wi-Fi."
         },
         "title": "Clientes e nomes",
         "description": "Isso se aplica apenas aos novos rastreadores de clientes.\n\n[Mais informações na wiki]({wiki_url})",
         "data": {
-          "experimental_dhcp_reservations": "Permitir a criação de reservas DHCP (experimental)",
+          "experimental_dhcp_reservations": "Permitir alterações nas reservas DHCP (experimental)",
           "enable_new_client_trackers": "Enable trackers for new clients",
           "link_client_devices": "Link client trackers to devices by MAC address",
           "experimental_client_block_controls": "Mostrar controles experimentais de bloqueio de clientes",

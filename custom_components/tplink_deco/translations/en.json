@@ -90,6 +90,20 @@
     }
   },
   "services": {
+    "remove_dhcp_reservation": {
+      "name": "Remove DHCP reservation (experimental)",
+      "description": "Requires a Deco in router mode that serves DHCP. Removing a reservation can briefly interrupt Wi-Fi.",
+      "fields": {
+        "entity_id": {
+          "name": "Client tracker",
+          "description": "Select the client whose reservation you want to remove."
+        },
+        "confirm": {
+          "name": "Confirm removal",
+          "description": "I want to remove this reservation."
+        }
+      }
+    },
     "reserve_current_ip": {
       "name": "Reserve current client IP (experimental)",
       "description": "Requires a Deco in router mode that serves DHCP. Existing reservations are not replaced. Adding a DHCP reservation may briefly interrupt Wi-Fi.",
@@ -121,19 +135,19 @@
       "message": "The Deco reservation table is full."
     },
     "reservation_mode_unknown": {
-      "message": "Could not verify Deco router mode. No reservation was sent."
+      "message": "Could not verify Deco router mode. No change was sent."
     },
     "reservation_unsupported": {
-      "message": "This Deco firmware does not support creating reservations."
+      "message": "This Deco firmware does not support DHCP reservation changes."
     },
     "reservation_not_verified": {
-      "message": "The Deco did not confirm the reservation. Check the Deco app before retrying."
+      "message": "The Deco did not confirm the reservation change. Check the Deco app before retrying."
     },
     "reservation_writes_disabled": {
-      "message": "Enable experimental DHCP reservation writes in the Deco options first."
+      "message": "Enable experimental DHCP reservation changes in the Deco options first."
     },
     "reservation_access_point": {
-      "message": "Your Deco is in access point mode and does not assign IP addresses. Make the reservation on your main router."
+      "message": "Your Deco is in access point mode. Manage DHCP reservations on your main router."
     },
     "wifi_automation_disabled": {
       "message": "Enable Wi-Fi optimization and Wi-Fi automations in this Deco entry's options before using this action."
@@ -371,12 +385,12 @@
       },
       "clients": {
         "data_description": {
-          "experimental_dhcp_reservations": "Adding a DHCP reservation may briefly interrupt Wi-Fi."
+          "experimental_dhcp_reservations": "Adding or removing a DHCP reservation may briefly interrupt Wi-Fi."
         },
         "title": "Clients and device names",
         "description": "Enabling new client trackers only affects trackers created from now on.\n\n[Read more in the wiki]({wiki_url})",
         "data": {
-          "experimental_dhcp_reservations": "Allow creating DHCP reservations (experimental)",
+          "experimental_dhcp_reservations": "Allow DHCP reservation changes (experimental)",
           "enable_new_client_trackers": "Enable trackers for new clients",
           "link_client_devices": "Link client trackers to devices by MAC address",
           "experimental_client_block_controls": "Show experimental client blocking controls",

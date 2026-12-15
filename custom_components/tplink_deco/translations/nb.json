@@ -80,6 +80,20 @@
     }
   },
   "services": {
+    "remove_dhcp_reservation": {
+      "name": "Fjern DHCP-reservasjon (eksperimentelt)",
+      "description": "Krever en Deco i rutermodus som leverer DHCP. Fjerning kan avbryte Wi-Fi kortvarig.",
+      "fields": {
+        "entity_id": {
+          "name": "Klientsporer",
+          "description": "Velg klienten du vil fjerne reservasjonen for."
+        },
+        "confirm": {
+          "name": "Bekreft fjerning",
+          "description": "Jeg vil fjerne denne reservasjonen."
+        }
+      }
+    },
     "reserve_current_ip": {
       "name": "Reserver klientens nåværende IP-adresse (eksperimentelt)",
       "description": "Krever en Deco i rutermodus som leverer DHCP. Eksisterende reservasjoner erstattes ikke. En ny DHCP-reservasjon kan avbryte Wi-Fi kortvarig.",
@@ -111,19 +125,19 @@
       "message": "Reservasjonstabellen til Deco er full."
     },
     "reservation_mode_unknown": {
-      "message": "Rutermodus kunne ikke bekreftes. Ingen reservasjon ble sendt."
+      "message": "Kunne ikke bekrefte rutermodus. Ingen endring ble sendt."
     },
     "reservation_unsupported": {
-      "message": "Denne Deco-fastvaren støtter ikke oppretting av reservasjoner."
+      "message": "Denne Deco-fastvaren støtter ikke endring av DHCP-reservasjoner."
     },
     "reservation_not_verified": {
-      "message": "Deco bekreftet ikke reservasjonen. Sjekk Deco-appen før du prøver igjen."
+      "message": "Deco bekreftet ikke endringen. Sjekk Deco-appen før du prøver igjen."
     },
     "reservation_writes_disabled": {
-      "message": "Aktiver først eksperimentell oppretting av DHCP-reservasjoner i Deco-innstillingene."
+      "message": "Aktiver eksperimentelle endringer i DHCP-reservasjoner i Deco-innstillingene først."
     },
     "reservation_access_point": {
-      "message": "Deco er i aksesspunktmodus og tildeler ikke IP-adresser. Opprett reservasjonen på hovedruteren."
+      "message": "Deco er i aksesspunktmodus. Administrer DHCP-reservasjoner på hovedruteren."
     },
     "reboot_press_again": {
       "message": "Ingen omstart er sendt. Trykk på samme knapp igjen innen {seconds} sekunder for å starte {count} tilkoblede Deco-noder på nytt. Nettverket kan bli kortvarig frakoblet."
@@ -349,12 +363,12 @@
       },
       "clients": {
         "data_description": {
-          "experimental_dhcp_reservations": "En ny DHCP-reservasjon kan avbryte Wi-Fi kortvarig."
+          "experimental_dhcp_reservations": "Å legge til eller fjerne en reservasjon kan avbryte Wi-Fi kortvarig."
         },
         "title": "Klienter og navn",
         "description": "Dette gjelder kun nye klientsporere.\n\n[Les mer i wikien]({wiki_url})",
         "data": {
-          "experimental_dhcp_reservations": "Tillat oppretting av DHCP-reservasjoner (eksperimentelt)",
+          "experimental_dhcp_reservations": "Tillat endringer i DHCP-reservasjoner (eksperimentelt)",
           "enable_new_client_trackers": "Enable trackers for new clients",
           "link_client_devices": "Link client trackers to devices by MAC address",
           "experimental_client_block_controls": "Vis eksperimentelle kontroller for klientblokkering",

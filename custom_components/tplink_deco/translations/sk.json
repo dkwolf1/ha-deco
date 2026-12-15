@@ -80,6 +80,20 @@
     }
   },
   "services": {
+    "remove_dhcp_reservation": {
+      "name": "Odstrániť rezerváciu DHCP (experimentálne)",
+      "description": "Vyžaduje Deco v režime smerovača, ktorý poskytuje DHCP. Odstránenie môže krátko prerušiť Wi-Fi.",
+      "fields": {
+        "entity_id": {
+          "name": "Sledovač klienta",
+          "description": "Vyberte klienta, ktorého rezerváciu chcete odstrániť."
+        },
+        "confirm": {
+          "name": "Potvrdiť odstránenie",
+          "description": "Chcem odstrániť túto rezerváciu."
+        }
+      }
+    },
     "reserve_current_ip": {
       "name": "Rezervovať aktuálnu IP adresu klienta (experimentálne)",
       "description": "Vyžaduje Deco v režime smerovača, ktoré poskytuje DHCP. Existujúce rezervácie sa nenahrádzajú. Pridanie rezervácie DHCP môže na krátky čas prerušiť Wi-Fi.",
@@ -111,19 +125,19 @@
       "message": "Tabuľka rezervácií Deco je plná."
     },
     "reservation_mode_unknown": {
-      "message": "Režim smerovača sa nepodarilo overiť. Žiadna rezervácia sa neodoslala."
+      "message": "Nepodarilo sa overiť režim smerovača. Žiadna zmena nebola odoslaná."
     },
     "reservation_unsupported": {
-      "message": "Tento firmvér Deco nepodporuje vytváranie rezervácií."
+      "message": "Tento firmvér Deco nepodporuje zmeny rezervácií DHCP."
     },
     "reservation_not_verified": {
-      "message": "Deco nepotvrdilo rezerváciu. Pred ďalším pokusom skontrolujte aplikáciu Deco."
+      "message": "Deco zmenu nepotvrdilo. Pred ďalším pokusom skontrolujte aplikáciu Deco."
     },
     "reservation_writes_disabled": {
-      "message": "Najprv povoľte experimentálne vytváranie rezervácií DHCP v nastaveniach Deco."
+      "message": "Najprv povoľte experimentálne zmeny rezervácií DHCP v nastaveniach Deco."
     },
     "reservation_access_point": {
-      "message": "Deco je v režime prístupového bodu a neprideľuje IP adresy. Vytvorte rezerváciu na hlavnom smerovači."
+      "message": "Deco je v režime prístupového bodu. Rezervácie DHCP spravujte na hlavnom smerovači."
     },
     "reboot_press_again": {
       "message": "Reštart sa ešte neodoslal. Do {seconds} sekúnd stlačte rovnaké tlačidlo znova, aby ste reštartovali {count} online uzlov Deco. Sieť môže krátko vypadnúť."
@@ -341,12 +355,12 @@
       },
       "clients": {
         "data_description": {
-          "experimental_dhcp_reservations": "Pridanie rezervácie DHCP môže na krátky čas prerušiť Wi-Fi."
+          "experimental_dhcp_reservations": "Pridanie alebo odstránenie rezervácie môže krátko prerušiť Wi-Fi."
         },
         "title": "Klienti a názvy",
         "description": "Toto nastavenie platí len pre nové sledovače klientov.\n\n[Viac vo wiki]({wiki_url})",
         "data": {
-          "experimental_dhcp_reservations": "Povoliť vytváranie rezervácií DHCP (experimentálne)",
+          "experimental_dhcp_reservations": "Povoliť zmeny rezervácií DHCP (experimentálne)",
           "enable_new_client_trackers": "Enable trackers for new clients",
           "link_client_devices": "Prepojte sledovacie nástroje klientov so zariadeniami pomocou MAC adresy",
           "experimental_client_block_controls": "Zobraziť experimentálne ovládanie blokovania klientov",

@@ -1,5 +1,12 @@
 # TP-Link Deco for Home Assistant
 
+> **Beta testers wanted: DHCP reservation removal.** Try [v4.8.0-beta.1](https://github.com/dkwolf1/ha-deco/releases/tag/v4.8.0-beta.1)
+> on a Deco in router mode that provides DHCP. Use one temporary reservation
+> for a non-critical client; removal can briefly interrupt Wi-Fi. Please report
+> your model, firmware, and whether the reservation disappeared from both
+> Home Assistant and the Deco app in [#51](https://github.com/dkwolf1/ha-deco/pull/51).
+> No IP addresses or MAC addresses needed.
+
 [![Latest release](https://img.shields.io/github/v/release/dkwolf1/ha-deco)](https://github.com/dkwolf1/ha-deco/releases/latest)
 [![Documentation](https://img.shields.io/badge/docs-Wiki-blue)](https://github.com/dkwolf1/ha-deco/wiki)
 [![Home Assistant 2025.12+](https://img.shields.io/badge/Home%20Assistant-2025.12%2B-blue)](https://www.home-assistant.io/)
@@ -91,9 +98,14 @@ existing reservation. It requires the Deco to be in router mode and serve
 DHCP. In access point mode, configure the reservation on the main router
 instead. **Adding a reservation may briefly interrupt Wi-Fi.**
 
-Writing was tested on an X55 with XE75 satellites in router mode. Other
+Creating reservations was tested on an X55 with XE75 satellites in router mode. Other
 models and firmware may behave differently. See the
 [DHCP reservations guide](https://github.com/dkwolf1/ha-deco/wiki/Configuration#dhcp-reservations).
+
+The beta also adds **Remove DHCP reservation (experimental)**.
+It requires the same opt-in, plus confirmation for the selected client.
+Removing a reservation may briefly interrupt Wi-Fi. The client can keep
+its current IP until it renews its DHCP lease.
 
 ## Entities
 

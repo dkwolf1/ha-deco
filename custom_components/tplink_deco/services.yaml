@@ -118,6 +118,20 @@ reserve_current_ip:
           filter:
             - integration: tplink_deco
               domain: device_tracker
+remove_dhcp_reservation:
+  fields:
+    entity_id:
+      required: true
+      selector:
+        entity:
+          filter:
+            - integration: tplink_deco
+              domain: device_tracker
+    confirm:
+      required: true
+      default: false
+      selector:
+        boolean:
 check_mesh_health:
   name: Check Deco mesh health
   description: Test ICMP reachability and latency from Home Assistant to the known nodes in one Deco mesh.

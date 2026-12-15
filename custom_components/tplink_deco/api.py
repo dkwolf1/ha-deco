@@ -691,6 +691,35 @@ class TplinkDecoApi:
                 raise UnexpectedApiException("Deco did not verify the new reservation")
             return ip, True, table
 
+    async def async_remove_address_reservation(
+        self, mac: str
+    ) -> tuple[str | None, bool, dict[str, Any]]:
+        """Remove one existing reservation and verify the resulting table."""
+        key = normalize_mac(mac)
+        if key is None or key == "00:00:00:00:00:00" or int(key[:2], 16) & 1:
+            raise ReservationPreconditionError("reservation_client_required")
+        async with self._operation_lock:
+            await self._async_check_reservation_mode()
+            table = await self._async_list_address_reservations(strict=True)
+            matches = [row for row in table["reservations"] if row["mac"] == key]
+            if not matches:
+                return None, False, table
+            if len(matches) != 1:
+                raise UnexpectedApiException("Deco returned ambiguous reservations")
+            # A lost response may follow a successful removal; never replay the write.
+            await self._async_client_request(
+                "Remove address reservation",
+                "addr_reservation",
+                {
+                    "operation": "remove",
+                    "params": {"reservation_list": [key.replace(":", "-")]},
+                },
+            )
+            table = await self._async_list_address_reservations(strict=True)
+            if any(row["mac"] == key for row in table["reservations"]):
+                raise UnexpectedApiException("Deco did not verify reservation removal")
+            return matches[0]["ip"], True, table
+
     async def _async_check_reservation_mode(self) -> None:
         """Only allow writes when the Deco confirms router mode."""
         mode = await self._async_get_operating_mode()
