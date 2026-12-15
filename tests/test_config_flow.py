@@ -766,6 +766,7 @@ async def test_settings_menu_back_and_save_keep_unrelated_entry_values():
         "clients",
         "wifi",
         "topology",
+        "satellite_performance",
         "logs",
     ]
     await flow.async_step_logs({CONF_SYSLOG_ENABLED: True})
@@ -876,6 +877,91 @@ async def test_options_topology_has_no_candidates_without_a_loaded_mesh():
     result = await flow.async_step_topology()
     assert result["step_id"] == "topology_unavailable"
     assert (await flow.async_step_topology_unavailable({}))["step_id"] == "init"
+
+
+@pytest.mark.asyncio
+async def test_satellite_performance_options_require_a_pin_and_save_only_on_review():
+    flow, entry = _flow("options")
+    mesh = _topology_snapshot()
+    mesh.master_deco.ip_address = "192.168.1.1"
+    mesh.decos["hall"].ip_address = "192.168.1.2"
+    flow.hass.data = {
+        DOMAIN: {entry.entry_id: {COORDINATOR_DECOS_KEY: SimpleNamespace(data=mesh)}}
+    }
+    await flow.async_step_init()
+    form = await flow.async_step_satellite_performance_manual(
+        {"performance_satellite": "main"}
+    )
+    assert form["step_id"] == "satellite_performance_manual"
+    form = await flow.async_step_satellite_performance_manual(
+        {"performance_satellite": "hall"}
+    )
+    assert form["step_id"] == "satellite_performance_pin"
+    invalid = await flow.async_step_satellite_performance_pin({})
+    assert invalid["errors"] == {"satellite_tls_fingerprint": "invalid_tls_fingerprint"}
+    review = await flow.async_step_satellite_performance_pin(
+        {"satellite_tls_fingerprint": "AB" * 32}
+    )
+    assert review["step_id"] == "review"
+    flow.hass.config_entries.async_update_entry.assert_not_called()
+    await flow.async_step_save_settings()
+    saved = flow.hass.config_entries.async_update_entry.call_args.kwargs["data"]
+    assert saved == entry.data | {"satellite_performance": {"hall": "ab" * 32}}
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("scenario", ["confirm", "moved", "failed"])
+async def test_satellite_performance_discovery_never_saves_without_review(scenario):
+    flow, entry = _flow("options")
+    entry.data["satellite_performance"] = {"hall": "aa" * 32}
+    mesh = _topology_snapshot()
+    mesh.master_deco.ip_address = "192.168.1.1"
+    mesh.decos["hall"].ip_address = "192.168.1.2"
+    wifi = mesh.decos["wifi"] = TpLinkDeco("wifi")
+    wifi.ip_address = "192.168.1.3"
+    flow.hass.data = {
+        DOMAIN: {entry.entry_id: {COORDINATOR_DECOS_KEY: SimpleNamespace(data=mesh)}}
+    }
+
+    async def read_only(_, host):
+        if host == "https://192.168.1.3" and scenario == "failed":
+            raise OSError
+        return "bb" * 32 if host == "https://192.168.1.2" else "cc" * 32
+
+    flow.hass.async_add_executor_job = AsyncMock(side_effect=read_only)
+    await flow.async_step_init()
+    result = await flow.async_step_satellite_performance_fetch(
+        {"performance_satellites": ["hall", "wifi"]}
+    )
+    assert {
+        call.args[1] for call in flow.hass.async_add_executor_job.await_args_list
+    } == {"https://192.168.1.2", "https://192.168.1.3"}
+    assert flow.data["satellite_performance"] == {"hall": "aa" * 32}
+    if scenario == "failed":
+        assert result["errors"] == {"base": "tls_pin_handshake"}
+        flow.hass.config_entries.async_update_entry.assert_not_called()
+        return
+    assert result["step_id"] == "satellite_performance_trust"
+    if scenario == "moved":
+        mesh.decos["hall"].ip_address = "192.168.1.4"
+    not_confirmed = await flow.async_step_satellite_performance_trust(
+        {"trust_tls_fingerprint": False}
+    )
+    if scenario == "moved":
+        assert not_confirmed["step_id"] == "satellite_performance_fetch"
+        flow.hass.config_entries.async_update_entry.assert_not_called()
+        return
+    assert not_confirmed["errors"] == {
+        "trust_tls_fingerprint": "tls_fingerprint_not_confirmed"
+    }
+    review = await flow.async_step_satellite_performance_trust(
+        {"trust_tls_fingerprint": True}
+    )
+    assert review["step_id"] == "review"
+    flow.hass.config_entries.async_update_entry.assert_not_called()
+    await flow.async_step_save_settings()
+    saved = flow.hass.config_entries.async_update_entry.call_args.kwargs["data"]
+    assert saved["satellite_performance"] == {"hall": "bb" * 32, "wifi": "cc" * 32}
 
 
 @pytest.mark.asyncio

@@ -23,6 +23,12 @@
       "mesh_health_last_check": {
         "name": "Laatste meshcontrole"
       },
+      "satellite_cpu_usage": {
+        "name": "CPU-gebruik (satelliet)"
+      },
+      "satellite_mem_usage": {
+        "name": "Geheugengebruik (satelliet)"
+      },
       "wifi_channel": {
         "name": "Wifi-kanaal {band}"
       },
@@ -90,6 +96,20 @@
     }
   },
   "services": {
+    "remove_dhcp_reservation": {
+      "name": "DHCP-reservering opheffen (experimenteel)",
+      "description": "Vereist een Deco in routermodus die zelf DHCP verzorgt. Een reservering opheffen kan wifi tijdelijk onderbreken.",
+      "fields": {
+        "entity_id": {
+          "name": "Clienttracker",
+          "description": "Kies de client waarvan je de reservering wilt opheffen."
+        },
+        "confirm": {
+          "name": "Opheffen bevestigen",
+          "description": "Ik wil deze reservering opheffen."
+        }
+      }
+    },
     "reserve_current_ip": {
       "name": "Huidig IP-adres van client reserveren (experimenteel)",
       "description": "Vereist een Deco in routermodus die zelf DHCP verzorgt. Bestaande reserveringen worden niet vervangen. Een DHCP-reservering toevoegen kan wifi tijdelijk onderbreken.",
@@ -121,19 +141,19 @@
       "message": "De reserveringstabel van de Deco is vol."
     },
     "reservation_mode_unknown": {
-      "message": "De routermodus kon niet worden bevestigd. Er is geen reservering verstuurd."
+      "message": "De routermodus kon niet worden gecontroleerd. Er is geen wijziging verstuurd."
     },
     "reservation_unsupported": {
-      "message": "Deze Deco-firmware ondersteunt het aanmaken van reserveringen niet."
+      "message": "Deze Deco-firmware ondersteunt geen wijzigingen aan DHCP-reserveringen."
     },
     "reservation_not_verified": {
-      "message": "De Deco heeft de reservering niet bevestigd. Controleer de Deco-app voordat je het opnieuw probeert."
+      "message": "De Deco heeft de wijziging niet bevestigd. Controleer de Deco-app voordat je het opnieuw probeert."
     },
     "reservation_writes_disabled": {
-      "message": "Schakel eerst het experimenteel aanmaken van DHCP-reserveringen in bij de Deco-opties."
+      "message": "Schakel wijzigingen aan DHCP-reserveringen (experimenteel) eerst in bij de Deco-opties."
     },
     "reservation_access_point": {
-      "message": "Je Deco staat in accesspointmodus en deelt geen IP-adressen uit. Maak de reservering op je hoofdrouter."
+      "message": "Je Deco staat in accesspointmodus. Beheer DHCP-reserveringen op je hoofdrouter."
     },
     "wifi_automation_disabled": {
       "message": "Schakel wifi-optimalisatie en wifi-automatiseringen in de opties van deze Deco in voordat je deze actie gebruikt."
@@ -301,6 +321,47 @@
   },
   "options": {
     "step": {
+      "satellite_performance": {
+        "title": "Kies een satelliet",
+        "menu_options": {
+          "satellite_performance_fetch": "HTTPS-vingerafdrukken ophalen",
+          "satellite_performance_manual": "Handmatig invoeren of uitschakelen",
+          "back_to_settings": "Terug naar instellingen"
+        }
+      },
+      "satellite_performance_fetch": {
+        "title": "Satellietcertificaten ophalen",
+        "description": "Kies maximaal acht satellieten. Home Assistant haalt hun certificaten op zonder in te loggen.",
+        "data": {
+          "performance_satellites": "Satellieten"
+        }
+      },
+      "satellite_performance_trust": {
+        "title": "Controleer de satellietcertificaten",
+        "description": "Vergelijk elke SHA-256-vingerafdruk met een onafhankelijk gecontroleerde waarde. Alleen ophalen bewijst de identiteit niet. Staan er twee vingerafdrukken, dan staat de opgeslagen waarde vooraan.\n\n{satellites}",
+        "data": {
+          "trust_tls_fingerprint": "Vertrouw alle getoonde HTTPS-vingerafdrukken"
+        }
+      },
+      "satellite_performance_manual": {
+        "title": "Kies een satelliet",
+        "description": "Kies een satelliet om zijn CPU- en geheugensensoren in of uit te schakelen.",
+        "data": {
+          "performance_satellite": "Satelliet"
+        }
+      },
+      "satellite_performance_pin": {
+        "title": "HTTPS-certificaat voor {satellite} ({host})",
+        "description": "Vul de onafhankelijk gecontroleerde SHA-256-vingerafdruk van het HTTPS-certificaat van deze satelliet in, niet die van de hoofd-Deco of SSH.",
+        "data": {
+          "satellite_tls_fingerprint": "Geverifieerde HTTPS-vingerafdruk",
+          "remove_satellite_performance": "Uitschakelen en opgeslagen vingerafdruk verwijderen"
+        }
+      },
+      "satellite_performance_unavailable": {
+        "title": "Geen satelliet om in te stellen",
+        "description": "Wacht tot een satelliet met een eigen LAN-adres zichtbaar is."
+      },
       "wifi_fingerprint": {
         "title": "Vertrouw je hoofd-Deco",
         "description": "Home Assistant heeft de publieke SSH-sleutel van `{host}` opgehaald zonder in te loggen. SHA-256: `{fingerprint}`. Bevestig alleen als dit het adres van je eigen hoofd-Deco is en je het netwerk vertrouwt. Heb je de vingerafdruk al gecontroleerd? Vergelijk die dan met de getoonde waarde.",
@@ -323,6 +384,7 @@
           "clients": "Clients en namen",
           "wifi": "Wifi",
           "topology": "Mesh-topologie",
+          "satellite_performance": "Prestaties per satelliet (experimenteel)",
           "logs": "Logboeken"
         }
       },
@@ -366,12 +428,12 @@
       },
       "clients": {
         "data_description": {
-          "experimental_dhcp_reservations": "Een DHCP-reservering toevoegen kan wifi tijdelijk onderbreken."
+          "experimental_dhcp_reservations": "Een DHCP-reservering toevoegen of opheffen kan wifi tijdelijk onderbreken."
         },
         "title": "Clients en namen",
         "description": "Nieuwe clienttrackers inschakelen verandert niets aan al bestaande trackers.\n\n[Meer uitleg in de Wiki]({wiki_url})",
         "data": {
-          "experimental_dhcp_reservations": "DHCP-reserveringen aanmaken toestaan (experimenteel)",
+          "experimental_dhcp_reservations": "DHCP-reserveringen wijzigen toestaan (experimenteel)",
           "enable_new_client_trackers": "Trackers voor nieuwe clients inschakelen",
           "link_client_devices": "Koppel clienttrackers via het MAC-adres aan apparaten",
           "experimental_client_block_controls": "Toon experimentele clientblokkering",
@@ -496,6 +558,7 @@
       "tls_pin_mismatch": "Het Deco-certificaat komt niet overeen. Controleer het voordat je de vingerafdruk wijzigt.",
       "tls_enrollment_conflict": "Kies of je een vingerafdruk wilt ophalen of de opgeslagen vingerafdruk wilt verwijderen.",
       "tls_pin_redirect": "Het adres stuurt door. Gebruik het uiteindelijke HTTPS-adres.",
+      "satellite_performance_selection": "Kies één tot acht satellieten uit de lijst.",
       "tls_pin_handshake": "TLS-verbinding mislukt. Controleer het HTTPS-adres en de poort.",
       "invalid_auth": "Incorrecte authenticatie",
       "timeout_connect": "Timeout tijdens maken van verbinding",

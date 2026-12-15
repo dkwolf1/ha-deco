@@ -10,6 +10,7 @@ from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers.update_coordinator import UpdateFailed
 import pytest
+from voluptuous import Invalid
 
 from custom_components.tplink_deco import sensor
 from custom_components.tplink_deco.api import ReservationPreconditionError
@@ -40,6 +41,7 @@ from custom_components.tplink_deco.reservations import (
 from custom_components.tplink_deco.reservations import RESERVATIONS_UPDATE_INTERVAL
 from custom_components.tplink_deco.sensor import TplinkAddressReservationsSensor
 from custom_components.tplink_deco.sensor import TplinkDecoOperatingModeSensor
+from custom_components.tplink_deco.services import SERVICE_REMOVE_DHCP_RESERVATION
 from custom_components.tplink_deco.services import SERVICE_RESERVE_CURRENT_IP
 from custom_components.tplink_deco.services import async_setup_services
 
@@ -114,6 +116,65 @@ async def test_list_address_reservations_parses_and_normalizes():
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize(
+    ("scenario", "expected_operations"),
+    [
+        ("removed", ["getlist", "remove", "getlist"]),
+        ("absent", ["getlist"]),
+        ("ambiguous", ["getlist"]),
+        ("incomplete", ["getlist"]),
+        ("still_present", ["getlist", "remove", "getlist"]),
+        ("lost_reply", ["getlist", "remove"]),
+    ],
+)
+async def test_remove_reservation_checks_table_and_never_replays(
+    scenario, expected_operations
+):
+    api = _api({"result": {"sysmode": "Router"}})
+    target = {"mac": TEST_MAC, "ip": TEST_IP}
+    other = {"mac": "02:00:00:00:00:02", "ip": "192.168.68.11"}
+    before = [other]
+    if scenario != "absent":
+        before.append(target)
+    if scenario == "ambiguous":
+        before.append(target)
+    if scenario == "incomplete":
+        before.append({"mac": "invalid"})
+    after = before if scenario == "still_present" else [other]
+    api._async_client_request = AsyncMock(
+        side_effect=[
+            {"result": {"reservation_list": before}},
+            TimeoutException() if scenario == "lost_reply" else {"error_code": 0},
+            {"result": {"reservation_list": after}},
+        ]
+    )
+
+    if scenario == "lost_reply":
+        with pytest.raises(TimeoutException):
+            await api.async_remove_address_reservation(TEST_MAC)
+    elif scenario in {"ambiguous", "incomplete", "still_present"}:
+        with pytest.raises(UnexpectedApiException):
+            await api.async_remove_address_reservation(TEST_MAC)
+    else:
+        ip, changed, table = await api.async_remove_address_reservation(TEST_MAC)
+        assert (ip, changed) == (
+            (TEST_IP, True) if scenario == "removed" else (None, False)
+        )
+        assert table["reservations"] == [other]
+
+    requests = api._async_client_request.await_args_list
+    assert [call.args[2]["operation"] for call in requests] == expected_operations
+    if "remove" in expected_operations:
+        assert requests[1].args[1:] == (
+            "addr_reservation",
+            {
+                "operation": "remove",
+                "params": {"reservation_list": ["02-00-00-00-00-01"]},
+            },
+        )
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
     ("before", "online", "after", "result", "writes"),
     [
         ([], True, True, True, 1),
@@ -173,10 +234,13 @@ async def test_reserve_current_ip_validates_and_reads_back(
         (None, "reservation_mode_unknown"),
     ],
 )
-async def test_reserve_current_ip_requires_router_mode(mode, error_key):
+@pytest.mark.parametrize(
+    "method", ["async_reserve_current_ip", "async_remove_address_reservation"]
+)
+async def test_reservation_writes_require_router_mode(mode, error_key, method):
     api = _api({"result": {"sysmode": mode}})
     with pytest.raises(ReservationPreconditionError, match=error_key):
-        await api.async_reserve_current_ip(TEST_MAC)
+        await getattr(api, method)(TEST_MAC)
     api._async_post.assert_awaited_once_with(
         "Read Deco operating mode",
         "http://192.168.1.1/cgi-bin/luci/;stok=None/admin/device",
@@ -238,6 +302,7 @@ async def test_reserve_current_ip_never_replays_a_write(reply_lost):
 
 
 @pytest.mark.asyncio
+@pytest.mark.parametrize("remove", [False, True])
 @pytest.mark.parametrize(
     ("client_known", "access_point", "enabled"),
     [
@@ -247,8 +312,8 @@ async def test_reserve_current_ip_never_replays_a_write(reply_lost):
         (True, False, False),
     ],
 )
-async def test_reserve_action_uses_only_the_trackers_entry(
-    client_known, access_point, enabled
+async def test_reservation_action_uses_only_the_trackers_entry(
+    client_known, access_point, enabled, remove
 ):
     tracker = SimpleNamespace(
         domain="device_tracker",
@@ -256,13 +321,14 @@ async def test_reserve_action_uses_only_the_trackers_entry(
         config_entry_id="mesh-a",
         unique_id=TEST_MAC,
     )
-    api = SimpleNamespace(
-        async_reserve_current_ip=AsyncMock(return_value=(TEST_IP, True, TABLE))
-    )
+    operation = AsyncMock(return_value=(TEST_IP, True, TABLE))
+    api = SimpleNamespace()
+    if remove:
+        api.async_remove_address_reservation = operation
+    else:
+        api.async_reserve_current_ip = operation
     if access_point:
-        api.async_reserve_current_ip.side_effect = ReservationPreconditionError(
-            "reservation_access_point"
-        )
+        operation.side_effect = ReservationPreconditionError("reservation_access_point")
     reservations = MagicMock()
     hass = MagicMock(
         data={
@@ -296,30 +362,45 @@ async def test_reserve_action_uses_only_the_trackers_entry(
         ) as register,
     ):
         async_setup_services(hass)
-        action = next(
-            call.args[3]
+        registration = next(
+            call
             for call in register.call_args_list
-            if call.args[2] == SERVICE_RESERVE_CURRENT_IP
+            if call.args[2]
+            == (
+                SERVICE_REMOVE_DHCP_RESERVATION
+                if remove
+                else SERVICE_RESERVE_CURRENT_IP
+            )
         )
+        action = registration.args[3]
         call = SimpleNamespace(data={"entity_id": "device_tracker.test"})
+        if remove:
+            schema = registration.kwargs["schema"]
+            for fields in ({}, {"confirm": False}):
+                with pytest.raises(Invalid):
+                    schema({**call.data, **fields})
+            call.data = schema({**call.data, "confirm": True})
         if not enabled:
             with pytest.raises(ServiceValidationError) as err:
                 await action(call)
             assert err.value.translation_key == "reservation_writes_disabled"
-            api.async_reserve_current_ip.assert_not_awaited()
+            operation.assert_not_awaited()
         elif access_point:
             with pytest.raises(ServiceValidationError) as err:
                 await action(call)
             assert err.value.translation_key == "reservation_access_point"
             reservations.async_set_updated_data.assert_not_called()
         elif client_known:
-            assert await action(call) == {"reserved_ip": TEST_IP, "changed": True}
-            api.async_reserve_current_ip.assert_awaited_once_with(TEST_MAC)
+            assert await action(call) == {
+                "removed_ip" if remove else "reserved_ip": TEST_IP,
+                "changed": True,
+            }
+            operation.assert_awaited_once_with(TEST_MAC)
             reservations.async_set_updated_data.assert_called_once_with(TABLE)
         else:
             with pytest.raises(ServiceValidationError):
                 await action(call)
-            api.async_reserve_current_ip.assert_not_awaited()
+            operation.assert_not_awaited()
         target.assert_called_once_with(hass, "mesh-a")
 
 

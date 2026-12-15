@@ -23,6 +23,12 @@
       "mesh_health_last_check": {
         "name": "Dernière vérification du réseau mesh"
       },
+      "satellite_cpu_usage": {
+        "name": "Utilisation du processeur (satellite)"
+      },
+      "satellite_mem_usage": {
+        "name": "Utilisation de la mémoire (satellite)"
+      },
       "wifi_channel": {
         "name": "Canal Wi-Fi {band}"
       },
@@ -80,6 +86,20 @@
     }
   },
   "services": {
+    "remove_dhcp_reservation": {
+      "name": "Supprimer une réservation DHCP (expérimental)",
+      "description": "Nécessite un Deco en mode routeur qui fournit le DHCP. La suppression peut brièvement interrompre le Wi-Fi.",
+      "fields": {
+        "entity_id": {
+          "name": "Tracker du client",
+          "description": "Sélectionnez le client dont vous souhaitez supprimer la réservation."
+        },
+        "confirm": {
+          "name": "Confirmer la suppression",
+          "description": "Je souhaite supprimer cette réservation."
+        }
+      }
+    },
     "reserve_current_ip": {
       "name": "Réserver l’adresse IP actuelle du client (expérimental)",
       "description": "Nécessite un Deco en mode routeur qui fournit le DHCP. Les réservations existantes ne sont pas remplacées. L’ajout d’une réservation DHCP peut brièvement interrompre le Wi-Fi.",
@@ -111,19 +131,19 @@
       "message": "La table des réservations du Deco est pleine."
     },
     "reservation_mode_unknown": {
-      "message": "Le mode routeur du Deco n’a pas pu être vérifié. Aucune réservation n’a été envoyée."
+      "message": "Impossible de vérifier le mode routeur. Aucune modification envoyée."
     },
     "reservation_unsupported": {
-      "message": "Ce micrologiciel Deco ne permet pas de créer des réservations."
+      "message": "Ce micrologiciel ne permet pas de modifier les réservations DHCP."
     },
     "reservation_not_verified": {
-      "message": "Le Deco n’a pas confirmé la réservation. Consultez l’application Deco avant de réessayer."
+      "message": "Le Deco n’a pas confirmé le changement. Consultez l’application Deco avant de réessayer."
     },
     "reservation_writes_disabled": {
-      "message": "Activez d’abord la création expérimentale de réservations DHCP dans les options Deco."
+      "message": "Activez d’abord les changements de réservations DHCP dans les options Deco."
     },
     "reservation_access_point": {
-      "message": "Votre Deco est en mode point d’accès et n’attribue pas d’adresses IP. Créez la réservation sur votre routeur principal."
+      "message": "Votre Deco est en mode point d’accès. Gérez les réservations DHCP sur votre routeur principal."
     },
     "reboot_press_again": {
       "message": "Aucun redémarrage envoyé. Appuyez de nouveau sur le même bouton dans les {seconds} secondes pour redémarrer {count} nœud(s) Deco en ligne. Le réseau peut être brièvement interrompu."
@@ -269,6 +289,7 @@
   },
   "options": {
     "error": {
+      "satellite_performance_selection": "Choisissez entre un et huit satellites.",
       "invalid_topology_uplink": "Choisissez une liaison valide dans ce réseau, sans créer de boucle.",
       "invalid_tls_fingerprint": "Saisissez 64 caractères hexadécimaux, avec ou sans deux-points.",
       "tls_fingerprint_requires_https": "Utilisez l’adresse https:// directe.",
@@ -284,6 +305,47 @@
       "connection_requires_https": "Saisissez une adresse https://."
     },
     "step": {
+      "satellite_performance": {
+        "title": "Performances des satellites (expérimental)",
+        "menu_options": {
+          "satellite_performance_fetch": "Récupérer les empreintes HTTPS",
+          "satellite_performance_manual": "Saisir manuellement ou désactiver",
+          "back_to_settings": "Retour aux paramètres"
+        }
+      },
+      "satellite_performance_fetch": {
+        "title": "Récupérer les certificats des satellites",
+        "description": "Choisissez jusqu’à huit satellites. Home Assistant récupère leurs certificats sans se connecter.",
+        "data": {
+          "performance_satellites": "Satellites"
+        }
+      },
+      "satellite_performance_trust": {
+        "title": "Vérifier les certificats des satellites",
+        "description": "Comparez chaque empreinte SHA-256 avec une valeur vérifiée indépendamment. La récupération ne prouve pas l’identité du satellite. Si deux empreintes sont affichées, la première est celle enregistrée.\n\n{satellites}",
+        "data": {
+          "trust_tls_fingerprint": "Faire confiance aux empreintes affichées"
+        }
+      },
+      "satellite_performance_manual": {
+        "title": "Choisir un satellite",
+        "description": "Choisissez un satellite pour activer ou désactiver ses capteurs.",
+        "data": {
+          "performance_satellite": "Satellite"
+        }
+      },
+      "satellite_performance_pin": {
+        "title": "Certificat HTTPS de {satellite} ({host})",
+        "description": "Saisissez l’empreinte HTTPS SHA-256 vérifiée de ce satellite, pas celle du Deco principal ni celle de SSH.",
+        "data": {
+          "satellite_tls_fingerprint": "Empreinte HTTPS vérifiée",
+          "remove_satellite_performance": "Désactiver et supprimer l’empreinte enregistrée"
+        }
+      },
+      "satellite_performance_unavailable": {
+        "title": "Aucun satellite à configurer",
+        "description": "Attendez qu’un satellite disposant de sa propre adresse LAN apparaisse."
+      },
       "wifi_fingerprint": {
         "title": "Faire confiance au Deco principal",
         "description": "Home Assistant a récupéré la clé SSH publique de `{host}` sans se connecter. SHA-256 : `{fingerprint}`. Confirmez uniquement sur un réseau de confiance et comparez avec une empreinte vérifiée si vous en avez une.",
@@ -306,6 +368,7 @@
           "clients": "Clients et noms",
           "wifi": "Wi-Fi",
           "topology": "Topologie du réseau",
+          "satellite_performance": "Performances des satellites (expérimental)",
           "logs": "Journaux"
         }
       },
@@ -349,12 +412,12 @@
       },
       "clients": {
         "data_description": {
-          "experimental_dhcp_reservations": "L’ajout d’une réservation DHCP peut brièvement interrompre le Wi-Fi."
+          "experimental_dhcp_reservations": "L’ajout ou la suppression peut brièvement interrompre le Wi-Fi."
         },
         "title": "Clients et noms",
         "description": "Ce réglage ne s’applique qu’aux nouveaux trackers.\n\n[En savoir plus dans le wiki]({wiki_url})",
         "data": {
-          "experimental_dhcp_reservations": "Autoriser la création de réservations DHCP (expérimental)",
+          "experimental_dhcp_reservations": "Autoriser les changements de réservations DHCP (expérimental)",
           "enable_new_client_trackers": "Enable trackers for new clients",
           "link_client_devices": "Link client trackers to devices by MAC address",
           "experimental_client_block_controls": "Afficher les commandes expérimentales de blocage des clients",

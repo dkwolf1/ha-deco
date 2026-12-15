@@ -68,6 +68,7 @@ ATTR_NAME = "name"
 ATTR_BLOCKED = "blocked"
 ATTR_SCAN_ID = "scan_id"
 SERVICE_RESERVE_CURRENT_IP = "reserve_current_ip"
+SERVICE_REMOVE_DHCP_RESERVATION = "remove_dhcp_reservation"
 SYSTEM_LOG_DIR = "tplink_deco_logs"
 
 _LOGGER: logging.Logger = logging.getLogger(__name__)
@@ -299,7 +300,9 @@ def async_setup_services(hass: HomeAssistant) -> None:
             ) from None
         return {ATTR_NAME: name, "changed": changed}
 
-    async def async_reserve_current_ip(call: ServiceCall) -> ServiceResponse:
+    async def async_change_reservation(
+        call: ServiceCall, *, remove: bool
+    ) -> ServiceResponse:
         tracker = entity_registry.async_get(hass).async_get(call.data[ATTR_ENTITY_ID])
         if (
             tracker is None
@@ -323,9 +326,13 @@ def async_setup_services(hass: HomeAssistant) -> None:
                 translation_domain=DOMAIN, translation_key="reservation_client_required"
             )
         try:
-            ip, changed, table = await data[
-                COORDINATOR_DECOS_KEY
-            ].api.async_reserve_current_ip(mac)
+            api = data[COORDINATOR_DECOS_KEY].api
+            operation = (
+                api.async_remove_address_reservation
+                if remove
+                else api.async_reserve_current_ip
+            )
+            ip, changed, table = await operation(mac)
         except ReservationPreconditionError as err:
             raise ServiceValidationError(
                 translation_domain=DOMAIN, translation_key=err.translation_key
@@ -341,7 +348,13 @@ def async_setup_services(hass: HomeAssistant) -> None:
         reservations = data[COORDINATOR_RESERVATIONS_KEY]
         reservations.update_interval = RESERVATIONS_UPDATE_INTERVAL
         reservations.async_set_updated_data(table)
-        return {ATTR_RESERVED_IP: ip, "changed": changed}
+        return {"removed_ip" if remove else ATTR_RESERVED_IP: ip, "changed": changed}
+
+    async def async_reserve_current_ip(call: ServiceCall) -> ServiceResponse:
+        return await async_change_reservation(call, remove=False)
+
+    async def async_remove_dhcp_reservation(call: ServiceCall) -> ServiceResponse:
+        return await async_change_reservation(call, remove=True)
 
     async def async_download_system_log(call: ServiceCall) -> ServiceResponse:
         entry = async_get_target_entry(hass, call.data.get(ATTR_CONFIG_ENTRY_ID))
@@ -411,6 +424,19 @@ def async_setup_services(hass: HomeAssistant) -> None:
         SERVICE_RESERVE_CURRENT_IP,
         async_reserve_current_ip,
         schema=vol.Schema({vol.Required(ATTR_ENTITY_ID): cv.entity_id}),
+        supports_response=SupportsResponse.OPTIONAL,
+    )
+    async_register_admin_service(
+        hass,
+        DOMAIN,
+        SERVICE_REMOVE_DHCP_RESERVATION,
+        async_remove_dhcp_reservation,
+        schema=vol.Schema(
+            {
+                vol.Required(ATTR_ENTITY_ID): cv.entity_id,
+                vol.Required("confirm"): vol.All(cv.boolean, vol.In([True])),
+            }
+        ),
         supports_response=SupportsResponse.OPTIONAL,
     )
     for service, fields in (

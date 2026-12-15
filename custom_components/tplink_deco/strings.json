@@ -23,6 +23,12 @@
       "mesh_health_last_check": {
         "name": "Last mesh check"
       },
+      "satellite_cpu_usage": {
+        "name": "CPU usage (satellite)"
+      },
+      "satellite_mem_usage": {
+        "name": "Memory usage (satellite)"
+      },
       "wifi_channel": {
         "name": "Wi-Fi channel {band}"
       },
@@ -90,6 +96,20 @@
     }
   },
   "services": {
+    "remove_dhcp_reservation": {
+      "name": "Remove DHCP reservation (experimental)",
+      "description": "Requires a Deco in router mode that serves DHCP. Removing a reservation can briefly interrupt Wi-Fi.",
+      "fields": {
+        "entity_id": {
+          "name": "Client tracker",
+          "description": "Select the client whose reservation you want to remove."
+        },
+        "confirm": {
+          "name": "Confirm removal",
+          "description": "I want to remove this reservation."
+        }
+      }
+    },
     "reserve_current_ip": {
       "name": "Reserve current client IP (experimental)",
       "description": "Requires a Deco in router mode that serves DHCP. Existing reservations are not replaced. Adding a DHCP reservation may briefly interrupt Wi-Fi.",
@@ -121,19 +141,19 @@
       "message": "The Deco reservation table is full."
     },
     "reservation_mode_unknown": {
-      "message": "Could not verify Deco router mode. No reservation was sent."
+      "message": "Could not verify Deco router mode. No change was sent."
     },
     "reservation_unsupported": {
-      "message": "This Deco firmware does not support creating reservations."
+      "message": "This Deco firmware does not support DHCP reservation changes."
     },
     "reservation_not_verified": {
-      "message": "The Deco did not confirm the reservation. Check the Deco app before retrying."
+      "message": "The Deco did not confirm the reservation change. Check the Deco app before retrying."
     },
     "reservation_writes_disabled": {
-      "message": "Enable experimental DHCP reservation writes in the Deco options first."
+      "message": "Enable experimental DHCP reservation changes in the Deco options first."
     },
     "reservation_access_point": {
-      "message": "Your Deco is in access point mode and does not assign IP addresses. Make the reservation on your main router."
+      "message": "Your Deco is in access point mode. Manage DHCP reservations on your main router."
     },
     "wifi_automation_disabled": {
       "message": "Enable Wi-Fi optimization and Wi-Fi automations in this Deco entry's options before using this action."
@@ -306,6 +326,47 @@
   },
   "options": {
     "step": {
+      "satellite_performance": {
+        "title": "Select a satellite",
+        "menu_options": {
+          "satellite_performance_fetch": "Fetch HTTPS fingerprints",
+          "satellite_performance_manual": "Enter manually or disable",
+          "back_to_settings": "Back to settings"
+        }
+      },
+      "satellite_performance_fetch": {
+        "title": "Fetch satellite certificates",
+        "description": "Select up to eight satellites. Home Assistant retrieves their certificates without logging in.",
+        "data": {
+          "performance_satellites": "Satellites"
+        }
+      },
+      "satellite_performance_trust": {
+        "title": "Verify the satellite certificates",
+        "description": "Compare each SHA-256 fingerprint with an independently verified value. Retrieval alone does not prove a satellite’s identity. If two fingerprints are shown, the saved one is first.\n\n{satellites}",
+        "data": {
+          "trust_tls_fingerprint": "Trust all shown HTTPS fingerprints"
+        }
+      },
+      "satellite_performance_manual": {
+        "title": "Select a satellite",
+        "description": "Choose a satellite to enable or disable its CPU and memory sensors.",
+        "data": {
+          "performance_satellite": "Satellite"
+        }
+      },
+      "satellite_performance_pin": {
+        "title": "HTTPS certificate for {satellite} ({host})",
+        "description": "Enter the independently verified SHA-256 HTTPS fingerprint for this satellite, not the main Deco or SSH fingerprint.",
+        "data": {
+          "satellite_tls_fingerprint": "Verified HTTPS fingerprint",
+          "remove_satellite_performance": "Disable and remove the saved fingerprint"
+        }
+      },
+      "satellite_performance_unavailable": {
+        "title": "No satellite to configure",
+        "description": "Wait for a satellite with its own LAN address to appear."
+      },
       "wifi_fingerprint": {
         "title": "Trust your main Deco",
         "description": "Home Assistant retrieved the public SSH host key for `{host}` without logging in. SHA-256: `{fingerprint}`. Confirm only if this is your own main Deco and you trust the network. If you have already verified its fingerprint, compare it with the value shown here.",
@@ -328,6 +389,7 @@
           "clients": "Clients and device names",
           "wifi": "Wi-Fi",
           "topology": "Mesh topology",
+          "satellite_performance": "Satellite performance (experimental)",
           "logs": "Logs"
         }
       },
@@ -371,12 +433,12 @@
       },
       "clients": {
         "data_description": {
-          "experimental_dhcp_reservations": "Adding a DHCP reservation may briefly interrupt Wi-Fi."
+          "experimental_dhcp_reservations": "Adding or removing a DHCP reservation may briefly interrupt Wi-Fi."
         },
         "title": "Clients and device names",
         "description": "Enabling new client trackers only affects trackers created from now on.\n\n[Read more in the wiki]({wiki_url})",
         "data": {
-          "experimental_dhcp_reservations": "Allow creating DHCP reservations (experimental)",
+          "experimental_dhcp_reservations": "Allow DHCP reservation changes (experimental)",
           "enable_new_client_trackers": "Enable trackers for new clients",
           "link_client_devices": "Link client trackers to devices by MAC address",
           "experimental_client_block_controls": "Show experimental client blocking controls",
@@ -504,6 +566,7 @@
       "tls_pin_mismatch": "The Deco certificate does not match the saved fingerprint. Verify it before changing the pin.",
       "tls_enrollment_conflict": "Choose either to retrieve a fingerprint or remove the saved fingerprint.",
       "tls_pin_redirect": "The endpoint redirected. Use the final HTTPS address.",
+      "satellite_performance_selection": "Select one to eight listed satellites.",
       "tls_pin_handshake": "TLS negotiation failed. Check the HTTPS address and port.",
       "invalid_auth": "[%key:common::config_flow::error::invalid_auth%]",
       "invalid_host": "[%key:common::config_flow::error::invalid_host%]",

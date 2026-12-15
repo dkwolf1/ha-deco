@@ -23,6 +23,12 @@
       "mesh_health_last_check": {
         "name": "Última verificação da rede mesh"
       },
+      "satellite_cpu_usage": {
+        "name": "Uso da CPU (satélite)"
+      },
+      "satellite_mem_usage": {
+        "name": "Uso da memória (satélite)"
+      },
       "wifi_channel": {
         "name": "Canal Wi-Fi {band}"
       },
@@ -80,6 +86,20 @@
     }
   },
   "services": {
+    "remove_dhcp_reservation": {
+      "name": "Remover reserva DHCP (experimental)",
+      "description": "Requer um Deco no modo roteador que forneça DHCP. A remoção pode interromper brevemente o Wi-Fi.",
+      "fields": {
+        "entity_id": {
+          "name": "Rastreador do cliente",
+          "description": "Selecione o cliente cuja reserva deseja remover."
+        },
+        "confirm": {
+          "name": "Confirmar remoção",
+          "description": "Quero remover esta reserva."
+        }
+      }
+    },
     "reserve_current_ip": {
       "name": "Reservar o IP atual do cliente (experimental)",
       "description": "Requer um Deco em modo roteador que forneça DHCP. As reservas existentes não são substituídas. Adicionar uma reserva DHCP pode interromper brevemente o Wi-Fi.",
@@ -111,19 +131,19 @@
       "message": "A tabela de reservas do Deco está cheia."
     },
     "reservation_mode_unknown": {
-      "message": "Não foi possível confirmar o modo roteador. Nenhuma reserva foi enviada."
+      "message": "Não foi possível verificar o modo roteador. Nenhuma alteração foi enviada."
     },
     "reservation_unsupported": {
-      "message": "Este firmware do Deco não permite criar reservas."
+      "message": "Este firmware Deco não oferece suporte a alterações nas reservas DHCP."
     },
     "reservation_not_verified": {
-      "message": "O Deco não confirmou a reserva. Verifique o aplicativo Deco antes de tentar novamente."
+      "message": "O Deco não confirmou a alteração. Verifique o aplicativo Deco antes de tentar novamente."
     },
     "reservation_writes_disabled": {
-      "message": "Ative primeiro a criação experimental de reservas DHCP nas opções do Deco."
+      "message": "Ative primeiro as alterações experimentais nas reservas DHCP nas opções do Deco."
     },
     "reservation_access_point": {
-      "message": "O Deco está no modo ponto de acesso e não atribui endereços IP. Crie a reserva no roteador principal."
+      "message": "O Deco está em modo ponto de acesso. Gerencie as reservas DHCP no roteador principal."
     },
     "reboot_press_again": {
       "message": "Nenhuma reinicialização foi enviada. Pressione o mesmo botão novamente em até {seconds} segundos para reiniciar {count} nó(s) Deco on-line. A rede pode cair brevemente."
@@ -272,6 +292,47 @@
   },
   "options": {
     "step": {
+      "satellite_performance": {
+        "title": "Desempenho dos satélites (experimental)",
+        "menu_options": {
+          "satellite_performance_fetch": "Obter impressões digitais HTTPS",
+          "satellite_performance_manual": "Inserir manualmente ou desativar",
+          "back_to_settings": "Voltar às configurações"
+        }
+      },
+      "satellite_performance_fetch": {
+        "title": "Obter certificados dos satélites",
+        "description": "Selecione até oito satélites. O Home Assistant obtém os certificados sem fazer login.",
+        "data": {
+          "performance_satellites": "Satélites"
+        }
+      },
+      "satellite_performance_trust": {
+        "title": "Verificar certificados dos satélites",
+        "description": "Compare cada impressão digital SHA-256 com um valor verificado de forma independente. Obter o certificado não comprova a identidade. Se duas forem exibidas, a primeira é a que está salva.\n\n{satellites}",
+        "data": {
+          "trust_tls_fingerprint": "Confiar nas impressões digitais exibidas"
+        }
+      },
+      "satellite_performance_manual": {
+        "title": "Selecionar um satélite",
+        "description": "Selecione um satélite para ativar ou desativar seus sensores.",
+        "data": {
+          "performance_satellite": "Satélite"
+        }
+      },
+      "satellite_performance_pin": {
+        "title": "Certificado HTTPS de {satellite} ({host})",
+        "description": "Informe a impressão digital SHA-256 HTTPS verificada deste satélite, não a do Deco principal ou de SSH.",
+        "data": {
+          "satellite_tls_fingerprint": "Impressão digital HTTPS verificada",
+          "remove_satellite_performance": "Desativar e remover a impressão digital salva"
+        }
+      },
+      "satellite_performance_unavailable": {
+        "title": "Nenhum satélite para configurar",
+        "description": "Aguarde um satélite com endereço LAN próprio aparecer."
+      },
       "wifi_fingerprint": {
         "title": "Confiar no Deco principal",
         "description": "O Home Assistant obteve a chave SSH pública de `{host}` sem fazer login. SHA-256: `{fingerprint}`. Confirme apenas em uma rede confiável e compare com uma impressão digital verificada, se tiver uma.",
@@ -294,6 +355,7 @@
           "clients": "Clientes e nomes",
           "wifi": "Wi-Fi",
           "topology": "Topologia da rede mesh",
+          "satellite_performance": "Desempenho dos satélites (experimental)",
           "logs": "Logs"
         }
       },
@@ -337,12 +399,12 @@
       },
       "clients": {
         "data_description": {
-          "experimental_dhcp_reservations": "Adicionar uma reserva DHCP pode interromper brevemente o Wi-Fi."
+          "experimental_dhcp_reservations": "Adicionar ou remover uma reserva pode interromper brevemente o Wi-Fi."
         },
         "title": "Clientes e nomes",
         "description": "Isso se aplica apenas aos novos rastreadores de clientes.\n\n[Mais informações na wiki]({wiki_url})",
         "data": {
-          "experimental_dhcp_reservations": "Permitir a criação de reservas DHCP (experimental)",
+          "experimental_dhcp_reservations": "Permitir alterações nas reservas DHCP (experimental)",
           "enable_new_client_trackers": "Enable trackers for new clients",
           "link_client_devices": "Link client trackers to devices by MAC address",
           "experimental_client_block_controls": "Mostrar controles experimentais de bloqueio de clientes",
@@ -467,6 +529,7 @@
       "tls_pin_mismatch": "O certificado Deco não corresponde à impressão digital. Verifique-o antes de alterá-la.",
       "tls_enrollment_conflict": "Escolha obter uma impressão digital ou remover a que está salva.",
       "tls_pin_redirect": "O servidor redirecionou a solicitação. Use o endereço HTTPS final.",
+      "satellite_performance_selection": "Selecione entre um e oito satélites.",
       "tls_pin_handshake": "A negociação TLS falhou. Verifique o endereço e a porta HTTPS.",
       "invalid_auth": "Autenticação inválida",
       "timeout_connect": "Tempo limite estabelecendo conexão",

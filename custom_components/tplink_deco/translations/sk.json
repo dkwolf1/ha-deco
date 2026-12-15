@@ -23,6 +23,12 @@
       "mesh_health_last_check": {
         "name": "Posledná kontrola siete mesh"
       },
+      "satellite_cpu_usage": {
+        "name": "Využitie procesora (satelit)"
+      },
+      "satellite_mem_usage": {
+        "name": "Využitie pamäte (satelit)"
+      },
       "wifi_channel": {
         "name": "Kanál Wi-Fi {band}"
       },
@@ -80,6 +86,20 @@
     }
   },
   "services": {
+    "remove_dhcp_reservation": {
+      "name": "Odstrániť rezerváciu DHCP (experimentálne)",
+      "description": "Vyžaduje Deco v režime smerovača, ktorý poskytuje DHCP. Odstránenie môže krátko prerušiť Wi-Fi.",
+      "fields": {
+        "entity_id": {
+          "name": "Sledovač klienta",
+          "description": "Vyberte klienta, ktorého rezerváciu chcete odstrániť."
+        },
+        "confirm": {
+          "name": "Potvrdiť odstránenie",
+          "description": "Chcem odstrániť túto rezerváciu."
+        }
+      }
+    },
     "reserve_current_ip": {
       "name": "Rezervovať aktuálnu IP adresu klienta (experimentálne)",
       "description": "Vyžaduje Deco v režime smerovača, ktoré poskytuje DHCP. Existujúce rezervácie sa nenahrádzajú. Pridanie rezervácie DHCP môže na krátky čas prerušiť Wi-Fi.",
@@ -111,19 +131,19 @@
       "message": "Tabuľka rezervácií Deco je plná."
     },
     "reservation_mode_unknown": {
-      "message": "Režim smerovača sa nepodarilo overiť. Žiadna rezervácia sa neodoslala."
+      "message": "Nepodarilo sa overiť režim smerovača. Žiadna zmena nebola odoslaná."
     },
     "reservation_unsupported": {
-      "message": "Tento firmvér Deco nepodporuje vytváranie rezervácií."
+      "message": "Tento firmvér Deco nepodporuje zmeny rezervácií DHCP."
     },
     "reservation_not_verified": {
-      "message": "Deco nepotvrdilo rezerváciu. Pred ďalším pokusom skontrolujte aplikáciu Deco."
+      "message": "Deco zmenu nepotvrdilo. Pred ďalším pokusom skontrolujte aplikáciu Deco."
     },
     "reservation_writes_disabled": {
-      "message": "Najprv povoľte experimentálne vytváranie rezervácií DHCP v nastaveniach Deco."
+      "message": "Najprv povoľte experimentálne zmeny rezervácií DHCP v nastaveniach Deco."
     },
     "reservation_access_point": {
-      "message": "Deco je v režime prístupového bodu a neprideľuje IP adresy. Vytvorte rezerváciu na hlavnom smerovači."
+      "message": "Deco je v režime prístupového bodu. Rezervácie DHCP spravujte na hlavnom smerovači."
     },
     "reboot_press_again": {
       "message": "Reštart sa ešte neodoslal. Do {seconds} sekúnd stlačte rovnaké tlačidlo znova, aby ste reštartovali {count} online uzlov Deco. Sieť môže krátko vypadnúť."
@@ -276,6 +296,47 @@
   },
   "options": {
     "step": {
+      "satellite_performance": {
+        "title": "Výkon satelitov (experimentálne)",
+        "menu_options": {
+          "satellite_performance_fetch": "Získať odtlačky HTTPS",
+          "satellite_performance_manual": "Zadať ručne alebo vypnúť",
+          "back_to_settings": "Späť na nastavenia"
+        }
+      },
+      "satellite_performance_fetch": {
+        "title": "Získať certifikáty satelitov",
+        "description": "Vyberte najviac osem satelitov. Home Assistant získa certifikáty bez prihlásenia.",
+        "data": {
+          "performance_satellites": "Satelity"
+        }
+      },
+      "satellite_performance_trust": {
+        "title": "Overiť certifikáty satelitov",
+        "description": "Každý odtlačok SHA-256 porovnajte s nezávisle overenou hodnotou. Získanie certifikátu nepotvrdzuje identitu. Ak sú uvedené dva odtlačky, uložený je prvý.\n\n{satellites}",
+        "data": {
+          "trust_tls_fingerprint": "Dôverovať zobrazeným odtlačkom HTTPS"
+        }
+      },
+      "satellite_performance_manual": {
+        "title": "Vyberte satelit",
+        "description": "Vyberte satelit, ktorého senzory chcete zapnúť alebo vypnúť.",
+        "data": {
+          "performance_satellite": "Satelit"
+        }
+      },
+      "satellite_performance_pin": {
+        "title": "Certifikát HTTPS pre {satellite} ({host})",
+        "description": "Zadajte overený odtlačok SHA-256 certifikátu HTTPS tohto satelitu, nie odtlačok hlavného Deco ani SSH.",
+        "data": {
+          "satellite_tls_fingerprint": "Overený odtlačok HTTPS",
+          "remove_satellite_performance": "Vypnúť a odstrániť uložený odtlačok"
+        }
+      },
+      "satellite_performance_unavailable": {
+        "title": "Žiadny satelit na konfiguráciu",
+        "description": "Počkajte, kým sa zobrazí satelit s vlastnou adresou LAN."
+      },
       "wifi_fingerprint": {
         "title": "Dôverovať hlavnému zariadeniu Deco",
         "description": "Home Assistant načítal verejný kľúč SSH zariadenia `{host}` bez prihlásenia. SHA-256: `{fingerprint}`. Potvrďte ho iba v dôveryhodnej sieti a porovnajte ho s overeným odtlačkom, ak ho máte.",
@@ -298,6 +359,7 @@
           "clients": "Klienti a názvy",
           "wifi": "Wi-Fi",
           "topology": "Topológia siete mesh",
+          "satellite_performance": "Výkon satelitov (experimentálne)",
           "logs": "Denníky"
         }
       },
@@ -341,12 +403,12 @@
       },
       "clients": {
         "data_description": {
-          "experimental_dhcp_reservations": "Pridanie rezervácie DHCP môže na krátky čas prerušiť Wi-Fi."
+          "experimental_dhcp_reservations": "Pridanie alebo odstránenie rezervácie môže krátko prerušiť Wi-Fi."
         },
         "title": "Klienti a názvy",
         "description": "Toto nastavenie platí len pre nové sledovače klientov.\n\n[Viac vo wiki]({wiki_url})",
         "data": {
-          "experimental_dhcp_reservations": "Povoliť vytváranie rezervácií DHCP (experimentálne)",
+          "experimental_dhcp_reservations": "Povoliť zmeny rezervácií DHCP (experimentálne)",
           "enable_new_client_trackers": "Enable trackers for new clients",
           "link_client_devices": "Prepojte sledovacie nástroje klientov so zariadeniami pomocou MAC adresy",
           "experimental_client_block_controls": "Zobraziť experimentálne ovládanie blokovania klientov",
@@ -474,6 +536,7 @@
       "tls_pin_mismatch": "Certifikát Deco sa nezhoduje s odtlačkom. Pred zmenou ho overte.",
       "tls_enrollment_conflict": "Vyberte buď získanie odtlačku, alebo odstránenie uloženého odtlačku.",
       "tls_pin_redirect": "Server požiadavku presmeroval. Použite konečnú adresu HTTPS.",
+      "satellite_performance_selection": "Vyberte jeden až osem satelitov.",
       "tls_pin_handshake": "Vyjednávanie TLS zlyhalo. Skontrolujte adresu a port HTTPS.",
       "invalid_auth": "Neplatné overenie",
       "invalid_host": "Nedá sa pripojiť k hostiteľovi.",
