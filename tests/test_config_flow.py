@@ -303,9 +303,14 @@ async def test_wiki_links_are_supplied_as_description_placeholders(kind):
             "connection_https",
             "connection_manual",
             "polling",
+            "client_settings",
             "clients",
+            "naming",
             "wifi",
             "wifi_details",
+            "led_setup_required",
+            "mesh",
+            "updates_and_logs",
             "logs",
             "log_details",
         )
@@ -762,12 +767,11 @@ async def test_settings_menu_back_and_save_keep_unrelated_entry_values():
     result = await flow.async_step_init()
     assert list(result["menu_options"]) == [
         "connection",
-        "polling",
-        "clients",
         "wifi",
-        "topology",
-        "satellite_performance",
-        "logs",
+        "led",
+        "client_settings",
+        "mesh",
+        "updates_and_logs",
     ]
     await flow.async_step_logs({CONF_SYSLOG_ENABLED: True})
     result = await flow.async_step_log_details({CONF_SYSLOG_HOST: "192.0.2.20"})
@@ -783,6 +787,70 @@ async def test_settings_menu_back_and_save_keep_unrelated_entry_values():
     saved = flow.hass.config_entries.async_update_entry.call_args.kwargs["data"]
     assert saved[CONF_SYSLOG_HOST] == "192.0.2.10"
     assert saved[CONF_TLS_FINGERPRINT] == "ab" * 32
+    assert saved[CONF_ENABLE_NEW_CLIENT_TRACKERS] is True
+
+
+@pytest.mark.asyncio
+async def test_led_settings_use_existing_wifi_enrollment_without_changing_it():
+    flow, entry = _flow("options")
+    toggle = config_flow.CONF_EXPERIMENTAL_LED_STATUS
+    wifi = config_flow.CONF_EXPERIMENTAL_WIFI_OPTIMIZATION
+    email = config_flow.CONF_WIFI_OPTIMIZATION_EMAIL
+    fingerprint = config_flow.CONF_WIFI_OPTIMIZATION_FINGERPRINT
+    await flow.async_step_init()
+    setup = await flow.async_step_led({toggle: True})
+    assert setup["step_id"] == "led_setup_required"
+    assert setup["menu_options"] == ["wifi", "back_to_settings"]
+    flow.hass.config_entries.async_update_entry.assert_not_called()
+
+    entry.data.update({wifi: True, email: "owner@example.test", fingerprint: "ab" * 32})
+    await flow.async_step_init()
+    led = await flow.async_step_led()
+    assert led["step_id"] == "led"
+    assert led["description_placeholders"]["wiki_url"].endswith("#deco-leds")
+    assert led["data_schema"]({}) == {toggle: False}
+    assert toggle not in (await flow.async_step_wifi())["data_schema"]({})
+    await flow.async_step_led({toggle: True})
+    await flow.async_step_save_settings()
+    saved = flow.hass.config_entries.async_update_entry.call_args.kwargs["data"]
+    assert saved == entry.data | {toggle: True}
+
+
+@pytest.mark.asyncio
+async def test_led_can_be_disabled_after_wifi_setup_is_turned_off():
+    flow, entry = _flow("options")
+    toggle = config_flow.CONF_EXPERIMENTAL_LED_STATUS
+    entry.data[toggle] = True
+    await flow.async_step_init()
+    result = await flow.async_step_led({toggle: False})
+    assert result["step_id"] == "review"
+    await flow.async_step_save_settings()
+    saved = flow.hass.config_entries.async_update_entry.call_args.kwargs["data"]
+    assert saved == entry.data | {toggle: False}
+
+
+@pytest.mark.asyncio
+async def test_client_settings_and_naming_save_independently():
+    flow, entry = _flow("options")
+    prefix = config_flow.CONF_CLIENT_PREFIX
+    entry.data[prefix] = "Existing"
+    await flow.async_step_init()
+    menu = await flow.async_step_client_settings()
+    assert menu["menu_options"] == ["clients", "naming", "back_to_settings"]
+    await flow.async_step_clients({CONF_ENABLE_NEW_CLIENT_TRACKERS: True})
+    await flow.async_step_save_settings()
+    saved = flow.hass.config_entries.async_update_entry.call_args.kwargs["data"]
+    assert saved[prefix] == "Existing"
+    entry.data = saved
+    await flow.async_step_init()
+    assert prefix not in (await flow.async_step_clients())["data_schema"]({})
+    assert set((await flow.async_step_naming())["data_schema"]({})) <= set(
+        config_flow.CLIENT_NAMES
+    )
+    await flow.async_step_naming({})
+    await flow.async_step_save_settings()
+    saved = flow.hass.config_entries.async_update_entry.call_args.kwargs["data"]
+    assert saved[prefix] == ""
     assert saved[CONF_ENABLE_NEW_CLIENT_TRACKERS] is True
 
 

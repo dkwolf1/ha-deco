@@ -34,6 +34,7 @@ from .const import CONF_ENABLE_NEW_CLIENT_TRACKERS
 from .const import CONF_EXPERIMENTAL_CLIENT_BLOCK_CONTROLS
 from .const import CONF_EXPERIMENTAL_CLIENT_RENAME_CONTROLS
 from .const import CONF_EXPERIMENTAL_DHCP_RESERVATIONS
+from .const import CONF_EXPERIMENTAL_LED_STATUS
 from .const import CONF_EXPERIMENTAL_WIFI_OPTIMIZATION
 from .const import CONF_EXPOSE_WIFI_SSIDS
 from .const import CONF_LINK_CLIENT_DEVICES
@@ -133,9 +134,12 @@ CLIENT_FIELDS = (
     CONF_EXPERIMENTAL_CLIENT_BLOCK_CONTROLS,
     CONF_EXPERIMENTAL_CLIENT_RENAME_CONTROLS,
     CONF_EXPERIMENTAL_DHCP_RESERVATIONS,
-    *CLIENT_NAMES,
 )
-WIFI_FIELDS = (CONF_EXPOSE_WIFI_SSIDS, CONF_EXPERIMENTAL_WIFI_OPTIMIZATION)
+WIFI_FIELDS = (
+    CONF_EXPOSE_WIFI_SSIDS,
+    CONF_EXPERIMENTAL_WIFI_OPTIMIZATION,
+)
+LED_FIELDS = (CONF_EXPERIMENTAL_LED_STATUS,)
 WIFI_DETAILS = (
     CONF_WIFI_OPTIMIZATION_EMAIL,
     CONF_ALLOW_WIFI_AUTOMATIONS,
@@ -162,9 +166,15 @@ WIKI_HELP_PAGES = {
     "setup_polling_advanced": POLLING_WIKI,
     "reauth_confirm": "Configuration#username-and-password",
     "polling": POLLING_WIKI,
+    "updates_and_logs": POLLING_WIKI,
+    "client_settings": "Configuration#device-and-entity-settings",
     "clients": "Configuration#device-and-entity-settings",
+    "naming": "Configuration#name-prefixes-and-postfixes",
     "wifi": "Configuration#experimental-wi-fi-optimization",
     "wifi_details": "Configuration#wifi-scan-and-optimization-automations",
+    "led": "Configuration#deco-leds",
+    "led_setup_required": "Configuration#deco-leds",
+    "mesh": "Configuration#mesh-topology",
     "logs": "Syslog",
     "log_details": "Syslog#configure-the-entry",
 }
@@ -426,6 +436,10 @@ def _get_schema(data: dict[str, Any], *, wifi_options: bool = False):
                     default=data.get(CONF_EXPERIMENTAL_WIFI_OPTIMIZATION, False),
                 ): bool,
                 vol.Optional(
+                    CONF_EXPERIMENTAL_LED_STATUS,
+                    default=data.get(CONF_EXPERIMENTAL_LED_STATUS, False),
+                ): bool,
+                vol.Optional(
                     CONF_WIFI_OPTIMIZATION_EMAIL,
                     description={
                         "suggested_value": data.get(CONF_WIFI_OPTIMIZATION_EMAIL, "")
@@ -462,6 +476,16 @@ def _validate_wifi_optimization(data):
     if not re.fullmatch(r"[^@\s]+@[^@\s]+", data.get(CONF_WIFI_OPTIMIZATION_EMAIL, "")):
         return {CONF_WIFI_OPTIMIZATION_EMAIL: "wifi_optimization_email_required"}
     return {}
+
+
+def _led_setup_ready(data) -> bool:
+    return bool(
+        data.get(CONF_EXPERIMENTAL_WIFI_OPTIMIZATION)
+        and not _validate_wifi_optimization(data)
+        and re.fullmatch(
+            r"[0-9a-fA-F]{64}", data.get(CONF_WIFI_OPTIMIZATION_FINGERPRINT) or ""
+        )
+    )
 
 
 def _wifi_host(data) -> str | None:
@@ -1245,6 +1269,7 @@ class TplinkDecoOptionsFlowHandler(
         protected = {
             *CONNECTION_SETTINGS,
             *WIFI_FIELDS,
+            *LED_FIELDS,
             CONF_WIFI_OPTIMIZATION_FINGERPRINT,
             CONF_MANUAL_UPLINKS,
             CONF_SATELLITE_PERFORMANCE,
@@ -1257,6 +1282,8 @@ class TplinkDecoOptionsFlowHandler(
             key in fields and current.get(key) != self._original_data.get(key)
             for key in (CONF_MANUAL_UPLINKS, CONF_SATELLITE_PERFORMANCE)
         ):
+            return await self.async_step_init()
+        if updates.get(CONF_EXPERIMENTAL_LED_STATUS) and not _led_setup_ready(current):
             return await self.async_step_init()
         self._pending_section = None
         data = {
@@ -1289,14 +1316,29 @@ class TplinkDecoOptionsFlowHandler(
             step_id="init",
             menu_options=[
                 "connection",
-                "polling",
-                "clients",
                 "wifi",
-                "topology",
-                "satellite_performance",
-                "logs",
+                "led",
+                "client_settings",
+                "mesh",
+                "updates_and_logs",
             ],
         )
+
+    def _show_settings_menu(self, step, *choices):
+        return self.async_show_menu(
+            step_id=step,
+            menu_options=[*choices, "back_to_settings"],
+            description_placeholders=_wiki_placeholders(step),
+        )
+
+    async def async_step_client_settings(self, user_input=None):
+        return self._show_settings_menu("client_settings", "clients", "naming")
+
+    async def async_step_mesh(self, user_input=None):
+        return self._show_settings_menu("mesh", "topology", "satellite_performance")
+
+    async def async_step_updates_and_logs(self, user_input=None):
+        return self._show_settings_menu("updates_and_logs", "polling", "logs")
 
     def _topology_view(self):
         entry_data = self.hass.data.get(DOMAIN, {}).get(self.config_entry.entry_id, {})
@@ -1569,11 +1611,29 @@ class TplinkDecoOptionsFlowHandler(
 
     async def async_step_clients(self, user_input=None):
         if user_input is not None:
-            for key in CLIENT_NAMES:
-                user_input.setdefault(key, "")
             self.data.update(_submitted_fields(user_input, CLIENT_FIELDS))
             return await self._async_review_options(CLIENT_FIELDS)
         return self._show_section("clients", CLIENT_FIELDS)
+
+    async def async_step_naming(self, user_input=None):
+        if user_input is not None:
+            self.data.update({key: user_input.get(key, "") for key in CLIENT_NAMES})
+            return await self._async_review_options(CLIENT_NAMES)
+        return self._show_section("naming", CLIENT_NAMES)
+
+    async def async_step_led(self, user_input=None):
+        if not _led_setup_ready(self._original_data) and (
+            not self._original_data.get(CONF_EXPERIMENTAL_LED_STATUS)
+            or (user_input and user_input.get(CONF_EXPERIMENTAL_LED_STATUS))
+        ):
+            return await self.async_step_led_setup_required()
+        if user_input is not None:
+            self.data.update(_submitted_fields(user_input, LED_FIELDS))
+            return await self._async_review_options(LED_FIELDS)
+        return self._show_section("led", LED_FIELDS)
+
+    async def async_step_led_setup_required(self, user_input=None):
+        return self._show_settings_menu("led_setup_required", "wifi")
 
     async def async_step_wifi(self, user_input=None):
         if user_input is not None:

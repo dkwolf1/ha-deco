@@ -9,6 +9,15 @@
       }
     },
     "sensor": {
+      "led_mode": {
+        "name": "LED mode",
+        "state": {
+          "always_on": "Always on",
+          "always_off": "Always off",
+          "scheduled_off": "Scheduled off",
+          "follows_main": "Follows main Deco"
+        }
+      },
       "operating_mode": {
         "name": "Operating mode",
         "state": {
@@ -96,6 +105,39 @@
     }
   },
   "services": {
+    "set_deco_led": {
+      "name": "Turn satellite LED on or off (experimental)",
+      "description": "Change one satellite that already has an individual LED profile. The main Deco and followers are not eligible.",
+      "fields": {
+        "device_id": {
+          "name": "Satellite Deco"
+        },
+        "mode": {
+          "name": "LED mode"
+        },
+        "confirm": {
+          "name": "Confirm this single-satellite change"
+        }
+      }
+    },
+    "set_deco_led_schedule": {
+      "name": "Set satellite LED schedule (experimental)",
+      "description": "Change one satellite that already has an individual LED profile. The main Deco and followers are not eligible.",
+      "fields": {
+        "device_id": {
+          "name": "Satellite Deco"
+        },
+        "off_from": {
+          "name": "Off from"
+        },
+        "off_until": {
+          "name": "Off until"
+        },
+        "confirm": {
+          "name": "Confirm this single-satellite change"
+        }
+      }
+    },
     "remove_dhcp_reservation": {
       "name": "Remove DHCP reservation (experimental)",
       "description": "Requires a Deco in router mode that serves DHCP. Removing a reservation can briefly interrupt Wi-Fi.",
@@ -385,12 +427,63 @@
         "title": "Deco settings",
         "menu_options": {
           "connection": "Connection and security",
-          "polling": "Polling and presence",
-          "clients": "Clients and device names",
-          "wifi": "Wi-Fi",
+          "wifi": "Wi-Fi and optimization",
+          "led": "LED control",
+          "client_settings": "Clients and DHCP",
+          "mesh": "Mesh and satellites",
+          "updates_and_logs": "Updates and logs"
+        }
+      },
+      "client_settings": {
+        "title": "Clients and DHCP",
+        "description": "Choose a client setting or edit device names.\n\n[More information in the Wiki]({wiki_url})",
+        "menu_options": {
+          "clients": "Clients and DHCP",
+          "naming": "Device naming",
+          "back_to_settings": "Back to settings"
+        }
+      },
+      "naming": {
+        "title": "Device naming",
+        "description": "Choose a client setting or edit device names.\n\n[More information in the Wiki]({wiki_url})",
+        "data": {
+          "client_prefix": "Client name prefix",
+          "client_postfix": "Client name postfix",
+          "deco_prefix": "Deco name prefix",
+          "deco_postfix": "Deco name postfix"
+        }
+      },
+      "mesh": {
+        "title": "Mesh and satellites",
+        "description": "Configure Ethernet uplinks or enable per-satellite CPU and memory sensors.\n\n[More information in the Wiki]({wiki_url})",
+        "menu_options": {
           "topology": "Mesh topology",
           "satellite_performance": "Satellite performance (experimental)",
-          "logs": "Logs"
+          "back_to_settings": "Back to settings"
+        }
+      },
+      "updates_and_logs": {
+        "title": "Updates and logs",
+        "description": "Choose polling and presence settings or configure syslog forwarding.\n\n[More information in the Wiki]({wiki_url})",
+        "menu_options": {
+          "polling": "Polling and presence",
+          "logs": "Syslog",
+          "back_to_settings": "Back to settings"
+        }
+      },
+      "led": {
+        "title": "LED control",
+        "description": "Show the configured LED mode and enable individual control where supported.\n\n[More information in the Wiki]({wiki_url})",
+        "data": {
+          "experimental_led_status": "Show experimental LED status"
+        }
+      },
+      "led_setup_required": {
+        "title": "LED control",
+        "description": "First enable Wi-Fi optimization, configure the TP-Link owner account and confirm the SSH fingerprint. No scan is needed.\n\n[More information in the Wiki]({wiki_url})",
+        "menu_options": {
+          "wifi": "Configure Wi-Fi optimization",
+          "back_to_settings": "Back to settings"
         }
       },
       "connection": {
@@ -435,22 +528,18 @@
         "data_description": {
           "experimental_dhcp_reservations": "Adding or removing a DHCP reservation may briefly interrupt Wi-Fi."
         },
-        "title": "Clients and device names",
+        "title": "Clients and DHCP",
         "description": "Enabling new client trackers only affects trackers created from now on.\n\n[Read more in the wiki]({wiki_url})",
         "data": {
           "experimental_dhcp_reservations": "Allow DHCP reservation changes (experimental)",
           "enable_new_client_trackers": "Enable trackers for new clients",
           "link_client_devices": "Link client trackers to devices by MAC address",
           "experimental_client_block_controls": "Show experimental client blocking controls",
-          "experimental_client_rename_controls": "Show experimental client renaming controls",
-          "client_prefix": "Client name prefix",
-          "client_postfix": "Client name postfix",
-          "deco_prefix": "Deco name prefix",
-          "deco_postfix": "Deco name postfix"
+          "experimental_client_rename_controls": "Show experimental client renaming controls"
         }
       },
       "wifi": {
-        "title": "Wi-Fi",
+        "title": "Wi-Fi and optimization",
         "description": "Wi-Fi names are read-only. Experimental controls use a separate SSH fingerprint, not the HTTPS certificate.\n\n[Read more in the wiki]({wiki_url})",
         "data": {
           "expose_wifi_ssids": "Show WiFi network names on the WiFi status sensors",
@@ -585,6 +674,12 @@
     }
   },
   "selector": {
+    "led_write_mode": {
+      "options": {
+        "always_on": "Always on",
+        "always_off": "Always off"
+      }
+    },
     "tls_mode": {
       "options": {
         "standard": "Standard certificate verification",

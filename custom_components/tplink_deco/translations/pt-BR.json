@@ -9,6 +9,15 @@
       }
     },
     "sensor": {
+      "led_mode": {
+        "name": "Modo do LED",
+        "state": {
+          "always_on": "Sempre ligado",
+          "always_off": "Sempre desligado",
+          "scheduled_off": "Desligado por horário",
+          "follows_main": "Segue o Deco principal"
+        }
+      },
       "operating_mode": {
         "name": "Modo de operação",
         "state": {
@@ -86,6 +95,39 @@
     }
   },
   "services": {
+    "set_deco_led": {
+      "name": "Ligar ou desligar o LED de um satélite (experimental)",
+      "description": "Altera um satélite que já tem perfil individual de LED. O Deco principal e os que o seguem não podem ser selecionados.",
+      "fields": {
+        "device_id": {
+          "name": "Satélite Deco"
+        },
+        "mode": {
+          "name": "Modo do LED"
+        },
+        "confirm": {
+          "name": "Confirmar a alteração deste satélite"
+        }
+      }
+    },
+    "set_deco_led_schedule": {
+      "name": "Definir programação do LED de um satélite (experimental)",
+      "description": "Altera um satélite que já tem perfil individual de LED. O Deco principal e os que o seguem não podem ser selecionados.",
+      "fields": {
+        "device_id": {
+          "name": "Satélite Deco"
+        },
+        "off_from": {
+          "name": "Desligado a partir das"
+        },
+        "off_until": {
+          "name": "Desligado até"
+        },
+        "confirm": {
+          "name": "Confirmar a alteração deste satélite"
+        }
+      }
+    },
     "remove_dhcp_reservation": {
       "name": "Remover reserva DHCP (experimental)",
       "description": "Requer um Deco no modo roteador que forneça DHCP. A remoção pode interromper brevemente o Wi-Fi.",
@@ -351,12 +393,63 @@
         "title": "Configurações Deco",
         "menu_options": {
           "connection": "Conexão e segurança",
-          "polling": "Atualização e presença",
-          "clients": "Clientes e nomes",
-          "wifi": "Wi-Fi",
+          "wifi": "Wi-Fi e otimização",
+          "led": "Controle dos LEDs",
+          "client_settings": "Clientes e DHCP",
+          "mesh": "Mesh e satélites",
+          "updates_and_logs": "Atualizações e logs"
+        }
+      },
+      "client_settings": {
+        "title": "Clientes e DHCP",
+        "description": "Escolha as configurações de clientes ou edite os nomes dos dispositivos.\n\n[Saiba mais na wiki]({wiki_url})",
+        "menu_options": {
+          "clients": "Clientes e DHCP",
+          "naming": "Nomes dos dispositivos",
+          "back_to_settings": "Voltar às configurações"
+        }
+      },
+      "naming": {
+        "title": "Nomes dos dispositivos",
+        "description": "Escolha as configurações de clientes ou edite os nomes dos dispositivos.\n\n[Saiba mais na wiki]({wiki_url})",
+        "data": {
+          "client_prefix": "Client name prefix",
+          "client_postfix": "Client name postfix",
+          "deco_prefix": "Deco name prefix",
+          "deco_postfix": "Deco name postfix"
+        }
+      },
+      "mesh": {
+        "title": "Mesh e satélites",
+        "description": "Configure as conexões Ethernet ou habilite os sensores de CPU e memória dos satélites.\n\n[Saiba mais na wiki]({wiki_url})",
+        "menu_options": {
           "topology": "Topologia da rede mesh",
           "satellite_performance": "Desempenho dos satélites (experimental)",
-          "logs": "Logs"
+          "back_to_settings": "Voltar às configurações"
+        }
+      },
+      "updates_and_logs": {
+        "title": "Atualizações e logs",
+        "description": "Ajuste os intervalos e a presença ou configure o envio por syslog.\n\n[Saiba mais na wiki]({wiki_url})",
+        "menu_options": {
+          "polling": "Atualização e presença",
+          "logs": "Syslog",
+          "back_to_settings": "Voltar às configurações"
+        }
+      },
+      "led": {
+        "title": "Controle dos LEDs",
+        "description": "Mostre o modo de LED configurado e controle individualmente os satélites compatíveis.\n\n[Saiba mais na wiki]({wiki_url})",
+        "data": {
+          "experimental_led_status": "Mostrar estado experimental do LED"
+        }
+      },
+      "led_setup_required": {
+        "title": "Controle dos LEDs",
+        "description": "Primeiro, habilite a otimização Wi-Fi, configure a conta proprietária TP-Link e confirme a impressão digital SSH. Não é necessário iniciar uma varredura.\n\n[Saiba mais na wiki]({wiki_url})",
+        "menu_options": {
+          "wifi": "Configurar a otimização Wi-Fi",
+          "back_to_settings": "Voltar às configurações"
         }
       },
       "connection": {
@@ -401,22 +494,18 @@
         "data_description": {
           "experimental_dhcp_reservations": "Adicionar ou remover uma reserva pode interromper brevemente o Wi-Fi."
         },
-        "title": "Clientes e nomes",
+        "title": "Clientes e DHCP",
         "description": "Isso se aplica apenas aos novos rastreadores de clientes.\n\n[Mais informações na wiki]({wiki_url})",
         "data": {
           "experimental_dhcp_reservations": "Permitir alterações nas reservas DHCP (experimental)",
           "enable_new_client_trackers": "Enable trackers for new clients",
           "link_client_devices": "Link client trackers to devices by MAC address",
           "experimental_client_block_controls": "Mostrar controles experimentais de bloqueio de clientes",
-          "experimental_client_rename_controls": "Mostrar controles experimentais para alterar nomes de clientes",
-          "client_prefix": "Client name prefix",
-          "client_postfix": "Client name postfix",
-          "deco_prefix": "Deco name prefix",
-          "deco_postfix": "Deco name postfix"
+          "experimental_client_rename_controls": "Mostrar controles experimentais para alterar nomes de clientes"
         }
       },
       "wifi": {
-        "title": "Wi-Fi",
+        "title": "Wi-Fi e otimização",
         "description": "Os nomes Wi-Fi são somente leitura. Os controles experimentais usam uma impressão digital SSH separada.\n\n[Mais informações na wiki]({wiki_url})",
         "data": {
           "expose_wifi_ssids": "Show WiFi network names on the WiFi status sensors",
@@ -540,6 +629,12 @@
     }
   },
   "selector": {
+    "led_write_mode": {
+      "options": {
+        "always_on": "Sempre ligado",
+        "always_off": "Sempre desligado"
+      }
+    },
     "tls_mode": {
       "options": {
         "standard": "Verificação padrão",

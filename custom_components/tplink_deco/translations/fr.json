@@ -9,6 +9,15 @@
       }
     },
     "sensor": {
+      "led_mode": {
+        "name": "Mode du voyant",
+        "state": {
+          "always_on": "Toujours allumé",
+          "always_off": "Toujours éteint",
+          "scheduled_off": "Extinction programmée",
+          "follows_main": "Suit le Deco principal"
+        }
+      },
       "operating_mode": {
         "name": "Mode de fonctionnement",
         "state": {
@@ -86,6 +95,39 @@
     }
   },
   "services": {
+    "set_deco_led": {
+      "name": "Allumer ou éteindre le voyant d’un satellite (expérimental)",
+      "description": "Modifie un satellite disposant déjà de son propre profil. Le Deco principal et les satellites qui le suivent sont exclus.",
+      "fields": {
+        "device_id": {
+          "name": "Satellite Deco"
+        },
+        "mode": {
+          "name": "Mode du voyant"
+        },
+        "confirm": {
+          "name": "Confirmer la modification de ce satellite"
+        }
+      }
+    },
+    "set_deco_led_schedule": {
+      "name": "Programmer le voyant d’un satellite (expérimental)",
+      "description": "Modifie un satellite disposant déjà de son propre profil. Le Deco principal et les satellites qui le suivent sont exclus.",
+      "fields": {
+        "device_id": {
+          "name": "Satellite Deco"
+        },
+        "off_from": {
+          "name": "Éteint à partir de"
+        },
+        "off_until": {
+          "name": "Éteint jusqu’à"
+        },
+        "confirm": {
+          "name": "Confirmer la modification de ce satellite"
+        }
+      }
+    },
     "remove_dhcp_reservation": {
       "name": "Supprimer une réservation DHCP (expérimental)",
       "description": "Nécessite un Deco en mode routeur qui fournit le DHCP. La suppression peut brièvement interrompre le Wi-Fi.",
@@ -364,12 +406,63 @@
         "title": "Paramètres Deco",
         "menu_options": {
           "connection": "Connexion et sécurité",
-          "polling": "Interrogation et présence",
-          "clients": "Clients et noms",
-          "wifi": "Wi-Fi",
+          "wifi": "Wi-Fi et optimisation",
+          "led": "Contrôle des voyants",
+          "client_settings": "Clients et DHCP",
+          "mesh": "Mesh et satellites",
+          "updates_and_logs": "Mises à jour et journaux"
+        }
+      },
+      "client_settings": {
+        "title": "Clients et DHCP",
+        "description": "Choisissez les paramètres des clients ou modifiez les noms des appareils.\n\n[En savoir plus dans le Wiki]({wiki_url})",
+        "menu_options": {
+          "clients": "Clients et DHCP",
+          "naming": "Noms des appareils",
+          "back_to_settings": "Retour aux paramètres"
+        }
+      },
+      "naming": {
+        "title": "Noms des appareils",
+        "description": "Choisissez les paramètres des clients ou modifiez les noms des appareils.\n\n[En savoir plus dans le Wiki]({wiki_url})",
+        "data": {
+          "client_prefix": "Client name prefix",
+          "client_postfix": "Client name postfix",
+          "deco_prefix": "Deco name prefix",
+          "deco_postfix": "Deco name postfix"
+        }
+      },
+      "mesh": {
+        "title": "Mesh et satellites",
+        "description": "Configurez les liaisons Ethernet ou les capteurs de processeur et de mémoire des satellites.\n\n[En savoir plus dans le Wiki]({wiki_url})",
+        "menu_options": {
           "topology": "Topologie du réseau",
           "satellite_performance": "Performances des satellites (expérimental)",
-          "logs": "Journaux"
+          "back_to_settings": "Retour aux paramètres"
+        }
+      },
+      "updates_and_logs": {
+        "title": "Mises à jour et journaux",
+        "description": "Configurez les intervalles et la disponibilité ou le transfert syslog.\n\n[En savoir plus dans le Wiki]({wiki_url})",
+        "menu_options": {
+          "polling": "Interrogation et présence",
+          "logs": "Syslog",
+          "back_to_settings": "Retour aux paramètres"
+        }
+      },
+      "led": {
+        "title": "Contrôle des voyants",
+        "description": "Affichez le mode configuré et commandez individuellement les voyants compatibles.\n\n[En savoir plus dans le Wiki]({wiki_url})",
+        "data": {
+          "experimental_led_status": "Afficher le mode expérimental des voyants"
+        }
+      },
+      "led_setup_required": {
+        "title": "Contrôle des voyants",
+        "description": "Activez d’abord l’optimisation Wi-Fi, configurez le compte propriétaire TP-Link et confirmez l’empreinte SSH. Aucune analyse n’est nécessaire.\n\n[En savoir plus dans le Wiki]({wiki_url})",
+        "menu_options": {
+          "wifi": "Configurer l’optimisation Wi-Fi",
+          "back_to_settings": "Retour aux paramètres"
         }
       },
       "connection": {
@@ -414,22 +507,18 @@
         "data_description": {
           "experimental_dhcp_reservations": "L’ajout ou la suppression peut brièvement interrompre le Wi-Fi."
         },
-        "title": "Clients et noms",
+        "title": "Clients et DHCP",
         "description": "Ce réglage ne s’applique qu’aux nouveaux trackers.\n\n[En savoir plus dans le wiki]({wiki_url})",
         "data": {
           "experimental_dhcp_reservations": "Autoriser les changements de réservations DHCP (expérimental)",
           "enable_new_client_trackers": "Enable trackers for new clients",
           "link_client_devices": "Link client trackers to devices by MAC address",
           "experimental_client_block_controls": "Afficher les commandes expérimentales de blocage des clients",
-          "experimental_client_rename_controls": "Afficher les commandes expérimentales de renommage des clients",
-          "client_prefix": "Client name prefix",
-          "client_postfix": "Client name postfix",
-          "deco_prefix": "Deco name prefix",
-          "deco_postfix": "Deco name postfix"
+          "experimental_client_rename_controls": "Afficher les commandes expérimentales de renommage des clients"
         }
       },
       "wifi": {
-        "title": "Wi-Fi",
+        "title": "Wi-Fi et optimisation",
         "description": "Les noms Wi-Fi sont en lecture seule. Les commandes expérimentales utilisent une empreinte SSH distincte.\n\n[En savoir plus dans le wiki]({wiki_url})",
         "data": {
           "expose_wifi_ssids": "Show WiFi network names on the WiFi status sensors",
@@ -534,6 +623,12 @@
     }
   },
   "selector": {
+    "led_write_mode": {
+      "options": {
+        "always_on": "Toujours allumé",
+        "always_off": "Toujours éteint"
+      }
+    },
     "tls_mode": {
       "options": {
         "standard": "Vérification standard",

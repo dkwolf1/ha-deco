@@ -132,6 +132,48 @@ remove_dhcp_reservation:
       default: false
       selector:
         boolean:
+set_deco_led:
+  fields:
+    device_id:
+      required: true
+      selector:
+        device:
+          filter:
+            - integration: tplink_deco
+    mode:
+      required: true
+      selector:
+        select:
+          translation_key: led_write_mode
+          options:
+            - always_on
+            - always_off
+    confirm:
+      required: true
+      default: false
+      selector:
+        boolean:
+set_deco_led_schedule:
+  fields:
+    device_id:
+      required: true
+      selector:
+        device:
+          filter:
+            - integration: tplink_deco
+    off_from:
+      required: true
+      selector:
+        time:
+    off_until:
+      required: true
+      selector:
+        time:
+    confirm:
+      required: true
+      default: false
+      selector:
+        boolean:
 check_mesh_health:
   name: Check Deco mesh health
   description: Test ICMP reachability and latency from Home Assistant to the known nodes in one Deco mesh.

@@ -9,6 +9,15 @@
       }
     },
     "sensor": {
+      "led_mode": {
+        "name": "Ledstand",
+        "state": {
+          "always_on": "Altijd aan",
+          "always_off": "Altijd uit",
+          "scheduled_off": "Gepland uit",
+          "follows_main": "Volgt hoofd-Deco"
+        }
+      },
       "operating_mode": {
         "name": "Bedrijfsmodus",
         "state": {
@@ -96,6 +105,39 @@
     }
   },
   "services": {
+    "set_deco_led": {
+      "name": "Led van één satelliet aan- of uitzetten (experimenteel)",
+      "description": "Wijzig één satelliet die al een eigen ledprofiel heeft. De hoofd-Deco en volgers zijn uitgesloten.",
+      "fields": {
+        "device_id": {
+          "name": "Deco-satelliet"
+        },
+        "mode": {
+          "name": "Ledstand"
+        },
+        "confirm": {
+          "name": "Bevestig de wijziging voor deze ene satelliet"
+        }
+      }
+    },
+    "set_deco_led_schedule": {
+      "name": "Ledschema van één satelliet instellen (experimenteel)",
+      "description": "Wijzig één satelliet die al een eigen ledprofiel heeft. De hoofd-Deco en volgers zijn uitgesloten.",
+      "fields": {
+        "device_id": {
+          "name": "Deco-satelliet"
+        },
+        "off_from": {
+          "name": "Uit vanaf"
+        },
+        "off_until": {
+          "name": "Uit tot"
+        },
+        "confirm": {
+          "name": "Bevestig de wijziging voor deze ene satelliet"
+        }
+      }
+    },
     "remove_dhcp_reservation": {
       "name": "DHCP-reservering opheffen (experimenteel)",
       "description": "Vereist een Deco in routermodus die zelf DHCP verzorgt. Een reservering opheffen kan wifi tijdelijk onderbreken.",
@@ -380,12 +422,63 @@
         "title": "Deco-instellingen",
         "menu_options": {
           "connection": "Verbinding en beveiliging",
-          "polling": "Polling en bereikbaarheid",
-          "clients": "Clients en namen",
-          "wifi": "Wifi",
+          "wifi": "Wifi en optimalisatie",
+          "led": "Ledbediening",
+          "client_settings": "Clients en DHCP",
+          "mesh": "Mesh en satellieten",
+          "updates_and_logs": "Updates en logboeken"
+        }
+      },
+      "client_settings": {
+        "title": "Clients en DHCP",
+        "description": "Kies clientinstellingen of pas de naamgeving aan.\n\n[Meer uitleg in de Wiki]({wiki_url})",
+        "menu_options": {
+          "clients": "Clients en DHCP",
+          "naming": "Naamgeving",
+          "back_to_settings": "Terug naar instellingen"
+        }
+      },
+      "naming": {
+        "title": "Naamgeving",
+        "description": "Kies clientinstellingen of pas de naamgeving aan.\n\n[Meer uitleg in de Wiki]({wiki_url})",
+        "data": {
+          "client_prefix": "Voorvoegsel bij clientnamen",
+          "client_postfix": "Achtervoegsel bij clientnamen",
+          "deco_prefix": "Voorvoegsel bij Deco-namen",
+          "deco_postfix": "Achtervoegsel bij Deco-namen"
+        }
+      },
+      "mesh": {
+        "title": "Mesh en satellieten",
+        "description": "Stel Ethernet-uplinks in of schakel CPU- en geheugensensoren per satelliet in.\n\n[Meer uitleg in de Wiki]({wiki_url})",
+        "menu_options": {
           "topology": "Mesh-topologie",
           "satellite_performance": "Prestaties per satelliet (experimenteel)",
-          "logs": "Logboeken"
+          "back_to_settings": "Terug naar instellingen"
+        }
+      },
+      "updates_and_logs": {
+        "title": "Updates en logboeken",
+        "description": "Stel update-intervallen en bereikbaarheid in of configureer syslog.\n\n[Meer uitleg in de Wiki]({wiki_url})",
+        "menu_options": {
+          "polling": "Polling en bereikbaarheid",
+          "logs": "Syslog",
+          "back_to_settings": "Terug naar instellingen"
+        }
+      },
+      "led": {
+        "title": "Ledbediening",
+        "description": "Toon de ingestelde ledstand en bedien ondersteunde satellieten afzonderlijk.\n\n[Meer uitleg in de Wiki]({wiki_url})",
+        "data": {
+          "experimental_led_status": "Toon experimentele ledstatus"
+        }
+      },
+      "led_setup_required": {
+        "title": "Ledbediening",
+        "description": "Schakel eerst wifi-optimalisatie in, stel het TP-Link-eigenaaraccount in en bevestig de SSH-vingerafdruk. Een scan is niet nodig.\n\n[Meer uitleg in de Wiki]({wiki_url})",
+        "menu_options": {
+          "wifi": "Wifi-optimalisatie instellen",
+          "back_to_settings": "Terug naar instellingen"
         }
       },
       "connection": {
@@ -430,22 +523,18 @@
         "data_description": {
           "experimental_dhcp_reservations": "Een DHCP-reservering toevoegen of opheffen kan wifi tijdelijk onderbreken."
         },
-        "title": "Clients en namen",
+        "title": "Clients en DHCP",
         "description": "Nieuwe clienttrackers inschakelen verandert niets aan al bestaande trackers.\n\n[Meer uitleg in de Wiki]({wiki_url})",
         "data": {
           "experimental_dhcp_reservations": "DHCP-reserveringen wijzigen toestaan (experimenteel)",
           "enable_new_client_trackers": "Trackers voor nieuwe clients inschakelen",
           "link_client_devices": "Koppel clienttrackers via het MAC-adres aan apparaten",
           "experimental_client_block_controls": "Toon experimentele clientblokkering",
-          "experimental_client_rename_controls": "Toon experimentele bediening voor client hernoemen",
-          "client_prefix": "Voorvoegsel bij clientnamen",
-          "client_postfix": "Achtervoegsel bij clientnamen",
-          "deco_prefix": "Voorvoegsel bij Deco-namen",
-          "deco_postfix": "Achtervoegsel bij Deco-namen"
+          "experimental_client_rename_controls": "Toon experimentele bediening voor client hernoemen"
         }
       },
       "wifi": {
-        "title": "Wifi",
+        "title": "Wifi en optimalisatie",
         "description": "Wifi-netwerknamen zijn alleen-lezen. Experimentele bediening gebruikt een aparte SSH-vingerafdruk, niet het HTTPS-certificaat.\n\n[Meer uitleg in de Wiki]({wiki_url})",
         "data": {
           "expose_wifi_ssids": "Toon wifi-netwerknamen op de wifi-statussensoren",
@@ -575,6 +664,12 @@
     }
   },
   "selector": {
+    "led_write_mode": {
+      "options": {
+        "always_on": "Altijd aan",
+        "always_off": "Altijd uit"
+      }
+    },
     "tls_mode": {
       "options": {
         "standard": "Standaard certificaatcontrole",
