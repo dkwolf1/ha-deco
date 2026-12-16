@@ -9,6 +9,15 @@
       }
     },
     "sensor": {
+      "led_mode": {
+        "name": "Režim LED",
+        "state": {
+          "always_on": "Vždy zapnuté",
+          "always_off": "Vždy vypnuté",
+          "scheduled_off": "Plánované vypnutie",
+          "follows_main": "Podľa hlavného Deco"
+        }
+      },
       "operating_mode": {
         "name": "Prevádzkový režim",
         "state": {
@@ -86,6 +95,39 @@
     }
   },
   "services": {
+    "set_deco_led": {
+      "name": "Zapnúť alebo vypnúť LED Deco (experimentálne)",
+      "description": "Zmeňte jedno Deco s individuálnym profilom LED. Zariadenia, ktoré nasledujú hlavné Deco, preberú jeho zmeny.",
+      "fields": {
+        "device_id": {
+          "name": "Deco"
+        },
+        "mode": {
+          "name": "Režim LED"
+        },
+        "confirm": {
+          "name": "Potvrdiť túto zmenu LED"
+        }
+      }
+    },
+    "set_deco_led_schedule": {
+      "name": "Nastaviť plán LED Deco (experimentálne)",
+      "description": "Zmeňte jedno Deco s individuálnym profilom LED. Zariadenia, ktoré nasledujú hlavné Deco, preberú jeho zmeny.",
+      "fields": {
+        "device_id": {
+          "name": "Deco"
+        },
+        "off_from": {
+          "name": "Vypnuté od"
+        },
+        "off_until": {
+          "name": "Vypnuté do"
+        },
+        "confirm": {
+          "name": "Potvrdiť túto zmenu LED"
+        }
+      }
+    },
     "remove_dhcp_reservation": {
       "name": "Odstrániť rezerváciu DHCP (experimentálne)",
       "description": "Vyžaduje Deco v režime smerovača, ktorý poskytuje DHCP. Odstránenie môže krátko prerušiť Wi-Fi.",
@@ -355,12 +397,63 @@
         "title": "Nastavenia Deco",
         "menu_options": {
           "connection": "Pripojenie a zabezpečenie",
-          "polling": "Aktualizácia a prítomnosť",
-          "clients": "Klienti a názvy",
-          "wifi": "Wi-Fi",
+          "wifi": "Wi-Fi a optimalizácia",
+          "led": "Ovládanie LED",
+          "client_settings": "Klienti a DHCP",
+          "mesh": "Mesh a satelity",
+          "updates_and_logs": "Aktualizácie a denníky"
+        }
+      },
+      "client_settings": {
+        "title": "Klienti a DHCP",
+        "description": "Vyberte nastavenia klientov alebo upravte názvy zariadení.\n\n[Viac informácií na wiki]({wiki_url})",
+        "menu_options": {
+          "clients": "Klienti a DHCP",
+          "naming": "Názvy zariadení",
+          "back_to_settings": "Späť na nastavenia"
+        }
+      },
+      "naming": {
+        "title": "Názvy zariadení",
+        "description": "Vyberte nastavenia klientov alebo upravte názvy zariadení.\n\n[Viac informácií na wiki]({wiki_url})",
+        "data": {
+          "client_prefix": "Klient názov predpony",
+          "client_postfix": "Klient názov koncovky",
+          "deco_prefix": "Deco názov predpony",
+          "deco_postfix": "Deco názov koncovky"
+        }
+      },
+      "mesh": {
+        "title": "Mesh a satelity",
+        "description": "Nastavte ethernetové prepojenia alebo snímače CPU a pamäte satelitov.\n\n[Viac informácií na wiki]({wiki_url})",
+        "menu_options": {
           "topology": "Topológia siete mesh",
           "satellite_performance": "Výkon satelitov (experimentálne)",
-          "logs": "Denníky"
+          "back_to_settings": "Späť na nastavenia"
+        }
+      },
+      "updates_and_logs": {
+        "title": "Aktualizácie a denníky",
+        "description": "Nastavte intervaly a prítomnosť alebo preposielanie cez syslog.\n\n[Viac informácií na wiki]({wiki_url})",
+        "menu_options": {
+          "polling": "Aktualizácia a prítomnosť",
+          "logs": "Syslog",
+          "back_to_settings": "Späť na nastavenia"
+        }
+      },
+      "led": {
+        "title": "Ovládanie LED",
+        "description": "Zobrazte nastavený režim LED a ovládajte podporované satelity samostatne.\n\n[Viac informácií na wiki]({wiki_url})",
+        "data": {
+          "experimental_led_status": "Zobraziť experimentálny stav LED"
+        }
+      },
+      "led_setup_required": {
+        "title": "Ovládanie LED",
+        "description": "Najprv povoľte optimalizáciu Wi-Fi, nastavte účet vlastníka TP-Link a potvrďte odtlačok SSH. Skenovanie nie je potrebné.\n\n[Viac informácií na wiki]({wiki_url})",
+        "menu_options": {
+          "wifi": "Nastaviť optimalizáciu Wi-Fi",
+          "back_to_settings": "Späť na nastavenia"
         }
       },
       "connection": {
@@ -405,22 +498,18 @@
         "data_description": {
           "experimental_dhcp_reservations": "Pridanie alebo odstránenie rezervácie môže krátko prerušiť Wi-Fi."
         },
-        "title": "Klienti a názvy",
+        "title": "Klienti a DHCP",
         "description": "Toto nastavenie platí len pre nové sledovače klientov.\n\n[Viac vo wiki]({wiki_url})",
         "data": {
           "experimental_dhcp_reservations": "Povoliť zmeny rezervácií DHCP (experimentálne)",
           "enable_new_client_trackers": "Enable trackers for new clients",
           "link_client_devices": "Prepojte sledovacie nástroje klientov so zariadeniami pomocou MAC adresy",
           "experimental_client_block_controls": "Zobraziť experimentálne ovládanie blokovania klientov",
-          "experimental_client_rename_controls": "Zobraziť experimentálne ovládanie premenovania klientov",
-          "client_prefix": "Klient názov predpony",
-          "client_postfix": "Klient názov koncovky",
-          "deco_prefix": "Deco názov predpony",
-          "deco_postfix": "Deco názov koncovky"
+          "experimental_client_rename_controls": "Zobraziť experimentálne ovládanie premenovania klientov"
         }
       },
       "wifi": {
-        "title": "Wi-Fi",
+        "title": "Wi-Fi a optimalizácia",
         "description": "Názvy Wi-Fi sú len na čítanie. Experimentálne funkcie používajú samostatný odtlačok SSH.\n\n[Viac vo wiki]({wiki_url})",
         "data": {
           "expose_wifi_ssids": "Zobraziť názvy sietí WiFi na snímačoch stavu WiFi",
@@ -548,6 +637,12 @@
     }
   },
   "selector": {
+    "led_write_mode": {
+      "options": {
+        "always_on": "Vždy zapnuté",
+        "always_off": "Vždy vypnuté"
+      }
+    },
     "tls_mode": {
       "options": {
         "standard": "Štandardné overenie",

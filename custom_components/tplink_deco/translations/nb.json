@@ -9,6 +9,15 @@
       }
     },
     "sensor": {
+      "led_mode": {
+        "name": "LED-modus",
+        "state": {
+          "always_on": "Alltid på",
+          "always_off": "Alltid av",
+          "scheduled_off": "Planlagt av",
+          "follows_main": "Følger hoved-Decoen"
+        }
+      },
       "operating_mode": {
         "name": "Driftsmodus",
         "state": {
@@ -86,6 +95,39 @@
     }
   },
   "services": {
+    "set_deco_led": {
+      "name": "Slå Deco-lyset av eller på (eksperimentelt)",
+      "description": "Endre én Deco med individuell LED-profil. Enheter som følger hoved-Deco, følger også endringer på den.",
+      "fields": {
+        "device_id": {
+          "name": "Deco"
+        },
+        "mode": {
+          "name": "LED-modus"
+        },
+        "confirm": {
+          "name": "Bekreft denne LED-endringen"
+        }
+      }
+    },
+    "set_deco_led_schedule": {
+      "name": "Angi tidsplan for Deco-lyset (eksperimentelt)",
+      "description": "Endre én Deco med individuell LED-profil. Enheter som følger hoved-Deco, følger også endringer på den.",
+      "fields": {
+        "device_id": {
+          "name": "Deco"
+        },
+        "off_from": {
+          "name": "Av fra"
+        },
+        "off_until": {
+          "name": "Av til"
+        },
+        "confirm": {
+          "name": "Bekreft denne LED-endringen"
+        }
+      }
+    },
     "remove_dhcp_reservation": {
       "name": "Fjern DHCP-reservasjon (eksperimentelt)",
       "description": "Krever en Deco i rutermodus som leverer DHCP. Fjerning kan avbryte Wi-Fi kortvarig.",
@@ -364,12 +406,63 @@
         "title": "Deco-innstillinger",
         "menu_options": {
           "connection": "Tilkobling og sikkerhet",
-          "polling": "Oppdatering og tilstedeværelse",
-          "clients": "Klienter og navn",
-          "wifi": "Wi-Fi",
+          "wifi": "Wi-Fi og optimalisering",
+          "led": "LED-styring",
+          "client_settings": "Klienter og DHCP",
+          "mesh": "Mesh og satellitter",
+          "updates_and_logs": "Oppdateringer og logger"
+        }
+      },
+      "client_settings": {
+        "title": "Klienter og DHCP",
+        "description": "Velg klientinnstillinger eller endre enhetsnavn.\n\n[Mer informasjon i wikien]({wiki_url})",
+        "menu_options": {
+          "clients": "Klienter og DHCP",
+          "naming": "Enhetsnavn",
+          "back_to_settings": "Tilbake til innstillinger"
+        }
+      },
+      "naming": {
+        "title": "Enhetsnavn",
+        "description": "Velg klientinnstillinger eller endre enhetsnavn.\n\n[Mer informasjon i wikien]({wiki_url})",
+        "data": {
+          "client_prefix": "Client name prefix",
+          "client_postfix": "Client name postfix",
+          "deco_prefix": "Deco name prefix",
+          "deco_postfix": "Deco name postfix"
+        }
+      },
+      "mesh": {
+        "title": "Mesh og satellitter",
+        "description": "Konfigurer Ethernet-forbindelser eller CPU- og minnesensorer for satellitter.\n\n[Mer informasjon i wikien]({wiki_url})",
+        "menu_options": {
           "topology": "Mesh-topologi",
           "satellite_performance": "Satellittytelse (eksperimentelt)",
-          "logs": "Logger"
+          "back_to_settings": "Tilbake til innstillinger"
+        }
+      },
+      "updates_and_logs": {
+        "title": "Oppdateringer og logger",
+        "description": "Velg oppdateringsintervaller og tilstedeværelse, eller konfigurer syslog.\n\n[Mer informasjon i wikien]({wiki_url})",
+        "menu_options": {
+          "polling": "Oppdatering og tilstedeværelse",
+          "logs": "Syslog",
+          "back_to_settings": "Tilbake til innstillinger"
+        }
+      },
+      "led": {
+        "title": "LED-styring",
+        "description": "Vis konfigurert LED-modus og styr støttede satellitter individuelt.\n\n[Mer informasjon i wikien]({wiki_url})",
+        "data": {
+          "experimental_led_status": "Vis eksperimentell LED-status"
+        }
+      },
+      "led_setup_required": {
+        "title": "LED-styring",
+        "description": "Aktiver først Wi-Fi-optimalisering, konfigurer TP-Link-eierkontoen og bekreft SSH-fingeravtrykket. Ingen skanning er nødvendig.\n\n[Mer informasjon i wikien]({wiki_url})",
+        "menu_options": {
+          "wifi": "Konfigurer Wi-Fi-optimalisering",
+          "back_to_settings": "Tilbake til innstillinger"
         }
       },
       "connection": {
@@ -414,22 +507,18 @@
         "data_description": {
           "experimental_dhcp_reservations": "Å legge til eller fjerne en reservasjon kan avbryte Wi-Fi kortvarig."
         },
-        "title": "Klienter og navn",
+        "title": "Klienter og DHCP",
         "description": "Dette gjelder kun nye klientsporere.\n\n[Les mer i wikien]({wiki_url})",
         "data": {
           "experimental_dhcp_reservations": "Tillat endringer i DHCP-reservasjoner (eksperimentelt)",
           "enable_new_client_trackers": "Enable trackers for new clients",
           "link_client_devices": "Link client trackers to devices by MAC address",
           "experimental_client_block_controls": "Vis eksperimentelle kontroller for klientblokkering",
-          "experimental_client_rename_controls": "Vis eksperimentelle kontroller for å endre klientnavn",
-          "client_prefix": "Client name prefix",
-          "client_postfix": "Client name postfix",
-          "deco_prefix": "Deco name prefix",
-          "deco_postfix": "Deco name postfix"
+          "experimental_client_rename_controls": "Vis eksperimentelle kontroller for å endre klientnavn"
         }
       },
       "wifi": {
-        "title": "Wi-Fi",
+        "title": "Wi-Fi og optimalisering",
         "description": "Wi-Fi-navn kan bare leses. Eksperimentelle funksjoner bruker et eget SSH-fingeravtrykk.\n\n[Les mer i wikien]({wiki_url})",
         "data": {
           "expose_wifi_ssids": "Show WiFi network names on the WiFi status sensors",
@@ -534,6 +623,12 @@
     }
   },
   "selector": {
+    "led_write_mode": {
+      "options": {
+        "always_on": "Alltid på",
+        "always_off": "Alltid av"
+      }
+    },
     "tls_mode": {
       "options": {
         "standard": "Vanlig sertifikatkontroll",

@@ -100,6 +100,16 @@ Home Assistant can retrieve the HTTPS fingerprints without signing in;
 verify them before confirming. Tested on X50 and M4R satellites. See the
 [satellite performance guide](https://github.com/dkwolf1/ha-deco/wiki/Configuration#satellite-performance).
 
+### Deco LEDs
+
+Since **v4.9.0**, **Show experimental LED status** under **LED control** adds a
+diagnostic sensor for the configured LED mode of supported Decos. It reuses
+the configured Wi-Fi optimization connection without running a scan.
+Administrators can change the LED mode or off schedule of a Deco with its own
+profile. This requires individual LED control in the Deco app. Nodes that
+follow the main Deco reflect changes to it and cannot be changed separately.
+See the [LED guide](https://github.com/dkwolf1/ha-deco/wiki/Configuration#deco-leds).
+
 ## Entities
 
 <a name="-entities"></a>

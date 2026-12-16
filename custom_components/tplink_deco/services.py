@@ -38,6 +38,7 @@ from .const import COORDINATOR_MODE_KEY
 from .const import COORDINATOR_RESERVATIONS_KEY
 from .const import COORDINATOR_WIRELESS_KEY
 from .const import DOMAIN
+from .const import LED_STATUS_KEY
 from .const import MESH_HEALTH_KEY
 from .const import SERVICE_CHECK_MESH_HEALTH
 from .const import SERVICE_DOWNLOAD_SYSTEM_LOG
@@ -58,6 +59,7 @@ from .exceptions import TimeoutException
 from .exceptions import TransientConnectionException
 from .exceptions import UnexpectedApiException
 from .exceptions import UnsupportedFirmwareException
+from .led_status import LedProfileError
 from .reservations import RESERVATIONS_UPDATE_INTERVAL
 from .system_log import SystemLogLevel
 
@@ -70,6 +72,23 @@ ATTR_SCAN_ID = "scan_id"
 SERVICE_RESERVE_CURRENT_IP = "reserve_current_ip"
 SERVICE_REMOVE_DHCP_RESERVATION = "remove_dhcp_reservation"
 SYSTEM_LOG_DIR = "tplink_deco_logs"
+SERVICE_SET_DECO_LED = "set_deco_led"
+SERVICE_SET_DECO_LED_SCHEDULE = "set_deco_led_schedule"
+
+_LED_ACTION_FIELDS = {
+    vol.Required(ATTR_DEVICE_ID): cv.string,
+    vol.Required("confirm"): vol.All(cv.boolean, vol.In([True])),
+}
+SET_DECO_LED_SCHEMA = vol.Schema(
+    {**_LED_ACTION_FIELDS, vol.Required("mode"): vol.In(("always_on", "always_off"))}
+)
+SET_DECO_LED_SCHEDULE_SCHEMA = vol.Schema(
+    {
+        **_LED_ACTION_FIELDS,
+        vol.Required("off_from"): cv.time,
+        vol.Required("off_until"): cv.time,
+    }
+)
 
 _LOGGER: logging.Logger = logging.getLogger(__name__)
 
@@ -233,6 +252,49 @@ def async_setup_services(hass: HomeAssistant) -> None:
         entry = async_get_target_entry(hass, call.data.get(ATTR_CONFIG_ENTRY_ID))
         return await hass.data[DOMAIN][entry.entry_id][MESH_HEALTH_KEY].async_check()
 
+    async def async_set_deco_led(call: ServiceCall) -> ServiceResponse:
+        if not call.context.user_id:
+            raise ServiceValidationError(
+                "Run this LED test as a signed-in administrator."
+            )
+        device = device_registry.async_get(hass).async_get(call.data[ATTR_DEVICE_ID])
+        mac = deco_mac_from_identifiers(device.identifiers) if device else None
+        targets = []
+        if mac is not None:
+            for entry in hass.config_entries.async_entries(DOMAIN):
+                if (
+                    entry.state is not ConfigEntryState.LOADED
+                    or entry.entry_id not in device.config_entries
+                ):
+                    continue
+                data = hass.data[DOMAIN].get(entry.entry_id, {})
+                if (led := data.get(LED_STATUS_KEY)) is None:
+                    continue
+                if (deco := led.decos.data.decos.get(mac)) is not None:
+                    targets.append((led, deco))
+        if len(targets) != 1:
+            raise ServiceValidationError("Choose one Deco with LED status enabled.")
+
+        begin = end = None
+        if call.service == SERVICE_SET_DECO_LED_SCHEDULE:
+            mode = "scheduled_off"
+            start, stop = call.data["off_from"], call.data["off_until"]
+            if any(t.second or t.microsecond for t in (start, stop)):
+                raise ServiceValidationError("Enter start and end times to the minute.")
+            begin = start.hour * 60 + start.minute
+            end = stop.hour * 60 + stop.minute
+        else:
+            mode = call.data["mode"]
+        led, deco = targets[0]
+        try:
+            return await led.async_set_mode(deco, mode, begin, end)
+        except LedProfileError as error:
+            raise ServiceValidationError(str(error)) from None
+        except Exception:
+            raise ServiceValidationError(
+                "The LED change could not be verified. Check the Deco app before retrying."
+            ) from None
+
     async def async_run_wifi_action(call: ServiceCall) -> ServiceResponse:
         entry = async_get_target_entry(hass, call.data[ATTR_CONFIG_ENTRY_ID])
         controls = (
@@ -375,6 +437,18 @@ def async_setup_services(hass: HomeAssistant) -> None:
             service,
             async_set_polling,
             schema=vol.Schema({vol.Optional(ATTR_CONFIG_ENTRY_ID): cv.string}),
+        )
+    for service, schema in (
+        (SERVICE_SET_DECO_LED, SET_DECO_LED_SCHEMA),
+        (SERVICE_SET_DECO_LED_SCHEDULE, SET_DECO_LED_SCHEDULE_SCHEMA),
+    ):
+        async_register_admin_service(
+            hass,
+            DOMAIN,
+            service,
+            async_set_deco_led,
+            schema=schema,
+            supports_response=SupportsResponse.OPTIONAL,
         )
     hass.services.async_register(
         DOMAIN,

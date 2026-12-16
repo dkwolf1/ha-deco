@@ -31,6 +31,7 @@ from .const import COORDINATOR_MODE_KEY
 from .const import COORDINATOR_RESERVATIONS_KEY
 from .const import COORDINATOR_WIRELESS_KEY
 from .const import DOMAIN
+from .const import LED_STATUS_KEY
 from .const import MESH_HEALTH_KEY
 from .const import OPERATING_MODE_ACCESS_POINT
 from .const import OPERATING_MODE_ROUTER
@@ -43,6 +44,7 @@ from .coordinator import TplinkDecoClientUpdateCoordinator
 from .coordinator import TplinkDecoUpdateCoordinator
 from .device import create_device_info
 from .device import deco_backhaul_type
+from .led_status import DecoLedModeSensor
 from .mesh_health import DecoMeshHealthSensor
 from .mobile import TplinkDecoMobileDataUpdateCoordinator
 from .operating_mode import TplinkDecoModeUpdateCoordinator
@@ -505,6 +507,22 @@ async def async_setup_entry(
         add_wireless_channel_sensors()
     if (wifi := data.get(WIFI_OPTIMIZATION_KEY)) is not None:
         async_add_entities([DecoWifiAdviceSensor(wifi, entry.entry_id)])
+    if (led := data.get(LED_STATUS_KEY)) is not None:
+        tracked_leds = set()
+
+        @callback
+        def add_led_sensors():
+            entities = []
+            for deco in coordinator_decos.data.decos.values():
+                mac = normalize_mac(deco.mac)
+                if mac in (led.data or {}) and mac not in tracked_leds:
+                    tracked_leds.add(mac)
+                    entities.append(DecoLedModeSensor(led, deco))
+            if entities:
+                async_add_entities(entities)
+
+        entry.async_on_unload(led.async_add_listener(add_led_sensors))
+        add_led_sensors()
     if (health := data.get(MESH_HEALTH_KEY)) is not None:
         async_add_entities([DecoMeshHealthSensor(health)])
 

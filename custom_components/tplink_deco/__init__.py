@@ -37,6 +37,7 @@ from .const import CONF_CLIENT_PREFIX
 from .const import CONF_DECO_POSTFIX
 from .const import CONF_DECO_PREFIX
 from .const import CONF_DEVICE_LIST_INTERVAL
+from .const import CONF_EXPERIMENTAL_LED_STATUS
 from .const import CONF_EXPERIMENTAL_WIFI_OPTIMIZATION
 from .const import CONF_EXPOSE_WIFI_SSIDS
 from .const import CONF_LINK_CLIENT_DEVICES
@@ -61,6 +62,7 @@ from .const import DEFAULT_TIMEOUT_ERROR_RETRIES
 from .const import DEFAULT_TIMEOUT_SECONDS
 from .const import DEVICE_TYPE_DECO
 from .const import DOMAIN
+from .const import LED_STATUS_KEY
 from .const import MESH_HEALTH_KEY
 from .const import PLATFORMS
 from .const import SATELLITE_PERFORMANCE_KEY
@@ -71,6 +73,7 @@ from .coordinator import TpLinkDecoClient
 from .coordinator import TpLinkDecoData
 from .coordinator import TplinkDecoClientUpdateCoordinator
 from .coordinator import TplinkDecoUpdateCoordinator
+from .led_status import DecoLedCoordinator
 from .mesh_health import DecoMeshHealth
 from .mobile import TplinkDecoMobileDataUpdateCoordinator
 from .operating_mode import TplinkDecoModeUpdateCoordinator
@@ -294,8 +297,17 @@ async def async_setup_entry(hass: HomeAssistant, config_entry: ConfigEntry):
             config_entry.data[CONF_PASSWORD],
             config_entry.data[CONF_WIFI_OPTIMIZATION_FINGERPRINT],
         )
+        if config_entry.data.get(CONF_EXPERIMENTAL_LED_STATUS) is True:
+            data[LED_STATUS_KEY] = DecoLedCoordinator(
+                hass, config_entry, deco_coordinator, data[WIFI_OPTIMIZATION_KEY]
+            )
 
     await hass.config_entries.async_forward_entry_setups(config_entry, PLATFORMS)
+
+    if (led := data.get(LED_STATUS_KEY)) is not None:
+        config_entry.async_create_background_task(
+            hass, led.async_refresh(), name="tplink_deco initial LED status refresh"
+        )
 
     for coordinator in satellite_coordinators.values():
         config_entry.async_create_background_task(
@@ -376,6 +388,7 @@ async def async_unload_entry(hass: HomeAssistant, config_entry: ConfigEntry) -> 
         mobile_coordinator,
         reservations_coordinator,
         data.get(COORDINATOR_MODE_KEY),
+        data.get(LED_STATUS_KEY),
         wireless_coordinator,
         *data.get(SATELLITE_PERFORMANCE_KEY, {}).values(),
     ):

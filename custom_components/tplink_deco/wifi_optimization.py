@@ -356,6 +356,44 @@ class DecoWifiOptimization:
     def _execute_iot(self, enabled):
         _run_iot_operation(self._new_client(), enabled)
 
+    def _execute_led_read(self):
+        with self._new_client() as client:
+            return tuple(
+                client.get(name)
+                for name in ("device_list", "led_schedule", "device_led_category")
+            )
+
+    def _execute_led_write(self, operation, *args):
+        with self._new_client() as client:
+            return operation(client, *args)
+
+    async def async_write_led(self, master_mac, operation, *args):
+        """Serialize a single LED write with the other pinned TMP operations."""
+        if self.busy or self._cancel_confirmation is not None:
+            raise _wifi_error("wifi_optimization_busy")
+        async with self._runtime.lock:
+            master = self.decos.data.master_deco
+            if (
+                self._closed
+                or self.decos.paused
+                or master is None
+                or master.mac != master_mac
+                or not master.online
+            ):
+                raise _wifi_error("optional_wifi_unavailable")
+            await self._ensure_library()
+            return await self._async_execute(self._execute_led_write, operation, *args)
+
+    async def async_read_led(self):
+        """Read LED data without overlapping an optimization or another TMP job."""
+        if self.busy or self._cancel_confirmation is not None:
+            return None
+        async with self._runtime.lock:
+            if self._closed or self.decos.paused:
+                return None
+            await self._ensure_library()
+            return await self._async_execute(self._execute_led_read)
+
     async def _ensure_library(self):
         if not self._library_ready:
             await async_process_requirements(self.hass, DOMAIN, [TMP_REQUIREMENT])
