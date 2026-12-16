@@ -164,7 +164,7 @@ def _schedule_rows(settings):
     return result
 
 
-def _device_id(inventory, mac):
+def _device_id(inventory, mac, master_mac):
     rows = inventory.get("device_list") if isinstance(inventory, dict) else None
     if not isinstance(rows, list):
         raise LedProfileError("The Deco did not supply a device list.")
@@ -183,8 +183,8 @@ def _device_id(inventory, mac):
         != 1
     ):
         raise LedProfileError("The selected Deco has no unique LED device ID.")
-    if matches[0].get("role") != "slave":
-        raise LedProfileError("This test action only supports a satellite Deco.")
+    if matches[0].get("role") != ("master" if mac == master_mac else "slave"):
+        raise LedProfileError("The selected Deco's role could not be verified.")
     return key
 
 
@@ -213,10 +213,10 @@ def led_writable_nodes(inventory, settings, category, master_mac):
         if not isinstance(row, dict):
             continue
         mac = normalize_mac(row.get("mac")) or normalize_mac(row.get("device_mac"))
-        if mac is None or mac == master_mac:
+        if mac is None:
             continue
         try:
-            key = _device_id(inventory, mac)
+            key = _device_id(inventory, mac, master_mac)
         except LedProfileError:
             continue
         flags = [
@@ -249,10 +249,12 @@ def _led_update(row, mode, begin, end):
     return update
 
 
-def write_led_profile(client, mac, mode, begin=None, end=None):
+def write_led_profile(client, mac, mode, begin=None, end=None, master_mac=None):
     """Write one app-style profile and verify the whole LED snapshot."""
     inventory = _payload(client.get("device_list"))
-    key = _device_id(inventory, mac)
+    if mac is None:
+        raise LedProfileError("The selected Deco has no valid MAC address.")
+    key = _device_id(inventory, mac, master_mac)
     category = _payload(client.get("device_led_category"))
     matching = [
         row for row in _records(category, "led_category") if row.get("device_id") == key
@@ -332,11 +334,17 @@ class DecoLedCoordinator(DataUpdateCoordinator[dict]):
 
     async def async_set_mode(self, deco, mode, begin, end):
         master = self.decos.data.master_deco
-        if master is None or deco.master or not deco.online:
-            raise LedProfileError("Choose an online satellite, not the main Deco.")
+        if master is None or not master.online or not deco.online:
+            raise LedProfileError("Choose an online Deco with an online main Deco.")
         try:
             return await self.wifi.async_write_led(
-                master.mac, write_led_profile, normalize_mac(deco.mac), mode, begin, end
+                master.mac,
+                write_led_profile,
+                normalize_mac(deco.mac),
+                mode,
+                begin,
+                end,
+                normalize_mac(master.mac),
             )
         finally:
             await self.async_request_refresh()
@@ -402,7 +410,7 @@ class DecoLedModeSensor(CoordinatorEntity, SensorEntity):
             and self.available
             and not decos.paused
             and any(
-                normalize_mac(deco.mac) == self._mac and deco.online and not deco.master
+                normalize_mac(deco.mac) == self._mac and deco.online
                 for deco in decos.data.decos.values()
             )
         )

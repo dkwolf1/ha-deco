@@ -106,26 +106,26 @@
   },
   "services": {
     "set_deco_led": {
-      "name": "Turn satellite LED on or off (experimental)",
-      "description": "Change one satellite that already has an individual LED profile. The main Deco and followers are not eligible.",
+      "name": "Turn Deco LED on or off (experimental)",
+      "description": "Change one Deco with an individual LED profile. Nodes that follow the main Deco reflect changes to it.",
       "fields": {
         "device_id": {
-          "name": "Satellite Deco"
+          "name": "Deco"
         },
         "mode": {
           "name": "LED mode"
         },
         "confirm": {
-          "name": "Confirm this single-satellite change"
+          "name": "Confirm this LED change"
         }
       }
     },
     "set_deco_led_schedule": {
-      "name": "Set satellite LED schedule (experimental)",
-      "description": "Change one satellite that already has an individual LED profile. The main Deco and followers are not eligible.",
+      "name": "Set Deco LED schedule (experimental)",
+      "description": "Change one Deco with an individual LED profile. Nodes that follow the main Deco reflect changes to it.",
       "fields": {
         "device_id": {
-          "name": "Satellite Deco"
+          "name": "Deco"
         },
         "off_from": {
           "name": "Off from"
@@ -134,7 +134,7 @@
           "name": "Off until"
         },
         "confirm": {
-          "name": "Confirm this single-satellite change"
+          "name": "Confirm this LED change"
         }
       }
     },

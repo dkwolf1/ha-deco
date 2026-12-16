@@ -106,26 +106,26 @@
   },
   "services": {
     "set_deco_led": {
-      "name": "Led van één satelliet aan- of uitzetten (experimenteel)",
-      "description": "Wijzig één satelliet die al een eigen ledprofiel heeft. De hoofd-Deco en volgers zijn uitgesloten.",
+      "name": "Deco-led aan- of uitzetten (experimenteel)",
+      "description": "Wijzig één Deco met een eigen ledprofiel. Deco’s die de hoofd-Deco volgen, nemen diens wijziging over.",
       "fields": {
         "device_id": {
-          "name": "Deco-satelliet"
+          "name": "Deco"
         },
         "mode": {
           "name": "Ledstand"
         },
         "confirm": {
-          "name": "Bevestig de wijziging voor deze ene satelliet"
+          "name": "Bevestig deze ledwijziging"
         }
       }
     },
     "set_deco_led_schedule": {
-      "name": "Ledschema van één satelliet instellen (experimenteel)",
-      "description": "Wijzig één satelliet die al een eigen ledprofiel heeft. De hoofd-Deco en volgers zijn uitgesloten.",
+      "name": "Deco-ledschema instellen (experimenteel)",
+      "description": "Wijzig één Deco met een eigen ledprofiel. Deco’s die de hoofd-Deco volgen, nemen diens wijziging over.",
       "fields": {
         "device_id": {
-          "name": "Deco-satelliet"
+          "name": "Deco"
         },
         "off_from": {
           "name": "Uit vanaf"
@@ -134,7 +134,7 @@
           "name": "Uit tot"
         },
         "confirm": {
-          "name": "Bevestig de wijziging voor deze ene satelliet"
+          "name": "Bevestig deze ledwijziging"
         }
       }
     },

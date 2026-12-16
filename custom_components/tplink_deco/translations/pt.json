@@ -96,26 +96,26 @@
   },
   "services": {
     "set_deco_led": {
-      "name": "Ligar ou desligar o LED de um satélite (experimental)",
-      "description": "Altera um satélite que já tem perfil individual. O Deco principal e os seus seguidores estão excluídos.",
+      "name": "Ligar ou desligar o LED Deco (experimental)",
+      "description": "Altere um Deco com perfil de LED individual. Os dispositivos que seguem o Deco principal acompanham as alterações.",
       "fields": {
         "device_id": {
-          "name": "Satélite Deco"
+          "name": "Deco"
         },
         "mode": {
           "name": "Modo do LED"
         },
         "confirm": {
-          "name": "Confirmar a alteração deste satélite"
+          "name": "Confirmar esta alteração do LED"
         }
       }
     },
     "set_deco_led_schedule": {
-      "name": "Definir horário do LED de um satélite (experimental)",
-      "description": "Altera um satélite que já tem perfil individual. O Deco principal e os seus seguidores estão excluídos.",
+      "name": "Definir o horário do LED Deco (experimental)",
+      "description": "Altere um Deco com perfil de LED individual. Os dispositivos que seguem o Deco principal acompanham as alterações.",
       "fields": {
         "device_id": {
-          "name": "Satélite Deco"
+          "name": "Deco"
         },
         "off_from": {
           "name": "Desligado a partir das"
@@ -124,7 +124,7 @@
           "name": "Desligado até às"
         },
         "confirm": {
-          "name": "Confirmar a alteração deste satélite"
+          "name": "Confirmar esta alteração do LED"
         }
       }
     },

@@ -273,9 +273,7 @@ def async_setup_services(hass: HomeAssistant) -> None:
                 if (deco := led.decos.data.decos.get(mac)) is not None:
                     targets.append((led, deco))
         if len(targets) != 1:
-            raise ServiceValidationError(
-                "Choose one Deco satellite with LED status enabled."
-            )
+            raise ServiceValidationError("Choose one Deco with LED status enabled.")
 
         begin = end = None
         if call.service == SERVICE_SET_DECO_LED_SCHEDULE:

@@ -96,26 +96,26 @@
   },
   "services": {
     "set_deco_led": {
-      "name": "Allumer ou éteindre le voyant d’un satellite (expérimental)",
-      "description": "Modifie un satellite disposant déjà de son propre profil. Le Deco principal et les satellites qui le suivent sont exclus.",
+      "name": "Allumer ou éteindre le voyant Deco (expérimental)",
+      "description": "Modifiez un Deco doté de son propre profil. Les appareils qui suivent le Deco principal suivent aussi ses modifications.",
       "fields": {
         "device_id": {
-          "name": "Satellite Deco"
+          "name": "Deco"
         },
         "mode": {
           "name": "Mode du voyant"
         },
         "confirm": {
-          "name": "Confirmer la modification de ce satellite"
+          "name": "Confirmer cette modification du voyant"
         }
       }
     },
     "set_deco_led_schedule": {
-      "name": "Programmer le voyant d’un satellite (expérimental)",
-      "description": "Modifie un satellite disposant déjà de son propre profil. Le Deco principal et les satellites qui le suivent sont exclus.",
+      "name": "Programmer le voyant Deco (expérimental)",
+      "description": "Modifiez un Deco doté de son propre profil. Les appareils qui suivent le Deco principal suivent aussi ses modifications.",
       "fields": {
         "device_id": {
-          "name": "Satellite Deco"
+          "name": "Deco"
         },
         "off_from": {
           "name": "Éteint à partir de"
@@ -124,7 +124,7 @@
           "name": "Éteint jusqu’à"
         },
         "confirm": {
-          "name": "Confirmer la modification de ce satellite"
+          "name": "Confirmer cette modification du voyant"
         }
       }
     },

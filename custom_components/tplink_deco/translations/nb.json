@@ -96,26 +96,26 @@
   },
   "services": {
     "set_deco_led": {
-      "name": "Slå satellittens LED på eller av (eksperimentelt)",
-      "description": "Endre én satellitt som allerede har en egen LED-profil. Hoved-Decoen og følgere kan ikke velges.",
+      "name": "Slå Deco-lyset av eller på (eksperimentelt)",
+      "description": "Endre én Deco med individuell LED-profil. Enheter som følger hoved-Deco, følger også endringer på den.",
       "fields": {
         "device_id": {
-          "name": "Deco-satellitt"
+          "name": "Deco"
         },
         "mode": {
           "name": "LED-modus"
         },
         "confirm": {
-          "name": "Bekreft endringen for denne satellitten"
+          "name": "Bekreft denne LED-endringen"
         }
       }
     },
     "set_deco_led_schedule": {
-      "name": "Angi LED-tidsplan for én satellitt (eksperimentelt)",
-      "description": "Endre én satellitt som allerede har en egen LED-profil. Hoved-Decoen og følgere kan ikke velges.",
+      "name": "Angi tidsplan for Deco-lyset (eksperimentelt)",
+      "description": "Endre én Deco med individuell LED-profil. Enheter som følger hoved-Deco, følger også endringer på den.",
       "fields": {
         "device_id": {
-          "name": "Deco-satellitt"
+          "name": "Deco"
         },
         "off_from": {
           "name": "Av fra"
@@ -124,7 +124,7 @@
           "name": "Av til"
         },
         "confirm": {
-          "name": "Bekreft endringen for denne satellitten"
+          "name": "Bekreft denne LED-endringen"
         }
       }
     },

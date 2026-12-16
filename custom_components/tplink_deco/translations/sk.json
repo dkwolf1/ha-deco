@@ -96,26 +96,26 @@
   },
   "services": {
     "set_deco_led": {
-      "name": "Zapnúť alebo vypnúť LED satelitu (experimentálne)",
-      "description": "Zmení jeden satelit s vlastným profilom LED. Hlavné Deco a podriadené zariadenia sú vylúčené.",
+      "name": "Zapnúť alebo vypnúť LED Deco (experimentálne)",
+      "description": "Zmeňte jedno Deco s individuálnym profilom LED. Zariadenia, ktoré nasledujú hlavné Deco, preberú jeho zmeny.",
       "fields": {
         "device_id": {
-          "name": "Satelit Deco"
+          "name": "Deco"
         },
         "mode": {
           "name": "Režim LED"
         },
         "confirm": {
-          "name": "Potvrdiť zmenu tohto satelitu"
+          "name": "Potvrdiť túto zmenu LED"
         }
       }
     },
     "set_deco_led_schedule": {
-      "name": "Nastaviť plán LED satelitu (experimentálne)",
-      "description": "Zmení jeden satelit s vlastným profilom LED. Hlavné Deco a podriadené zariadenia sú vylúčené.",
+      "name": "Nastaviť plán LED Deco (experimentálne)",
+      "description": "Zmeňte jedno Deco s individuálnym profilom LED. Zariadenia, ktoré nasledujú hlavné Deco, preberú jeho zmeny.",
       "fields": {
         "device_id": {
-          "name": "Satelit Deco"
+          "name": "Deco"
         },
         "off_from": {
           "name": "Vypnuté od"
@@ -124,7 +124,7 @@
           "name": "Vypnuté do"
         },
         "confirm": {
-          "name": "Potvrdiť zmenu tohto satelitu"
+          "name": "Potvrdiť túto zmenu LED"
         }
       }
     },

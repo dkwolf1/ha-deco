@@ -102,7 +102,7 @@ def test_shared_profile_does_not_assign_unknown_nodes():
     }
 
 
-def test_led_writable_hint_excludes_the_main_deco_followers_and_shared_mode():
+def test_led_writable_hint_includes_individual_profiles_but_not_followers():
     settings = {
         "led_individual_control": True,
         "schedule": [
@@ -117,7 +117,11 @@ def test_led_writable_hint_excludes_the_main_deco_followers_and_shared_mode():
             for node in ("main", "study", "hall", "garage")
         ]
     }
-    assert led_writable_nodes(DEVICES, settings, categories, MAIN) == {STUDY, HALL}
+    assert led_writable_nodes(DEVICES, settings, categories, MAIN) == {
+        MAIN,
+        STUDY,
+        HALL,
+    }
     settings["schedule"].pop()
     assert not led_writable_nodes(DEVICES, settings, categories, MAIN)
     settings["led_individual_control"] = False
@@ -138,7 +142,16 @@ def test_duplicate_ids_and_invalid_times_do_not_become_a_sensor_value(start):
 
 
 @pytest.mark.parametrize(
-    "scenario", ["ok", "other_changed", "global", "follower", "no_change", "master"]
+    "scenario",
+    [
+        "ok",
+        "other_changed",
+        "global",
+        "follower",
+        "no_change",
+        "master",
+        "role_mismatch",
+    ],
 )
 def test_write_led_is_scoped_and_verifies_other_profiles(scenario):
     settings = {
@@ -151,7 +164,7 @@ def test_write_led_is_scoped_and_verifies_other_profiles(scenario):
         ],
     }
     after = deepcopy(settings)
-    after["schedule"][1]["time_begin"] = 1350
+    after["schedule"][0 if scenario == "master" else 1]["time_begin"] = 1350
     after["schedule"].reverse()
     if scenario == "other_changed":
         after["schedule"][0]["enable"] = False
@@ -164,25 +177,39 @@ def test_write_led_is_scoped_and_verifies_other_profiles(scenario):
     client = Mock()
     client.get.side_effect = [DEVICES, category, settings, after]
     client.set.return_value = None
-    target = {"follower": GARAGE, "master": MAIN}.get(scenario, STUDY)
+    target = {"follower": GARAGE, "master": MAIN, "role_mismatch": MAIN}.get(
+        scenario, STUDY
+    )
+    master_mac = HALL if scenario == "role_mismatch" else MAIN
     begin = 1380 if scenario == "no_change" else 1350
-    if scenario in ("global", "follower", "master"):
+    if scenario in ("global", "follower", "role_mismatch"):
         with pytest.raises(LedProfileError):
-            write_led_profile(client, target, "scheduled_off", begin, 420)
+            write_led_profile(client, target, "scheduled_off", begin, 420, master_mac)
         client.set.assert_not_called()
         return
     if scenario == "other_changed":
         with pytest.raises(LedProfileError, match="Other LED settings changed"):
             write_led_profile(client, target, "scheduled_off", begin, 420)
     else:
-        result = write_led_profile(client, target, "scheduled_off", begin, 420)
+        result = write_led_profile(
+            client, target, "scheduled_off", begin, 420, master_mac
+        )
         assert result["changed"] == (scenario != "no_change")
         assert result["other_profiles_unchanged"] is True
+        if scenario == "master":
+            before_profiles = led_profiles(DEVICES, settings, category, MAIN)
+            after_profiles = led_profiles(DEVICES, after, category, MAIN)
+            assert after_profiles[STUDY] == before_profiles[STUDY]
+            assert after_profiles[HALL] == before_profiles[HALL]
+            assert after_profiles[MAIN]["off_from"] == "22:30"
+            assert after_profiles[GARAGE]["mode"] == "follows_main"
+            assert after_profiles[GARAGE]["off_from"] == "22:30"
     if scenario == "no_change":
         client.set.assert_not_called()
     else:
+        node = "main" if scenario == "master" else "study"
         client.set.assert_called_once_with(
             "led_set",
-            {"led_individual_control": True, "schedule": [scheduled("study", 1350)]},
+            {"led_individual_control": True, "schedule": [scheduled(node, 1350)]},
             confirm=True,
         )
