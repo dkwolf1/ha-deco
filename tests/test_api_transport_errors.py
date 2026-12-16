@@ -13,6 +13,7 @@ from unittest.mock import patch
 import aiohttp
 from aiohttp.client_reqrep import ConnectionKey
 import pytest
+from yarl import URL
 
 from custom_components.tplink_deco.api import TplinkDecoApi
 from custom_components.tplink_deco.api import aes_encrypt
@@ -309,6 +310,28 @@ def _setup_outer_recovery(api, mock_session, stale_response):
     api._async_outer_login = AsyncMock(side_effect=fresh_login)
     mock_session.post.side_effect = post
     return state
+
+
+@pytest.mark.asyncio
+async def test_outer_empty_logout_response_does_not_log_session_id(
+    api, mock_session, caplog
+):
+    _authenticate_outer(api)
+    api._outer_id = "secret-session-id"
+    api._encode_payload = MagicMock(return_value="payload")
+    response = _outer_response("")
+    response.url = URL(
+        "http://192.168.1.1/admin/system?form=logout&id=secret-session-id"
+    )
+    mock_session.post.return_value = response
+
+    with caplog.at_level(logging.DEBUG, logger="custom_components.tplink_deco.api"):
+        await api.async_logout()
+
+    assert "Logout outer response was empty" in caplog.text
+    assert "http://192.168.1.1/admin/system" in caplog.text
+    assert "secret-session-id" not in caplog.text
+    assert api._outer_id is None
 
 
 @pytest.mark.asyncio
