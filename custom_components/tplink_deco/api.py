@@ -1326,7 +1326,8 @@ class TplinkDecoApi:
                     if not response_text:
                         message = (
                             f"{context} outer response was empty "
-                            f"status={response.status} url={response.url} "
+                            f"status={response.status} "
+                            f"url={response.url.with_query(None)} "
                             f"content_type={response.headers.get(CONTENT_TYPE)} "
                             f"history={len(response.history)}"
                         )
