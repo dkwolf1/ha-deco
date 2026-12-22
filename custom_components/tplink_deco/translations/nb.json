@@ -154,6 +154,29 @@
     }
   },
   "issues": {
+    "main_https_certificate_changed": {
+      "title": "Hoved-Decos HTTPS-sertifikat er endret",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Kontroller hoved-Decos sertifikat",
+            "description": "Hoved-Deco på {host} viser et annet HTTPS-sertifikat.\n\nLagret SHA-256: `{saved}`\n\nNy SHA-256: `{candidate}`\n\nBekreft først etter å ha sjekket fingeravtrykket mot en pålitelig kilde.",
+            "data": {
+              "trust_ssh_key": "Jeg har kontrollert og stoler på det nye HTTPS-sertifikatet"
+            }
+          }
+        },
+        "error": {
+          "ssh_key_not_confirmed": "Bekreft det nye HTTPS-sertifikatet for å fortsette.",
+          "ssh_key_changed_again": "Sertifikatet er endret igjen. Kontroller det nye fingeravtrykket.",
+          "ssh_key_check_failed": "Tilkoblingen kunne ikke bekreftes. Det lagrede fingeravtrykket er uendret."
+        },
+        "abort": {
+          "ssh_entry_unavailable": "Innstillingene er endret eller Deco er utilgjengelig. Åpne reparasjonen på nytt.",
+          "ssh_key_read_failed": "Kunne ikke lese sertifikatet. Prøv igjen når Deco er tilgjengelig."
+        }
+      }
+    },
     "satellite_certificate_changed": {
       "title": "Satellittens HTTPS-sertifikat er endret: {satellite}",
       "fix_flow": {

@@ -154,6 +154,29 @@
     }
   },
   "issues": {
+    "main_https_certificate_changed": {
+      "title": "Certifikát HTTPS hlavného Deco sa zmenil",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Overte certifikát hlavného Deco",
+            "description": "Hlavné Deco na adrese {host} predložilo iný certifikát HTTPS.\n\nUložený SHA-256: `{saved}`\n\nNový SHA-256: `{candidate}`\n\nPotvrďte až po overení odtlačku z dôveryhodného zdroja.",
+            "data": {
+              "trust_ssh_key": "Overil som nový certifikát HTTPS a dôverujem mu"
+            }
+          }
+        },
+        "error": {
+          "ssh_key_not_confirmed": "Pokračujte potvrdením nového certifikátu HTTPS.",
+          "ssh_key_changed_again": "Certifikát sa opäť zmenil. Overte nový odtlačok.",
+          "ssh_key_check_failed": "Pripojenie sa nepodarilo overiť. Uložený odtlačok sa nezmenil."
+        },
+        "abort": {
+          "ssh_entry_unavailable": "Nastavenia sa zmenili alebo je Deco nedostupné. Otvorte opravu znova.",
+          "ssh_key_read_failed": "Certifikát sa nepodarilo načítať. Skúste znova, keď bude Deco dostupné."
+        }
+      }
+    },
     "satellite_certificate_changed": {
       "title": "Certifikát HTTPS satelitu sa zmenil: {satellite}",
       "fix_flow": {

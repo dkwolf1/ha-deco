@@ -154,6 +154,29 @@
     }
   },
   "issues": {
+    "main_https_certificate_changed": {
+      "title": "Huvud-Decos HTTPS-certifikat har ändrats",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Kontrollera huvud-Decos certifikat",
+            "description": "Huvud-Deco på {host} visar ett annat HTTPS-certifikat.\n\nSparad SHA-256: `{saved}`\n\nNy SHA-256: `{candidate}`\n\nBekräfta först efter att ha kontrollerat fingeravtrycket via en betrodd källa.",
+            "data": {
+              "trust_ssh_key": "Jag har kontrollerat och litar på det nya HTTPS-certifikatet"
+            }
+          }
+        },
+        "error": {
+          "ssh_key_not_confirmed": "Bekräfta det nya HTTPS-certifikatet för att fortsätta.",
+          "ssh_key_changed_again": "Certifikatet har ändrats igen. Kontrollera det nya fingeravtrycket.",
+          "ssh_key_check_failed": "Anslutningen kunde inte verifieras. Det sparade fingeravtrycket ändrades inte."
+        },
+        "abort": {
+          "ssh_entry_unavailable": "Inställningarna har ändrats eller Deco är otillgänglig. Öppna reparationen igen.",
+          "ssh_key_read_failed": "Certifikatet kunde inte läsas. Försök igen när Deco är tillgänglig."
+        }
+      }
+    },
     "satellite_certificate_changed": {
       "title": "Satellitens HTTPS-certifikat har ändrats: {satellite}",
       "fix_flow": {

@@ -164,6 +164,29 @@
     }
   },
   "issues": {
+    "main_https_certificate_changed": {
+      "title": "Main Deco HTTPS certificate changed",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Check the main Deco certificate",
+            "description": "The main Deco at {host} presented a different HTTPS certificate.\n\nSaved SHA-256: `{saved}`\n\nNew SHA-256: `{candidate}`\n\nOnly confirm after verifying the new fingerprint through a trusted source.",
+            "data": {
+              "trust_ssh_key": "I verified and trust the new HTTPS certificate"
+            }
+          }
+        },
+        "error": {
+          "ssh_key_not_confirmed": "Confirm the new HTTPS certificate to continue.",
+          "ssh_key_changed_again": "The certificate changed again. Check the newly displayed fingerprint.",
+          "ssh_key_check_failed": "The pinned connection could not be verified. The saved fingerprint was not changed."
+        },
+        "abort": {
+          "ssh_entry_unavailable": "The Deco settings changed or the entry is unavailable. Reopen the repair.",
+          "ssh_key_read_failed": "The certificate could not be read. Try again when the Deco is reachable."
+        }
+      }
+    },
     "satellite_certificate_changed": {
       "title": "Satellite HTTPS certificate changed: {satellite}",
       "fix_flow": {

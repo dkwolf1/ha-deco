@@ -154,6 +154,29 @@
     }
   },
   "issues": {
+    "main_https_certificate_changed": {
+      "title": "Le certificat HTTPS du Deco principal a changé",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Vérifier le certificat du Deco principal",
+            "description": "Le Deco principal à l’adresse {host} présente un autre certificat HTTPS.\n\nSHA-256 enregistré : `{saved}`\n\nNouveau SHA-256 : `{candidate}`\n\nNe confirmez qu’après avoir vérifié l’empreinte auprès d’une source fiable.",
+            "data": {
+              "trust_ssh_key": "J’ai vérifié le nouveau certificat HTTPS et je lui fais confiance"
+            }
+          }
+        },
+        "error": {
+          "ssh_key_not_confirmed": "Confirmez le nouveau certificat HTTPS pour continuer.",
+          "ssh_key_changed_again": "Le certificat a de nouveau changé. Vérifiez la nouvelle empreinte.",
+          "ssh_key_check_failed": "Impossible de vérifier la connexion. L’empreinte enregistrée est inchangée."
+        },
+        "abort": {
+          "ssh_entry_unavailable": "Les paramètres ont changé ou le Deco est indisponible. Rouvrez la réparation.",
+          "ssh_key_read_failed": "Impossible de lire le certificat. Réessayez lorsque le Deco est joignable."
+        }
+      }
+    },
     "satellite_certificate_changed": {
       "title": "Certificat HTTPS du satellite modifié : {satellite}",
       "fix_flow": {

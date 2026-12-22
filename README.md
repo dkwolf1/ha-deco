@@ -114,7 +114,9 @@ If the main Deco presents a different SSH host key, open **Settings > System >
 Repairs** to review the saved and new fingerprints. Only confirm a fingerprint
 you have verified. Satellite CPU and memory monitoring has a separate repair
 for each changed HTTPS certificate. Neither repair changes the main Deco's
-HTTPS settings.
+HTTPS settings. If the main Deco's HTTPS pin itself stops matching, its own
+repair works even while the integration is retrying setup. It tests the new
+pin and updates the existing entry rather than removing any entities.
 
 ## Entities
 

@@ -164,6 +164,29 @@
     }
   },
   "issues": {
+    "main_https_certificate_changed": {
+      "title": "HTTPS-certificaat van de hoofd-Deco is gewijzigd",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Controleer het certificaat van de hoofd-Deco",
+            "description": "De hoofd-Deco op {host} presenteert een ander HTTPS-certificaat.\n\nOpgeslagen SHA-256: `{saved}`\n\nNieuwe SHA-256: `{candidate}`\n\nBevestig alleen nadat je de nieuwe vingerafdruk via een vertrouwde bron hebt gecontroleerd.",
+            "data": {
+              "trust_ssh_key": "Ik heb het nieuwe HTTPS-certificaat gecontroleerd en vertrouw het"
+            }
+          }
+        },
+        "error": {
+          "ssh_key_not_confirmed": "Bevestig het nieuwe HTTPS-certificaat om door te gaan.",
+          "ssh_key_changed_again": "Het certificaat is opnieuw gewijzigd. Controleer de nieuwe afdruk.",
+          "ssh_key_check_failed": "De gepinde verbinding kon niet worden gecontroleerd. De opgeslagen afdruk is niet gewijzigd."
+        },
+        "abort": {
+          "ssh_entry_unavailable": "De Deco-instellingen zijn gewijzigd of de integratie is niet beschikbaar. Open het herstel opnieuw.",
+          "ssh_key_read_failed": "Het certificaat kon niet worden opgehaald. Probeer opnieuw als de Deco bereikbaar is."
+        }
+      }
+    },
     "satellite_certificate_changed": {
       "title": "HTTPS-certificaat van satelliet gewijzigd: {satellite}",
       "fix_flow": {

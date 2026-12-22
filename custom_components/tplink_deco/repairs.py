@@ -7,6 +7,8 @@ import voluptuous as vol
 from .const import DOMAIN
 from .const import SATELLITE_PERFORMANCE_KEY
 from .const import WIFI_OPTIMIZATION_KEY
+from .main_tls_repair import MainTlsRepairConnection
+from .main_tls_repair import main_tls_repair_id
 from .satellite_performance import satellite_repair_id
 from .wifi_optimization import ssh_repair_id
 
@@ -14,15 +16,23 @@ from .wifi_optimization import ssh_repair_id
 class DecoPinRepairFlow(RepairsFlow):
     """Show, confirm, and verify a changed key or certificate."""
 
-    def __init__(self, entry_id, mac=None):
+    def __init__(self, entry_id, mac=None, *, main_tls=False):
         self._entry_id = entry_id
         self._mac = mac
+        self._main_tls = main_tls
         self._controls = None
         self._entry_data = None
         self._candidate = None
         self._endpoint = None
 
     def _active_controls(self):
+        if self._main_tls:
+            entry = self.hass.config_entries.async_get_entry(self._entry_id)
+            if entry is None or entry.disabled_by is not None:
+                return None
+            if self._controls is not None:
+                return self._controls
+            return MainTlsRepairConnection(self.hass, entry)
         data = self.hass.data.get(DOMAIN, {}).get(self._entry_id, {})
         if self._mac is not None:
             return data.get(SATELLITE_PERFORMANCE_KEY, {}).get(self._mac)
@@ -36,6 +46,8 @@ class DecoPinRepairFlow(RepairsFlow):
         self._controls = controls
         self._entry_data = dict(entry.data)
         self._endpoint = controls.repair_endpoint
+        if self._endpoint is None:
+            return self.async_abort(reason="ssh_entry_unavailable")
         try:
             self._candidate = await controls.async_read_repair_key()
         except Exception:
@@ -103,6 +115,8 @@ async def async_create_fix_flow(
     if isinstance(entry_id, str):
         if mac is None and issue_id == ssh_repair_id(entry_id):
             return DecoPinRepairFlow(entry_id)
+        if mac is None and issue_id == main_tls_repair_id(entry_id):
+            return DecoPinRepairFlow(entry_id, main_tls=True)
         if isinstance(mac, str) and issue_id == satellite_repair_id(entry_id, mac):
             return DecoPinRepairFlow(entry_id, mac)
     raise ValueError("Unknown Deco repair issue")
