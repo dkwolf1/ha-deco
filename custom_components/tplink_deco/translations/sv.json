@@ -153,7 +153,58 @@
       }
     }
   },
+  "issues": {
+    "satellite_certificate_changed": {
+      "title": "Satellitens HTTPS-certifikat har ändrats: {satellite}",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Kontrollera satellitens certifikat",
+            "description": "Satelliten på {host} visar ett annat HTTPS-certifikat. CPU- och minnessensorerna behöver ett verifierat fingeravtryck.\n\nSparad SHA-256: `{saved}`\n\nNy SHA-256: `{candidate}`\n\nBekräfta först efter att ha kontrollerat fingeravtrycket via en betrodd källa.",
+            "data": {
+              "trust_ssh_key": "Jag har kontrollerat och litar på det nya HTTPS-certifikatet"
+            }
+          }
+        },
+        "error": {
+          "ssh_key_not_confirmed": "Bekräfta det nya HTTPS-certifikatet för att fortsätta.",
+          "ssh_key_changed_again": "Certifikatet har ändrats igen. Kontrollera det nya fingeravtrycket.",
+          "ssh_key_check_failed": "Anslutningen kunde inte verifieras. Det sparade fingeravtrycket ändrades inte."
+        },
+        "abort": {
+          "ssh_entry_unavailable": "Inställningarna har ändrats eller Deco är otillgänglig. Öppna reparationen igen.",
+          "ssh_key_read_failed": "Certifikatet kunde inte läsas. Försök igen när satelliten är tillgänglig."
+        }
+      }
+    },
+    "ssh_host_key_changed": {
+      "title": "Decos SSH-värdnyckel har ändrats",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Kontrollera SSH-värdnyckeln",
+            "description": "Huvud-Deco på {host} visar en annan SSH-värdnyckel. LED-styrning och Wi-Fi-optimering väntar på verifiering.\n\nSparad SHA-256: `{saved}`\n\nNy SHA-256: `{candidate}`\n\nBekräfta först efter att ha kontrollerat fingeravtrycket via en betrodd källa.",
+            "data": {
+              "trust_ssh_key": "Jag har kontrollerat och litar på den nya SSH-nyckeln"
+            }
+          }
+        },
+        "error": {
+          "ssh_key_not_confirmed": "Bekräfta den nya SSH-nyckeln för att fortsätta.",
+          "ssh_key_changed_again": "Nyckeln har ändrats igen. Kontrollera det nya fingeravtrycket innan du bekräftar.",
+          "ssh_key_check_failed": "Anslutningen kunde inte verifieras. Det sparade fingeravtrycket ändrades inte."
+        },
+        "abort": {
+          "ssh_entry_unavailable": "Inställningarna har ändrats eller Deco är otillgänglig. Öppna reparationen igen.",
+          "ssh_key_read_failed": "SSH-nyckeln kunde inte hämtas. Försök igen när Deco är tillgänglig."
+        }
+      }
+    }
+  },
   "exceptions": {
+    "ssh_host_key_changed": {
+      "message": "Decos SSH-värdnyckel har ändrats. Bekräfta först efter att ha kontrollerat fingeravtrycket via en betrodd källa."
+    },
     "reservation_client_required": {
       "message": "Välj en TP-Link Deco-klientspårare, inte en Deco-nod."
     },

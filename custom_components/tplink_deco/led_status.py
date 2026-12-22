@@ -12,6 +12,7 @@ from homeassistant.helpers.update_coordinator import UpdateFailed
 
 from .api import normalize_mac
 from .device import create_device_info
+from .wifi_optimization import DecoSshKeyChanged
 
 _LOGGER = logging.getLogger(__name__)
 _ID_FIELDS = ("device_id", "deviceId", "device_mac", "deviceMac", "mac")
@@ -355,6 +356,10 @@ class DecoLedCoordinator(DataUpdateCoordinator[dict]):
             return self.data or {}
         try:
             raw = await self.wifi.async_read_led()
+        except DecoSshKeyChanged:
+            raise UpdateFailed(
+                "The Deco SSH host key changed; review it in Home Assistant Repairs"
+            ) from None
         except Exception as error:
             # No credentials, device IDs or raw replies in the log.
             raise UpdateFailed(

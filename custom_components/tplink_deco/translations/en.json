@@ -163,7 +163,58 @@
       }
     }
   },
+  "issues": {
+    "satellite_certificate_changed": {
+      "title": "Satellite HTTPS certificate changed: {satellite}",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Check the satellite certificate",
+            "description": "The satellite at {host} presented a different HTTPS certificate. Its CPU and memory sensors need a verified fingerprint.\n\nSaved SHA-256: `{saved}`\n\nNew SHA-256: `{candidate}`\n\nOnly confirm after verifying the new fingerprint through a trusted source.",
+            "data": {
+              "trust_ssh_key": "I verified and trust the new HTTPS certificate"
+            }
+          }
+        },
+        "error": {
+          "ssh_key_not_confirmed": "Confirm the new HTTPS certificate to continue.",
+          "ssh_key_changed_again": "The certificate changed again. Check the newly displayed fingerprint.",
+          "ssh_key_check_failed": "The connection could not be verified. The saved fingerprint was not changed."
+        },
+        "abort": {
+          "ssh_entry_unavailable": "The Deco settings changed or the entry is unavailable. Reopen the repair.",
+          "ssh_key_read_failed": "The satellite certificate could not be read. Try again when it is reachable."
+        }
+      }
+    },
+    "ssh_host_key_changed": {
+      "title": "Deco SSH host key changed",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Check the SSH host key",
+            "description": "The main Deco at {host} presented a different SSH host key. LED controls and Wi-Fi optimization cannot connect until it is verified.\n\nSaved SHA-256: `{saved}`\n\nNew SHA-256: `{candidate}`\n\nOnly confirm after verifying the new fingerprint through a trusted source.",
+            "data": {
+              "trust_ssh_key": "I verified and trust the new SSH host key"
+            }
+          }
+        },
+        "error": {
+          "ssh_key_not_confirmed": "Confirm the new SSH host key to continue.",
+          "ssh_key_changed_again": "The key changed again. Check the newly displayed fingerprint before confirming.",
+          "ssh_key_check_failed": "The connection could not be verified. The saved fingerprint was not changed."
+        },
+        "abort": {
+          "ssh_entry_unavailable": "The Deco settings changed or the entry is unavailable. Reopen the repair.",
+          "ssh_key_read_failed": "The Deco SSH host key could not be read. Try again when the Deco is reachable."
+        }
+      }
+    }
+  },
   "exceptions": {
+    "ssh_host_key_changed": {
+      "message": "Deco SSH host key changed. Only confirm after verifying the new fingerprint through a trusted source."
+    },
     "reservation_client_required": {
       "message": "Select a TP-Link Deco client tracker, not a Deco node."
     },

@@ -153,7 +153,58 @@
       }
     }
   },
+  "issues": {
+    "satellite_certificate_changed": {
+      "title": "Certifikát HTTPS satelitu sa zmenil: {satellite}",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Overte certifikát satelitu",
+            "description": "Satelit na adrese {host} predložil iný certifikát HTTPS. Snímače CPU a pamäte potrebujú overený odtlačok.\n\nUložený SHA-256: `{saved}`\n\nNový SHA-256: `{candidate}`\n\nPotvrďte až po overení odtlačku z dôveryhodného zdroja.",
+            "data": {
+              "trust_ssh_key": "Overil som nový certifikát HTTPS a dôverujem mu"
+            }
+          }
+        },
+        "error": {
+          "ssh_key_not_confirmed": "Pokračujte potvrdením nového certifikátu HTTPS.",
+          "ssh_key_changed_again": "Certifikát sa opäť zmenil. Overte nový odtlačok.",
+          "ssh_key_check_failed": "Pripojenie sa nepodarilo overiť. Uložený odtlačok sa nezmenil."
+        },
+        "abort": {
+          "ssh_entry_unavailable": "Nastavenia sa zmenili alebo je Deco nedostupné. Otvorte opravu znova.",
+          "ssh_key_read_failed": "Certifikát sa nepodarilo načítať. Skúste znova, keď bude satelit dostupný."
+        }
+      }
+    },
+    "ssh_host_key_changed": {
+      "title": "Kľúč SSH zariadenia Deco sa zmenil",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Overte kľúč SSH",
+            "description": "Hlavné Deco na adrese {host} predložilo iný kľúč SSH. Ovládanie LED a optimalizácia Wi-Fi čakajú na overenie.\n\nUložený SHA-256: `{saved}`\n\nNový SHA-256: `{candidate}`\n\nPotvrďte až po overení odtlačku z dôveryhodného zdroja.",
+            "data": {
+              "trust_ssh_key": "Overil som nový kľúč SSH a dôverujem mu"
+            }
+          }
+        },
+        "error": {
+          "ssh_key_not_confirmed": "Pokračujte potvrdením nového kľúča SSH.",
+          "ssh_key_changed_again": "Kľúč sa opäť zmenil. Pred potvrdením overte nový odtlačok.",
+          "ssh_key_check_failed": "Pripojenie sa nepodarilo overiť. Uložený odtlačok sa nezmenil."
+        },
+        "abort": {
+          "ssh_entry_unavailable": "Nastavenia sa zmenili alebo je Deco nedostupné. Otvorte opravu znova.",
+          "ssh_key_read_failed": "Kľúč SSH sa nepodarilo načítať. Skúste znova, keď bude Deco dostupné."
+        }
+      }
+    }
+  },
   "exceptions": {
+    "ssh_host_key_changed": {
+      "message": "Kľúč SSH zariadenia Deco sa zmenil. Potvrďte až po overení odtlačku z dôveryhodného zdroja."
+    },
     "reservation_client_required": {
       "message": "Vyberte sledovanie klienta TP-Link Deco, nie uzol Deco."
     },

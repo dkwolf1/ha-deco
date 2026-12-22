@@ -17,12 +17,14 @@ from homeassistant.const import EntityCategory
 from homeassistant.core import callback
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.exceptions import Unauthorized
+from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.event import async_call_later
 from homeassistant.requirements import async_process_requirements
 
 from .const import CONF_ALLOW_WIFI_AUTOMATIONS
+from .const import CONF_WIFI_OPTIMIZATION_FINGERPRINT
 from .const import DOMAIN
 from .device import create_device_info
 from .wireless_toggle import writable_wireless_flags
@@ -39,6 +41,18 @@ _WIFI_RUNTIME_KEY = f"{DOMAIN}_wifi_runtime"
 TMP_GUEST_BANDS = ("band2_4", "band5_1")
 VERDICTS = ("optimal", "optimizable")
 ADVICE_STATES = (*VERDICTS, "scanning", "confirm_optimization", "optimizing")
+SSH_REPAIR_KEY = "ssh_host_key_changed"
+
+
+def ssh_repair_id(entry_id: str) -> str:
+    return f"{SSH_REPAIR_KEY}_{entry_id}"
+
+
+class DecoSshKeyChanged(HomeAssistantError):
+    """The main Deco presented an unexpected SSH host key."""
+
+    def __init__(self):
+        super().__init__(translation_domain=DOMAIN, translation_key=SSH_REPAIR_KEY)
 
 
 def read_ssh_fingerprint(host: str) -> str:
@@ -254,12 +268,14 @@ class _WifiRuntime:
     lock: asyncio.Lock = field(default_factory=asyncio.Lock)
     job: asyncio.Future | None = None
     next_automation_scan: float = 0.0
+    ssh_issue_active: bool = False
 
 
 @callback
 def async_remove_wifi_runtime(hass, entry_id):
     """Forget runtime state only when the config entry is removed."""
     hass.data.get(_WIFI_RUNTIME_KEY, {}).pop(entry_id, None)
+    ir.async_delete_issue(hass, DOMAIN, ssh_repair_id(entry_id))
 
 
 class DecoWifiOptimization:
@@ -333,14 +349,14 @@ class DecoWifiOptimization:
         self._optimization_ticket = None
         self._clear_confirmation()
 
-    def _new_client(self):
+    def _new_client(self, fingerprint=None):
         from pydeco import DecoClient
 
         return DecoClient(
             self._host,
             self._email,
             self._password,
-            host_key_sha256=self._fingerprint,
+            host_key_sha256=self._fingerprint if fingerprint is None else fingerprint,
             timeout=30,
         )
 
@@ -400,12 +416,97 @@ class DecoWifiOptimization:
             self._library_ready = True
 
     async def _async_execute(self, operation, *args):
+        try:
+            result = await self._async_executor_job(operation, *args)
+        except (ConnectionError, TimeoutError):
+            raise
+        except Exception:
+            if not self._closed and await self._async_check_ssh_key():
+                raise DecoSshKeyChanged() from None
+            raise
+        if not self._closed:
+            self.async_clear_pin_repair()
+        return result
+
+    async def _async_executor_job(self, operation, *args):
         # HA may cancel the caller, but it cannot cancel a running TMP write.
         job = self._runtime.job = asyncio.ensure_future(
             self.hass.async_add_executor_job(operation, *args)
         )
         job.add_done_callback(self._finish_executor_job)
         return await asyncio.shield(job)
+
+    @property
+    def repair_endpoint(self):
+        """Return the host and pin this controller was configured with."""
+        return self._host, self._fingerprint
+
+    async def _async_check_ssh_key(self):
+        try:
+            observed = await self.hass.async_add_executor_job(
+                read_ssh_fingerprint, self._host
+            )
+        except OSError:
+            return False
+        if self._closed or observed == self._fingerprint:
+            return False
+        self._runtime.ssh_issue_active = True
+        ir.async_create_issue(
+            self.hass,
+            DOMAIN,
+            ssh_repair_id(self._entry.entry_id),
+            is_fixable=True,
+            severity=ir.IssueSeverity.WARNING,
+            translation_key=SSH_REPAIR_KEY,
+            data={"entry_id": self._entry.entry_id},
+            translation_placeholders={"host": self._host},
+        )
+        return True
+
+    @callback
+    def async_clear_pin_repair(self):
+        """Clear the issue after a successful operation using the saved key."""
+        if self._runtime.ssh_issue_active:
+            self._runtime.ssh_issue_active = False
+            ir.async_delete_issue(
+                self.hass, DOMAIN, ssh_repair_id(self._entry.entry_id)
+            )
+
+    async def async_read_repair_key(self):
+        """Read a repair candidate without sending credentials."""
+        async with self._runtime.lock:
+            if self._closed:
+                raise OSError("The Deco entry was reloaded")
+            await self._ensure_library()
+            return await self.hass.async_add_executor_job(
+                read_ssh_fingerprint, self._host
+            )
+
+    def _execute_repair_check(self, fingerprint):
+        with self._new_client(fingerprint) as client:
+            client.get("device_list")
+
+    async def async_verify_repair_key(self, fingerprint):
+        """Authenticate with the confirmed candidate pinned, then do a read only."""
+        async with self._runtime.lock:
+            if self._closed or (
+                self._runtime.job is not None and not self._runtime.job.done()
+            ):
+                raise OSError("The Deco entry was reloaded or is busy")
+            await self._ensure_library()
+            await self._async_executor_job(self._execute_repair_check, fingerprint)
+
+    @callback
+    def async_save_repair_key(self, entry_data, fingerprint):
+        """Store only a verified key if the entry has not changed meanwhile."""
+        if self._closed or self._entry.data != entry_data:
+            return False
+        self.hass.config_entries.async_update_entry(
+            self._entry,
+            data={**entry_data, CONF_WIFI_OPTIMIZATION_FINGERPRINT: fingerprint},
+        )
+        self._runtime.ssh_issue_active = False
+        return True
 
     def _finish_executor_job(self, job):
         if not job.cancelled():

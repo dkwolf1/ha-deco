@@ -153,7 +153,58 @@
       }
     }
   },
+  "issues": {
+    "satellite_certificate_changed": {
+      "title": "Certificat HTTPS du satellite modifié : {satellite}",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Vérifier le certificat du satellite",
+            "description": "Le satellite à l’adresse {host} présente un autre certificat HTTPS. Les capteurs de processeur et de mémoire nécessitent une empreinte vérifiée.\n\nSHA-256 enregistré : `{saved}`\n\nNouveau SHA-256 : `{candidate}`\n\nNe confirmez qu’après avoir vérifié l’empreinte auprès d’une source fiable.",
+            "data": {
+              "trust_ssh_key": "J’ai vérifié le nouveau certificat HTTPS et je lui fais confiance"
+            }
+          }
+        },
+        "error": {
+          "ssh_key_not_confirmed": "Confirmez le nouveau certificat HTTPS pour continuer.",
+          "ssh_key_changed_again": "Le certificat a de nouveau changé. Vérifiez la nouvelle empreinte.",
+          "ssh_key_check_failed": "Impossible de vérifier la connexion. L’empreinte enregistrée est inchangée."
+        },
+        "abort": {
+          "ssh_entry_unavailable": "Les paramètres ont changé ou le Deco est indisponible. Rouvrez la réparation.",
+          "ssh_key_read_failed": "Impossible de lire le certificat. Réessayez lorsque le satellite est joignable."
+        }
+      }
+    },
+    "ssh_host_key_changed": {
+      "title": "La clé SSH du Deco a changé",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Vérifier la clé SSH",
+            "description": "Le Deco principal à l’adresse {host} présente une autre clé SSH. Le contrôle des voyants et l’optimisation Wi-Fi attendent sa vérification.\n\nSHA-256 enregistré : `{saved}`\n\nNouveau SHA-256 : `{candidate}`\n\nNe confirmez qu’après avoir vérifié l’empreinte auprès d’une source fiable.",
+            "data": {
+              "trust_ssh_key": "J’ai vérifié la nouvelle clé SSH et je lui fais confiance"
+            }
+          }
+        },
+        "error": {
+          "ssh_key_not_confirmed": "Confirmez la nouvelle clé SSH pour continuer.",
+          "ssh_key_changed_again": "La clé a de nouveau changé. Vérifiez la nouvelle empreinte avant de confirmer.",
+          "ssh_key_check_failed": "Impossible de vérifier la connexion. L’empreinte enregistrée est inchangée."
+        },
+        "abort": {
+          "ssh_entry_unavailable": "Les paramètres ont changé ou le Deco est indisponible. Rouvrez la réparation.",
+          "ssh_key_read_failed": "Impossible de lire la clé SSH. Réessayez lorsque le Deco est joignable."
+        }
+      }
+    }
+  },
   "exceptions": {
+    "ssh_host_key_changed": {
+      "message": "La clé SSH du Deco a changé. Ne confirmez qu’après avoir vérifié l’empreinte auprès d’une source fiable."
+    },
     "reservation_client_required": {
       "message": "Sélectionnez un suivi de client TP-Link Deco, pas un nœud Deco."
     },

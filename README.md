@@ -110,6 +110,12 @@ profile. This requires individual LED control in the Deco app. Nodes that
 follow the main Deco reflect changes to it and cannot be changed separately.
 See the [LED guide](https://github.com/dkwolf1/ha-deco/wiki/Configuration#deco-leds).
 
+If the main Deco presents a different SSH host key, open **Settings > System >
+Repairs** to review the saved and new fingerprints. Only confirm a fingerprint
+you have verified. Satellite CPU and memory monitoring has a separate repair
+for each changed HTTPS certificate. Neither repair changes the main Deco's
+HTTPS settings.
+
 ## Entities
 
 <a name="-entities"></a>

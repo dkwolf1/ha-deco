@@ -163,7 +163,58 @@
       }
     }
   },
+  "issues": {
+    "satellite_certificate_changed": {
+      "title": "HTTPS-certificaat van satelliet gewijzigd: {satellite}",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Controleer het satellietcertificaat",
+            "description": "De satelliet op {host} presenteert een ander HTTPS-certificaat. Voor CPU- en geheugensensoren is een gecontroleerde vingerafdruk nodig.\n\nOpgeslagen SHA-256: `{saved}`\n\nNieuwe SHA-256: `{candidate}`\n\nBevestig alleen nadat je de nieuwe vingerafdruk via een vertrouwde bron hebt gecontroleerd.",
+            "data": {
+              "trust_ssh_key": "Ik heb het nieuwe HTTPS-certificaat gecontroleerd en vertrouw het"
+            }
+          }
+        },
+        "error": {
+          "ssh_key_not_confirmed": "Bevestig het nieuwe HTTPS-certificaat om door te gaan.",
+          "ssh_key_changed_again": "Het certificaat is opnieuw gewijzigd. Controleer de nieuwe afdruk.",
+          "ssh_key_check_failed": "De verbinding kon niet worden gecontroleerd. De opgeslagen afdruk is niet gewijzigd."
+        },
+        "abort": {
+          "ssh_entry_unavailable": "De Deco-instellingen zijn gewijzigd of de integratie is niet beschikbaar. Open het herstel opnieuw.",
+          "ssh_key_read_failed": "Het satellietcertificaat kon niet worden opgehaald. Probeer opnieuw als de satelliet bereikbaar is."
+        }
+      }
+    },
+    "ssh_host_key_changed": {
+      "title": "SSH-sleutel van de Deco is gewijzigd",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Controleer de SSH-sleutel",
+            "description": "De hoofd-Deco op {host} presenteert een andere SSH-sleutel. Ledbediening en wifi-optimalisatie kunnen pas verbinden nadat je die hebt gecontroleerd.\n\nOpgeslagen SHA-256: `{saved}`\n\nNieuwe SHA-256: `{candidate}`\n\nBevestig alleen nadat je de nieuwe vingerafdruk via een vertrouwde bron hebt gecontroleerd.",
+            "data": {
+              "trust_ssh_key": "Ik heb de nieuwe SSH-sleutel gecontroleerd en vertrouw deze"
+            }
+          }
+        },
+        "error": {
+          "ssh_key_not_confirmed": "Bevestig de nieuwe SSH-sleutel om door te gaan.",
+          "ssh_key_changed_again": "De sleutel is opnieuw gewijzigd. Controleer de nieuwe afdruk voordat je bevestigt.",
+          "ssh_key_check_failed": "De verbinding kon niet worden gecontroleerd. De opgeslagen afdruk is niet gewijzigd."
+        },
+        "abort": {
+          "ssh_entry_unavailable": "De Deco-instellingen zijn gewijzigd of de integratie is niet beschikbaar. Open het herstel opnieuw.",
+          "ssh_key_read_failed": "De SSH-sleutel kon niet worden opgehaald. Probeer opnieuw als de Deco bereikbaar is."
+        }
+      }
+    }
+  },
   "exceptions": {
+    "ssh_host_key_changed": {
+      "message": "SSH-sleutel van de Deco is gewijzigd. Bevestig alleen nadat je de nieuwe vingerafdruk via een vertrouwde bron hebt gecontroleerd."
+    },
     "reservation_client_required": {
       "message": "Kies een TP-Link Deco-clienttracker, geen Deco-node."
     },
