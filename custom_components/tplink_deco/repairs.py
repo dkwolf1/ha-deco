@@ -1,7 +1,6 @@
 """Repairs for pinned Deco connections."""
 
 from homeassistant.components.repairs import RepairsFlow
-from homeassistant.components.repairs import RepairsFlowResult
 from homeassistant.core import HomeAssistant
 import voluptuous as vol
 
@@ -29,7 +28,7 @@ class DecoPinRepairFlow(RepairsFlow):
             return data.get(SATELLITE_PERFORMANCE_KEY, {}).get(self._mac)
         return data.get(WIFI_OPTIMIZATION_KEY)
 
-    async def async_step_init(self, user_input=None) -> RepairsFlowResult:
+    async def async_step_init(self, user_input=None):
         entry = self.hass.config_entries.async_get_entry(self._entry_id)
         controls = self._active_controls()
         if entry is None or controls is None:
@@ -43,7 +42,7 @@ class DecoPinRepairFlow(RepairsFlow):
             return self.async_abort(reason="ssh_key_read_failed")
         return await self.async_step_confirm()
 
-    async def async_step_confirm(self, user_input=None) -> RepairsFlowResult:
+    async def async_step_confirm(self, user_input=None):
         controls = self._controls
         if (
             controls is None
