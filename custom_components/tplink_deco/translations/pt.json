@@ -153,7 +153,81 @@
       }
     }
   },
+  "issues": {
+    "main_https_certificate_changed": {
+      "title": "O certificado HTTPS do Deco principal mudou",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Verificar o certificado do Deco principal",
+            "description": "O Deco principal em {host} apresentou outro certificado HTTPS.\n\nSHA-256 guardado: `{saved}`\n\nNovo SHA-256: `{candidate}`\n\nConfirme só depois de verificar a impressão digital através de uma fonte de confiança.",
+            "data": {
+              "trust_ssh_key": "Verifiquei e confio no novo certificado HTTPS"
+            }
+          }
+        },
+        "error": {
+          "ssh_key_not_confirmed": "Confirme o novo certificado HTTPS para continuar.",
+          "ssh_key_changed_again": "O certificado voltou a mudar. Verifique a nova impressão digital.",
+          "ssh_key_check_failed": "Não foi possível verificar a ligação. A impressão digital guardada não foi alterada."
+        },
+        "abort": {
+          "ssh_entry_unavailable": "As definições mudaram ou o Deco está indisponível. Volte a abrir a reparação.",
+          "ssh_key_read_failed": "Não foi possível ler o certificado. Tente novamente quando o Deco estiver acessível."
+        }
+      }
+    },
+    "satellite_certificate_changed": {
+      "title": "O certificado HTTPS do satélite mudou: {satellite}",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Verificar o certificado do satélite",
+            "description": "O satélite em {host} apresentou outro certificado HTTPS. Os sensores de CPU e memória precisam de uma impressão digital verificada.\n\nSHA-256 guardado: `{saved}`\n\nNovo SHA-256: `{candidate}`\n\nConfirme só depois de verificar a impressão digital através de uma fonte de confiança.",
+            "data": {
+              "trust_ssh_key": "Verifiquei e confio no novo certificado HTTPS"
+            }
+          }
+        },
+        "error": {
+          "ssh_key_not_confirmed": "Confirme o novo certificado HTTPS para continuar.",
+          "ssh_key_changed_again": "O certificado voltou a mudar. Verifique a nova impressão digital.",
+          "ssh_key_check_failed": "Não foi possível verificar a ligação. A impressão digital guardada não foi alterada."
+        },
+        "abort": {
+          "ssh_entry_unavailable": "As definições mudaram ou o Deco está indisponível. Volte a abrir a reparação.",
+          "ssh_key_read_failed": "Não foi possível ler o certificado. Tente novamente quando o satélite estiver acessível."
+        }
+      }
+    },
+    "ssh_host_key_changed": {
+      "title": "A chave SSH do Deco mudou",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Verificar a chave SSH",
+            "description": "O Deco principal em {host} apresentou outra chave SSH. O controlo dos LEDs e a otimização Wi-Fi aguardam a verificação.\n\nSHA-256 guardado: `{saved}`\n\nNovo SHA-256: `{candidate}`\n\nConfirme só depois de verificar a impressão digital através de uma fonte de confiança.",
+            "data": {
+              "trust_ssh_key": "Verifiquei e confio na nova chave SSH"
+            }
+          }
+        },
+        "error": {
+          "ssh_key_not_confirmed": "Confirme a nova chave SSH para continuar.",
+          "ssh_key_changed_again": "A chave voltou a mudar. Verifique a nova impressão digital antes de confirmar.",
+          "ssh_key_check_failed": "Não foi possível verificar a ligação. A impressão digital guardada não foi alterada."
+        },
+        "abort": {
+          "ssh_entry_unavailable": "As definições mudaram ou o Deco está indisponível. Volte a abrir a reparação.",
+          "ssh_key_read_failed": "Não foi possível ler a chave SSH. Tente novamente quando o Deco estiver acessível."
+        }
+      }
+    }
+  },
   "exceptions": {
+    "ssh_host_key_changed": {
+      "message": "A chave SSH do Deco mudou. Confirme só depois de verificar a impressão digital através de uma fonte de confiança."
+    },
     "reservation_client_required": {
       "message": "Selecione um rastreador de cliente TP-Link Deco, não um nó Deco."
     },

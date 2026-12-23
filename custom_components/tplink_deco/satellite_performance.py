@@ -13,6 +13,7 @@ from homeassistant.const import CONF_HOST
 from homeassistant.const import CONF_PASSWORD
 from homeassistant.const import CONF_USERNAME
 from homeassistant.const import PERCENTAGE
+from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.entity import EntityCategory
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
@@ -21,6 +22,7 @@ from homeassistant.helpers.update_coordinator import UpdateFailed
 
 from .api import TplinkDecoApi
 from .const import CONF_SATELLITE_PERFORMANCE
+from .const import DOMAIN
 from .device import create_device_info
 from .exceptions import EmptyDataException
 from .exceptions import ForbiddenException
@@ -31,11 +33,17 @@ from .exceptions import TransientConnectionException
 from .exceptions import UnexpectedApiException
 from .tls import DecoTlsPinError
 from .tls import normalize_tls_fingerprint
+from .tls import read_https_fingerprint
 
 _LOGGER = logging.getLogger(__name__)
+SATELLITE_REPAIR_KEY = "satellite_certificate_changed"
 _LAN_NETWORKS = tuple(
     IPv4Network(value) for value in ("10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16")
 )
+
+
+def satellite_repair_id(entry_id, mac):
+    return f"{SATELLITE_REPAIR_KEY}_{entry_id}_{mac}"
 
 
 def satellite_host(mesh, mac, main_host):
@@ -103,38 +111,117 @@ class SatellitePerformanceCoordinator(DataUpdateCoordinator[dict[str, float]]):
         self._pin = pin
         self._host = None
         self._api = None
-        self._suspended = False
+        self._login_rejected = False
+        self._pin_mismatch = False
+
+    @property
+    def repair_endpoint(self):
+        return (
+            satellite_host(self.decos.data, self.mac, self._entry.data[CONF_HOST]),
+            self._pin,
+        )
+
+    def _new_api(self, host, pin):
+        return TplinkDecoApi(
+            async_get_clientsession(self.hass),
+            host,
+            self._entry.data[CONF_USERNAME],
+            self._entry.data[CONF_PASSWORD],
+            False,
+            timeout_error_retries=0,
+            timeout_seconds=12,
+            tls_fingerprint=pin,
+        )
+
+    async def async_read_repair_key(self):
+        host, _ = self.repair_endpoint
+        if host is None:
+            raise OSError("Satellite no longer has a distinct LAN address")
+        return await self.hass.async_add_executor_job(read_https_fingerprint, host)
+
+    async def async_verify_repair_key(self, fingerprint):
+        host, _ = self.repair_endpoint
+        if host is None:
+            raise OSError("Satellite no longer has a distinct LAN address")
+        api = self._new_api(host, fingerprint)
+        try:
+            values = performance_percentages(await api.async_get_performance())
+        finally:
+            await api.async_logout()
+        if not values:
+            raise ValueError("Satellite did not return valid performance metrics")
+
+    def async_save_repair_key(self, entry_data, fingerprint):
+        if self._entry.data != entry_data:
+            return False
+        pins = entry_data[CONF_SATELLITE_PERFORMANCE]
+        self.hass.config_entries.async_update_entry(
+            self._entry,
+            data={
+                **entry_data,
+                CONF_SATELLITE_PERFORMANCE: {**pins, self.mac: fingerprint},
+            },
+        )
+        return True
+
+    def async_clear_pin_repair(self):
+        if self._pin_mismatch:
+            self._pin_mismatch = False
+            ir.async_delete_issue(
+                self.hass, DOMAIN, satellite_repair_id(self._entry.entry_id, self.mac)
+            )
+
+    def _raise_pin_repair(self, deco, host):
+        if not self._pin_mismatch:
+            ir.async_create_issue(
+                self.hass,
+                DOMAIN,
+                satellite_repair_id(self._entry.entry_id, self.mac),
+                is_fixable=True,
+                severity=ir.IssueSeverity.WARNING,
+                translation_key=SATELLITE_REPAIR_KEY,
+                data={"entry_id": self._entry.entry_id, "mac": self.mac},
+                translation_placeholders={
+                    "satellite": getattr(deco, "name", None) or host
+                },
+            )
+        self._pin_mismatch = True
+        raise UpdateFailed("Satellite HTTPS certificate changed; review it in Repairs")
 
     async def _async_update_data(self):
         if self.decos.paused:
             return self.data or {}
-        if self._suspended:
-            raise UpdateFailed(
-                "Satellite certificate or login rejected; check its settings"
-            )
+        if self._login_rejected:
+            raise UpdateFailed("Satellite login rejected; check its credentials")
         mesh = self.decos.data
         deco = mesh.decos.get(self.mac)
         host = satellite_host(mesh, self.mac, self._entry.data[CONF_HOST])
         if host is None or not deco.online:
             raise UpdateFailed("Satellite is offline or has no distinct LAN address")
+        if self._pin_mismatch:
+            try:
+                observed = await self.hass.async_add_executor_job(
+                    read_https_fingerprint, host
+                )
+            except OSError:
+                observed = None
+            if observed != self._pin:
+                self._raise_pin_repair(deco, host)
+            self._api = None
         if self._api is None or host != self._host:
             self._host = host
-            self._api = TplinkDecoApi(
-                async_get_clientsession(self.hass),
-                host,
-                self._entry.data[CONF_USERNAME],
-                self._entry.data[CONF_PASSWORD],
-                False,
-                timeout_error_retries=0,
-                timeout_seconds=12,
-                tls_fingerprint=self._pin,
-            )
+            self._api = self._new_api(host, self._pin)
         try:
             response = await self._api.async_get_performance()
-        except (LoginInvalidException, LoginForbiddenException, DecoTlsPinError):
-            self._suspended = True
+        except DecoTlsPinError as error:
+            if error.translation_key == "tls_pin_mismatch":
+                self._raise_pin_repair(deco, host)
+            raise UpdateFailed("Satellite pinned HTTPS connection failed") from None
+        except (LoginInvalidException, LoginForbiddenException):
+            self.async_clear_pin_repair()
+            self._login_rejected = True
             raise UpdateFailed(
-                "Satellite certificate or login rejected; check its settings"
+                "Satellite login rejected; check its credentials"
             ) from None
         except (
             aiohttp.ClientError,
@@ -149,6 +236,7 @@ class SatellitePerformanceCoordinator(DataUpdateCoordinator[dict[str, float]]):
             raise UpdateFailed("Satellite performance could not be read") from None
         if not (values := performance_percentages(response)):
             raise UpdateFailed("Satellite did not return valid performance metrics")
+        self.async_clear_pin_repair()
         return values
 
 

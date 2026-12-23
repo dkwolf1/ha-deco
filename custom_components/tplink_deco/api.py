@@ -1,5 +1,6 @@
 import asyncio
 import base64
+from collections.abc import Callable
 import gzip
 import hashlib
 import io
@@ -237,6 +238,7 @@ class TplinkDecoApi:
         timeout_seconds: int = DEFAULT_TIMEOUT_SECONDS,
         *,
         tls_fingerprint: str | None = None,
+        on_tls_pin_status: Callable[[bool], None] | None = None,
     ) -> None:
         self._host = host
         self._username = username
@@ -276,6 +278,7 @@ class TplinkDecoApi:
         self._outer_seq = None
 
         self._tls_pin = None
+        self._on_tls_pin_status = on_tls_pin_status
         if tls_fingerprint is not None:
             if not is_https_origin(host) or verify_ssl is not False:
                 raise ValueError(
@@ -1126,6 +1129,8 @@ class TplinkDecoApi:
         try:
             response = await self._session.post(url, ssl=self._ssl_context, **kwargs)
         except aiohttp.ServerFingerprintMismatch:
+            if self._on_tls_pin_status is not None:
+                self._on_tls_pin_status(False)
             raise DecoTlsPinError("tls_pin_mismatch") from None
         except aiohttp.ClientSSLError:
             if self._tls_pin is None:
@@ -1134,6 +1139,8 @@ class TplinkDecoApi:
         if self._tls_pin is not None and 300 <= response.status < 400:
             response.release()
             raise DecoTlsPinError("tls_pin_redirect")
+        if self._tls_pin is not None and self._on_tls_pin_status is not None:
+            self._on_tls_pin_status(True)
         return response
 
     async def _async_outer_post(self, params: dict[str, Any], data: str = ""):

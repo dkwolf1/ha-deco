@@ -153,7 +153,81 @@
       }
     }
   },
+  "issues": {
+    "main_https_certificate_changed": {
+      "title": "Hoved-Decos HTTPS-sertifikat er endret",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Kontroller hoved-Decos sertifikat",
+            "description": "Hoved-Deco på {host} viser et annet HTTPS-sertifikat.\n\nLagret SHA-256: `{saved}`\n\nNy SHA-256: `{candidate}`\n\nBekreft først etter å ha sjekket fingeravtrykket mot en pålitelig kilde.",
+            "data": {
+              "trust_ssh_key": "Jeg har kontrollert og stoler på det nye HTTPS-sertifikatet"
+            }
+          }
+        },
+        "error": {
+          "ssh_key_not_confirmed": "Bekreft det nye HTTPS-sertifikatet for å fortsette.",
+          "ssh_key_changed_again": "Sertifikatet er endret igjen. Kontroller det nye fingeravtrykket.",
+          "ssh_key_check_failed": "Tilkoblingen kunne ikke bekreftes. Det lagrede fingeravtrykket er uendret."
+        },
+        "abort": {
+          "ssh_entry_unavailable": "Innstillingene er endret eller Deco er utilgjengelig. Åpne reparasjonen på nytt.",
+          "ssh_key_read_failed": "Kunne ikke lese sertifikatet. Prøv igjen når Deco er tilgjengelig."
+        }
+      }
+    },
+    "satellite_certificate_changed": {
+      "title": "Satellittens HTTPS-sertifikat er endret: {satellite}",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Kontroller satellittens sertifikat",
+            "description": "Satellitten på {host} viser et annet HTTPS-sertifikat. CPU- og minnesensorene trenger et bekreftet fingeravtrykk.\n\nLagret SHA-256: `{saved}`\n\nNy SHA-256: `{candidate}`\n\nBekreft først etter å ha sjekket fingeravtrykket mot en pålitelig kilde.",
+            "data": {
+              "trust_ssh_key": "Jeg har kontrollert og stoler på det nye HTTPS-sertifikatet"
+            }
+          }
+        },
+        "error": {
+          "ssh_key_not_confirmed": "Bekreft det nye HTTPS-sertifikatet for å fortsette.",
+          "ssh_key_changed_again": "Sertifikatet er endret igjen. Kontroller det nye fingeravtrykket.",
+          "ssh_key_check_failed": "Tilkoblingen kunne ikke bekreftes. Det lagrede fingeravtrykket er uendret."
+        },
+        "abort": {
+          "ssh_entry_unavailable": "Innstillingene er endret eller Deco er utilgjengelig. Åpne reparasjonen på nytt.",
+          "ssh_key_read_failed": "Kunne ikke lese sertifikatet. Prøv igjen når satellitten er tilgjengelig."
+        }
+      }
+    },
+    "ssh_host_key_changed": {
+      "title": "Decos SSH-vertsnøkkel er endret",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Kontroller SSH-vertsnøkkelen",
+            "description": "Hoved-Deco på {host} viser en annen SSH-vertsnøkkel. LED-styring og Wi-Fi-optimalisering venter på bekreftelse.\n\nLagret SHA-256: `{saved}`\n\nNy SHA-256: `{candidate}`\n\nBekreft først etter å ha sjekket fingeravtrykket mot en pålitelig kilde.",
+            "data": {
+              "trust_ssh_key": "Jeg har kontrollert og stoler på den nye SSH-nøkkelen"
+            }
+          }
+        },
+        "error": {
+          "ssh_key_not_confirmed": "Bekreft den nye SSH-nøkkelen for å fortsette.",
+          "ssh_key_changed_again": "Nøkkelen er endret igjen. Kontroller det nye fingeravtrykket før du bekrefter.",
+          "ssh_key_check_failed": "Tilkoblingen kunne ikke bekreftes. Det lagrede fingeravtrykket er uendret."
+        },
+        "abort": {
+          "ssh_entry_unavailable": "Innstillingene er endret eller Deco er utilgjengelig. Åpne reparasjonen på nytt.",
+          "ssh_key_read_failed": "Kunne ikke lese SSH-nøkkelen. Prøv igjen når Deco er tilgjengelig."
+        }
+      }
+    }
+  },
   "exceptions": {
+    "ssh_host_key_changed": {
+      "message": "Decos SSH-vertsnøkkel er endret. Bekreft først etter å ha sjekket fingeravtrykket mot en pålitelig kilde."
+    },
     "reservation_client_required": {
       "message": "Velg en TP-Link Deco-klientsporing, ikke en Deco-node."
     },

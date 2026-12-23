@@ -73,6 +73,11 @@ fingerprint. A failed pin check does not fall back to HTTP. Legacy HTTP is
 unencrypted, and HTTPS without verification cannot confirm the Deco's identity.
 See [HTTPS setup and fingerprint replacement](https://github.com/dkwolf1/ha-deco/wiki/Configuration#https-certificate-fingerprint).
 
+Since **v4.9.1**, **Settings > System > Repairs** can help replace a changed
+main Deco HTTPS fingerprint even when the integration cannot finish setup.
+Verify the new fingerprint before confirming. The repair tests the pinned
+connection before updating the existing entry; no entities are removed.
+
 ### Mesh topology
 
 For a wired satellite with no reported uplink, you can choose its upstream Deco
@@ -97,7 +102,8 @@ briefly interrupt Wi-Fi.** See the
 Since **v4.8.0**, supported satellites can expose their own CPU and memory
 sensors. Enable them per node in **Satellite performance (experimental)**.
 Home Assistant can retrieve the HTTPS fingerprints without signing in;
-verify them before confirming. Tested on X50 and M4R satellites. See the
+verify them before confirming. Since **v4.9.1**, a changed certificate can be
+repaired per satellite. A login rejection is reported separately. See the
 [satellite performance guide](https://github.com/dkwolf1/ha-deco/wiki/Configuration#satellite-performance).
 
 ### Deco LEDs
@@ -109,6 +115,11 @@ Administrators can change the LED mode or off schedule of a Deco with its own
 profile. This requires individual LED control in the Deco app. Nodes that
 follow the main Deco reflect changes to it and cannot be changed separately.
 See the [LED guide](https://github.com/dkwolf1/ha-deco/wiki/Configuration#deco-leds).
+
+Since **v4.9.1**, a changed main Deco SSH key can be repaired under **Settings >
+System > Repairs**. This affects LED controls and Wi-Fi optimization, not the
+main Deco's HTTPS certificate. See the
+[SSH fingerprint guide](https://github.com/dkwolf1/ha-deco/wiki/Configuration#ssh-fingerprint-changes).
 
 ## Entities
 
