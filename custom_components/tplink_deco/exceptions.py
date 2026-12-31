@@ -1,5 +1,7 @@
 """TPLink Deco Exceptions"""
 
+import aiohttp
+
 
 class EmptyDataException(Exception):
     """Empty data exception"""
@@ -23,7 +25,7 @@ class LoginInvalidException(Exception):
         )
 
 
-class TimeoutException(Exception):
+class TimeoutException(TimeoutError):
     """Timeout exception"""
 
     def __init__(self, message=""):
@@ -33,7 +35,7 @@ class TimeoutException(Exception):
         )
 
 
-class TransientConnectionException(Exception):
+class TransientConnectionException(aiohttp.ClientError):
     """Retryable connection or incomplete response exception."""
 
 
