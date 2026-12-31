@@ -328,7 +328,8 @@ class TpLinkDecoClient:
         self.interface = data.get("interface")
         self.down_kilobytes_per_s = bytes_to_bits(data.get("down_speed", 0))
         self.up_kilobytes_per_s = bytes_to_bits(data.get("up_speed", 0))
-        self.last_activity = utc_point_in_time
+        if self.online:
+            self.last_activity = utc_point_in_time
 
 
 class TpLinkDecoData:
@@ -720,6 +721,15 @@ class TplinkDecoClientUpdateCoordinator(DataUpdateCoordinator):
             self.health.record_success(started)
         return data
 
+    def _seen_within_consider_home(
+        self, client: TpLinkDecoClient, now: datetime
+    ) -> bool:
+        return (
+            client.last_activity is not None
+            and (now - client.last_activity).total_seconds()
+            < self._consider_home_seconds
+        )
+
     async def _async_update_data_internal(self, started: float | None = None):
         """Fetch and process client data."""
         if self.is_backed_off:
@@ -805,6 +815,11 @@ class TplinkDecoClientUpdateCoordinator(DataUpdateCoordinator):
             client.update(
                 record, deco_mac, utc_point_in_time, ambiguous_deco_macs=ambiguous_nodes
             )
+            # Keep offline records for discovery, but do not count them as a sighting.
+            if not client.online:
+                client.online = self._seen_within_consider_home(
+                    client, utc_point_in_time
+                )
             clients[client_mac] = client
 
         # Copy over clients no longer online
@@ -817,12 +832,9 @@ class TplinkDecoClientUpdateCoordinator(DataUpdateCoordinator):
                     or client.ambiguous_deco_macs & failed_deco_macs
                 ):
                     continue
-                if client.last_activity is None:
-                    client.online = False
-                else:
-                    client.online = (
-                        utc_point_in_time - client.last_activity
-                    ).total_seconds() < self._consider_home_seconds
+                client.online = self._seen_within_consider_home(
+                    client, utc_point_in_time
+                )
 
         if client_added:
             async_dispatcher_send(self.hass, SIGNAL_CLIENT_ADDED)
