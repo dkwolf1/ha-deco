@@ -66,7 +66,9 @@ set_client_blocked:
   name: Set client blocked (experimental)
   description: >-
     Set the Deco block list state for one client. Requires an administrator.
-    Test only with a device you can safely disconnect.
+    Test only with a device you can safely disconnect. If a blocked client stays
+    online, configure experimental Wi-Fi optimization; blocking then uses the
+    same command as the Deco app.
   fields:
     config_entry_id:
       name: Deco
