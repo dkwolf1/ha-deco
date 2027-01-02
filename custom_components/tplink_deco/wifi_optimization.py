@@ -23,10 +23,12 @@ from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.event import async_call_later
 from homeassistant.requirements import async_process_requirements
 
+from .client_block import write_client_blocked
 from .const import CONF_ALLOW_WIFI_AUTOMATIONS
 from .const import CONF_WIFI_OPTIMIZATION_FINGERPRINT
 from .const import DOMAIN
 from .device import create_device_info
+from .exceptions import UnexpectedApiException
 from .wireless_toggle import writable_wireless_flags
 
 TMP_REQUIREMENT = (
@@ -399,6 +401,21 @@ class DecoWifiOptimization:
                 raise _wifi_error("optional_wifi_unavailable")
             await self._ensure_library()
             return await self._async_execute(self._execute_led_write, operation, *args)
+
+    async def async_set_client_blocked(self, mac, blocked):
+        """Block or unblock one client in the serialized, pinned TMP session."""
+        master = self.decos.data.master_deco
+        if master is None:
+            raise _wifi_error("optional_wifi_unavailable")
+        try:
+            return await self.async_write_led(
+                master.mac, write_client_blocked, mac, blocked
+            )
+        except (HomeAssistantError, UnexpectedApiException):
+            raise
+        except Exception:
+            # Never expose the account, session or router reply.
+            raise UnexpectedApiException("The TMP client block failed") from None
 
     async def async_read_led(self):
         """Read LED data without overlapping an optimization or another TMP job."""

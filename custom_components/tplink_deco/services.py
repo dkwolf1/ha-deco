@@ -333,7 +333,11 @@ def async_setup_services(hass: HomeAssistant) -> None:
 
         api = data[COORDINATOR_DECOS_KEY].api
         try:
-            changed = await api.async_set_client_blocked(mac, blocked, name)
+            if (tmp := data.get(WIFI_OPTIMIZATION_KEY)) is not None:
+                # Some firmware lists a web API block without applying it.
+                changed = await tmp.async_set_client_blocked(mac, blocked)
+            else:
+                changed = await api.async_set_client_blocked(mac, blocked, name)
         except UnsupportedFirmwareException as err:
             raise ServiceValidationError(str(err)) from None
         except CLIENT_ACTION_ERRORS:
